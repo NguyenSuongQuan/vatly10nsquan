@@ -1,16 +1,19 @@
 // File: netlify/functions/gemini-essay-proxy.js
-// Proxy bảo mật cho Vật Lí 10 Master PRO v5 (Zero-PII & Ẩn 100% Gemini API Key)
-// Cấu hình trên Netlify: Site configuration -> Environment variables -> thêm biến:
-//   Key:   GEMINI_API_KEY
-//   Value: AIzaSy... (Gemini API Key của Giáo viên từ aistudio.google.com)
-// (Tùy chọn) thêm biến ALLOWED_ORIGIN = https://ten-site-cua-co.netlify.app để khóa chỉ cho đúng web app gọi.
+// Proxy bảo mật linh hoạt cho Vật Lí 10 Master PRO v6 (Zero-PII & Ẩn 100% Gemini API Key)
+// Hỗ trợ tự động mọi phiên bản Gemini Model ID hợp lệ (3.5, 4.x...) mà không cần sửa lại Proxy.
+// Cấu hình trên Netlify: Project configuration -> Environment variables:
+//   - GEMINI_API_KEY       (Bắt buộc): AIzaSy... từ aistudio.google.com
+//   - DEFAULT_GEMINI_MODEL (Tùy chọn): mặc định 'gemini-3.5-flash-lite'
+//   - ALLOWED_ORIGIN       (Tùy chọn): VD 'https://vatly10nsquan.netlify.app'
 
-const ALLOWED_MODELS = new Set([
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-  'gemini-2.0-flash',
-  'gemini-2.5-flash-lite'
-]);
+const MODEL_ID_REGEX = /^gemini-[a-z0-9.\-]+$/i;
+
+function sanitizeModelId(raw) {
+  const fallback = (process.env.DEFAULT_GEMINI_MODEL || 'gemini-3.5-flash-lite').trim().replace(/^models\//i, '');
+  const clean = String(raw || '').trim().replace(/^models\//i, '');
+  if (clean && MODEL_ID_REGEX.test(clean)) return clean;
+  return MODEL_ID_REGEX.test(fallback) ? fallback : 'gemini-3.5-flash-lite';
+}
 
 function buildCorsHeaders(event) {
   const allowed = (process.env.ALLOWED_ORIGIN || '*').trim();
@@ -33,16 +36,17 @@ exports.handler = async function (event) {
     return { statusCode: 204, headers, body: '' };
   }
 
-  // 2. Health Check (dùng cho nút "🔌 Test Proxy" trong Cổng Giáo viên)
+  // 2. Health Check (dùng cho nút "Test Proxy" trong Cổng Giáo viên)
   if (event.httpMethod === 'GET') {
     return {
       statusCode: 200,
       headers,
       body: JSON.stringify({
         ok: true,
-        service: 'VL10 Master PRO – Gemini Essay Vision Proxy',
+        service: 'VL10 Master PRO v6 – Flexible Gemini Proxy',
         keyConfigured: Boolean(process.env.GEMINI_API_KEY),
-        allowedModels: Array.from(ALLOWED_MODELS)
+        flexibleModelMode: true,
+        defaultModel: sanitizeModelId('')
       })
     };
   }
@@ -89,7 +93,7 @@ exports.handler = async function (event) {
     }
 
     const req = JSON.parse(event.body || '{}');
-    const model = ALLOWED_MODELS.has(req.model) ? req.model : 'gemini-2.5-flash';
+    const model = sanitizeModelId(req.model);
 
     if (!Array.isArray(req.contents) || req.contents.length === 0) {
       return {
@@ -113,7 +117,7 @@ exports.handler = async function (event) {
     const safeGenConfig = {
       responseMimeType: req.generationConfig?.responseMimeType || 'application/json',
       temperature: typeof req.generationConfig?.temperature === 'number' ? req.generationConfig.temperature : 0.15,
-      maxOutputTokens: Math.min(Number(req.generationConfig?.maxOutputTokens || 2048), 2048)
+      maxOutputTokens: Math.min(Number(req.generationConfig?.maxOutputTokens || 2048), 4096)
     };
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
