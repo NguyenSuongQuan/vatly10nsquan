@@ -9199,15 +9199,29 @@ function previewMatrixSampleVariants() {
 }
 
 function previewMatrixClassCodes(assignIdOverride = null) {
-  const rosters = teacherCache.rosters || getLocalRosters();
-  const clsInput = (document.getElementById('mxClass')?.value || '10A1').trim().toUpperCase();
-  const targetCls = rosters[clsInput] ? clsInput : Object.keys(rosters)[0];
-  if (!targetCls || !rosters[targetCls]?.students?.length) {
-    toast('⚠️ Chưa có Sổ danh sách lớp! Cô vào tab 📋 Sổ lớp & Điểm danh để dán danh sách lớp trước nhé.');
+  const rosters = Object.assign({}, getLocalRosters(), teacherCache.rosters || {});
+  const rawCls = (document.getElementById('mxClass')?.value || '10A5').trim();
+  const clsUpper = rawCls.toUpperCase();
+  const matchedKey = Object.keys(rosters).find(k => String(k).trim().toUpperCase() === clsUpper);
+  let targetCls = matchedKey || null;
+  let names = targetCls ? (rosters[targetCls]?.students || rosters[targetCls]?.names || []) : [];
+
+  // Fallback: nếu đang ở tab Sổ lớp có danh sách trên ô nhập liệu
+  if (!names.length) {
+    const activeRosterCls = (typeof getActiveRosterClass === 'function' ? getActiveRosterClass() : '').trim().toUpperCase();
+    const rawInp = document.getElementById('tRosterInput')?.value || '';
+    const parsedInp = typeof parseRosterNames === 'function' ? parseRosterNames(rawInp) : [];
+    if (parsedInp.length && (!clsUpper || activeRosterCls === clsUpper || !matchedKey)) {
+      targetCls = activeRosterCls || clsUpper || '10A5';
+      names = parsedInp;
+    }
+  }
+
+  if (!targetCls || !names.length) {
+    toast('⚠️ Chưa có Sổ danh sách lớp cho "' + (rawCls || '10A5') + '"! Cô vào tab 📋 Sổ lớp & Điểm danh để lưu danh sách lớp trước nhé.');
     return;
   }
   const aid = assignIdOverride || ('AS_PREVIEW_' + slugKey(document.getElementById('mxTitle')?.value || 'MX'));
-  const names = rosters[targetCls].students;
   document.getElementById('mxPrevTitle').textContent = `📋 Bảng Mã đề riêng theo Sổ lớp ${targetCls} (${names.length} học sinh)`;
   document.getElementById('mxPrevBody').innerHTML = `
     <div style="font-size:12.6px; color:var(--muted); margin-bottom:10px;">
