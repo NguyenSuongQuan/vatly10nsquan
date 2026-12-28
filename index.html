@@ -3867,7 +3867,7 @@ function setFlashMode(m) {
 }
 function startSpeedRecall() {
   speedSec = 60; speedScore = 0; speedCombo = 0;
-  speedPool = [...QUESTIONS.filter(q => q.type === 'mcq')].sort(() => Math.random() - 0.5);
+  speedPool = [...getExamEligibleQuestions(QUESTIONS).filter(q => q.type === 'mcq')].sort(() => Math.random() - 0.5);
   document.getElementById('speedIntro').style.display = 'none';
   document.getElementById('speedEnd').style.display = 'none';
   document.getElementById('speedArena').style.display = 'block';
@@ -3882,7 +3882,7 @@ function startSpeedRecall() {
   }, 1000);
 }
 function nextSpeedQuestion() {
-  if (!speedPool.length) speedPool = [...QUESTIONS.filter(q => q.type === 'mcq')].sort(() => Math.random() - 0.5);
+  if (!speedPool.length) speedPool = [...getExamEligibleQuestions(QUESTIONS).filter(q => q.type === 'mcq')].sort(() => Math.random() - 0.5);
   speedCur = speedPool.pop();
   const area = document.getElementById('spQuestionArea');
   const im = imgSrc(speedCur.imgKey);
@@ -4284,7 +4284,7 @@ function resumeSavedExam() {
 
 function startOfficialExam(num, assignId = '') {
   const srcName = `Đề CK1 #0${num}`;
-  const sub = QUESTIONS.filter(q => q.source === srcName);
+  const sub = getExamEligibleQuestions(QUESTIONS.filter(q => q.source === srcName));
   launchExam(`ĐỀ THI THỬ CHÍNH THỨC SỐ 0${num} (MÃ 10${num})`, {
     mcq: sub.filter(q => q.type === 'mcq').map(cloneObj),
     tf: sub.filter(q => q.type === 'tf').map(cloneObj),
@@ -4293,7 +4293,8 @@ function startOfficialExam(num, assignId = '') {
   }, 45 * 60, assignId);
 }
 function buildMatrixExamSets(lessonFilter = null) {
-  const basePool = lessonFilter ? QUESTIONS.filter(q => lessonFilter.includes(q.lessonId)) : QUESTIONS;
+  const eligible = getExamEligibleQuestions(QUESTIONS);
+  const basePool = lessonFilter ? eligible.filter(q => lessonFilter.includes(q.lessonId)) : eligible;
   const pick = (lid, type, level, n) => {
     let pool = basePool.filter(q => (!lid || q.lessonId === lid) && q.type === type && (!level || q.level === level));
     if (pool.length < n) pool = basePool.filter(q => (!lid || q.lessonId === lid) && q.type === type);
@@ -6241,9 +6242,14 @@ function itemHasMathIssue(repo, item) {
 }
 
 function questionNeedsImage(q) {
-  if (!q || q.imgKey) return false;
-  const hay = `${q.text || ''} ${(q.statements || []).join(' ')}`;
-  return /(?:hình\s*(?:vẽ|bên|sau|dưới|trên|minh\s*họa|\d+)|như\s*hình|quan\s*sát\s*(?:hình|đồ\s*thị|sơ\s*đồ)|đồ\s*thị\s*(?:bên|sau|dưới|trên|hình|như\s*hình)|sơ\s*đồ\s*(?:bên|sau|dưới|hình))/i.test(hay);
+  if (!q) return false;
+  if (q.imgKey && imgSrc(q.imgKey)) return false;
+  const hay = `${q.text || ''} ${(q.statements || []).join(' ')} ${(q.options || []).join(' ')}`;
+  return /(?:hình\s*(?:vẽ|bên|sau|dưới|trên|minh\s*họa|\d+)|như\s*hình|cho\s*hình|ở\s*hình|trong\s*hình|xem\s*hình|quan\s*sát\s*(?:hình|đồ\s*thị|sơ\s*đồ)|đồ\s*thị\s*(?:bên|sau|dưới|trên|hình|như\s*hình)|sơ\s*đồ\s*(?:bên|sau|dưới|hình))/i.test(hay);
+}
+
+function getExamEligibleQuestions(pool = QUESTIONS) {
+  return (pool || []).filter(q => !questionNeedsImage(q));
 }
 
 function safeMathSnippet(str, maxLen = 125) {
@@ -8532,7 +8538,7 @@ function clearMatrixGrid() {
 }
 
 function getBankCountForCell(lessonId, type, level) {
-  return QUESTIONS.filter(q => q.lessonId === lessonId && q.type === type && (!level || q.level === level)).length;
+  return getExamEligibleQuestions(QUESTIONS).filter(q => q.lessonId === lessonId && q.type === type && (!level || q.level === level)).length;
 }
 
 function computeMatrixSummary() {
@@ -8628,6 +8634,11 @@ function renderMatrixGrid() {
     } else {
       covBanner.style.background = 'var(--emerald-soft)'; covBanner.style.color = '#065F46';
       covBanner.innerHTML = `✅ <b>Hoàn hảo!</b> Kho câu hỏi hiện tại phủ kín 100% mọi ô Ma trận (${sum.totalQ} câu • ${sum.totalPts.toFixed(2)}đ). Mỗi học sinh khi bấm vào thi sẽ tự động nhận <b>1 Mã đề 4 chữ số khác nhau</b> theo đúng Ma trận này!`;
+    }
+  
+    const skippedMissingImg = QUESTIONS.filter(questionNeedsImage).length;
+    if (skippedMissingImg > 0) {
+      covBanner.innerHTML += `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed currentColor; font-size:12px;">🛡️ <b>Bộ lọc an toàn đang bật:</b> Đã tự động bỏ qua <b>${skippedMissingImg} câu đang thiếu hình ảnh</b> khỏi nguồn sinh đề để học sinh không gặp câu mất hình. <button type="button" class="btn btn-amber btn-sm" style="padding:2px 8px; font-size:11px; margin-left:4px;" onclick="switchTeacherSub('cms'); filterCmsMissingImages();">🖼️ Xem &amp; Dán ảnh ngay</button></div>`;
     }
   }
 
@@ -9071,14 +9082,15 @@ function generateUniqueStudentMatrixExam(matrixCfg, assignId, stuName, stuCls, s
   const lessonChapterMap = {};
   LESSONS.forEach(l => { lessonChapterMap[l.id] = l.chapter || ''; });
 
+  const eligibleQ = getExamEligibleQuestions(QUESTIONS);
   const drawFromPool = (lessonId, type, level, count) => {
     const picked = [];
     const tiers = [
-      () => QUESTIONS.filter(q => !usedIds.has(q.id) && q.lessonId === lessonId && q.type === type && q.level === level),
-      () => QUESTIONS.filter(q => !usedIds.has(q.id) && q.lessonId === lessonId && q.type === type),
-      () => QUESTIONS.filter(q => !usedIds.has(q.id) && lessonChapterMap[q.lessonId] === lessonChapterMap[lessonId] && q.type === type && q.level === level),
-      () => QUESTIONS.filter(q => !usedIds.has(q.id) && q.type === type && q.level === level),
-      () => QUESTIONS.filter(q => !usedIds.has(q.id) && q.type === type)
+      () => eligibleQ.filter(q => !usedIds.has(q.id) && q.lessonId === lessonId && q.type === type && q.level === level),
+      () => eligibleQ.filter(q => !usedIds.has(q.id) && q.lessonId === lessonId && q.type === type),
+      () => eligibleQ.filter(q => !usedIds.has(q.id) && lessonChapterMap[q.lessonId] === lessonChapterMap[lessonId] && q.type === type && q.level === level),
+      () => eligibleQ.filter(q => !usedIds.has(q.id) && q.type === type && q.level === level),
+      () => eligibleQ.filter(q => !usedIds.has(q.id) && q.type === type)
     ];
     for (const getTier of tiers) {
       if (picked.length >= count) break;
