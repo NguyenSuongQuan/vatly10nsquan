@@ -7295,26 +7295,32 @@ const AI_PROVIDERS = {
   gemini: {
     name: 'Google Gemini',
     format: 'gemini',
-    keyPlaceholder: 'AIzaSy... (tại aistudio.google.com/apikey)',
-    hint: '💡 Nếu gặp lỗi "free tier is not available for this project", hãy tạo Project mới trên Google AI Studio hoặc chuyển sang Groq / OpenRouter miễn phí!',
-    defaultModel: 'gemini-2.5-flash',
-    defaultVisionModel: 'gemini-2.5-flash',
-    defaultFallbacks: 'gemini-2.5-flash-lite, gemini-2.0-flash, gemini-3-flash-preview',
+    keyPlaceholder: 'AIzaSy... hoặc AQ.... (tại aistudio.google.com/apikey)',
+    hint: '💡 Khuyên dùng: gemini-3.1-flash-lite (hoặc gemini-flash-lite-latest) làm Model chính + chuỗi dự phòng gemini-2.5-flash-lite, gemini-2.5-flash, gemini-3-flash-preview. Hệ thống tự nghỉ 4s khi chạm trần 429 RPM!',
+    defaultModel: 'gemini-3.1-flash-lite',
+    defaultVisionModel: 'gemini-3.1-flash-lite',
+    defaultFallbacks: 'gemini-flash-lite-latest, gemini-2.5-flash-lite, gemini-2.5-flash, gemini-3-flash-preview',
     models: [
-      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Khuyên dùng – Vision & PDF ổn định)' },
+      { id: 'gemini-3.1-flash-lite', label: 'gemini-3.1-flash-lite (Khuyên dùng – Nhanh & Free ổn định)' },
+      { id: 'gemini-flash-lite-latest', label: 'gemini-flash-lite-latest (Alias Lite mới nhất)' },
       { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Siêu nhanh – Tiết kiệm quota)' },
-      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Suy luận Vật lí chuyên sâu)' },
-      { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Dự phòng ổn định)' },
+      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Cân bằng – Vision & PDF ổn định)' },
+      { id: 'gemini-flash-latest', label: 'gemini-flash-latest (Alias Flash mới nhất)' },
       { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Thế hệ 3 Preview)' },
-      { id: 'gemini-3.1-flash-lite-preview', label: 'gemini-3.1-flash-lite-preview (Thế hệ 3.1 Lite)' },
-      { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (Thế hệ 3.1 Pro)' }
+      { id: 'gemini-3.1-flash-lite-preview', label: 'gemini-3.1-flash-lite-preview (Thế hệ 3.1 Lite Preview)' },
+      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Suy luận Vật lí chuyên sâu – Paid/Hạn mức thấp)' },
+      { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (Pro 3.1 Preview – Paid/Chuyên sâu)' },
+      { id: 'gemini-pro-latest', label: 'gemini-pro-latest (Alias Pro mới nhất)' }
     ],
     visionModels: [
-      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Đọc ảnh viết tay & FBD chuẩn nhất)' },
-      { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Siêu nhanh – Tiết kiệm)' },
-      { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Dự phòng ổn định)' },
-      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Chuyên sâu)' },
-      { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Thế hệ 3 Preview)' }
+      { id: 'gemini-3.1-flash-lite', label: 'gemini-3.1-flash-lite (Chấm nhanh HS nộp bài)' },
+      { id: 'gemini-flash-lite-latest', label: 'gemini-flash-lite-latest (Alias Lite mới nhất)' },
+      { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Siêu nhanh – Tiết kiệm quota)' },
+      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Đọc ảnh viết tay & FBD chuẩn)' },
+      { id: 'gemini-flash-latest', label: 'gemini-flash-latest (Alias Flash mới nhất)' },
+      { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Thế hệ 3 Preview)' },
+      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Chuyên sâu cho bài khó)' },
+      { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (Pro 3.1 Preview)' }
     ]
   },
   groq: {
@@ -7728,11 +7734,22 @@ async function callUniversalAI(opts) {
   const triedErrors = [];
   for (let i = 0; i < modelList.length; i++) {
     const m = modelList[i];
-    try {
-      const text = await callSingleProviderModel({ ...opts, provider, model: m });
-      return { text, usedModel: m, usedProvider: provider, triedErrors };
-    } catch (e) {
-      triedErrors.push(`${m}: ${e.message}`);
+    // Retry 1 time with 4s backoff on 429 RPM limit for primary model before switching to fallback
+    const maxAttempts = (i === 0) ? 2 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const text = await callSingleProviderModel({ ...opts, provider, model: m });
+        return { text, usedModel: m, usedProvider: provider, triedErrors };
+      } catch (e) {
+        const msg = String(e?.message || e);
+        const is429 = /429|rate limit|quota|resource exhausted/i.test(msg);
+        if (attempt < maxAttempts && is429) {
+          await new Promise(r => setTimeout(r, 4000));
+          continue;
+        }
+        triedErrors.push(`${m}: ${msg}`);
+        break;
+      }
     }
   }
   const summary = triedErrors.join(' | ');
