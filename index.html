@@ -1647,77 +1647,112 @@ body.dark .int-bad  { color: #FCA5A5; }
 
         <div style="border:1.5px solid var(--primary); border-radius:12px; padding:14px 16px; margin-bottom:14px; background:var(--surface-alt);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <strong style="color:var(--primary); font-size:14px;">📸 Cấu hình AI Vision Chấm nhanh Ảnh Tự luận cho Học sinh (Khi Thi thử)</strong>
+            <strong style="color:var(--primary); font-size:14px;">📸 Cấu hình Multi-AI Vision Chấm nhanh Ảnh Tự luận cho Học sinh (Khi Thi thử)</strong>
             <span class="tag t-essay" id="tEssayAiStatusTag">Chưa bật</span>
           </div>
           <p style="font-size:12.4px; color:var(--muted); margin:0 0 10px;">
-            Khi bật, học sinh chụp ảnh bài giải Tự luận trong Phòng Thi 45p sẽ được <b>Gemini Vision chấm nhanh theo đúng Rubric &amp; báo điểm tạm ngay lập tức</b> (Zero-PII: chỉ gửi ảnh bài làm + đề, không gửi Họ tên/Lớp). Sau đó cô rà soát, chấm lại &amp; trả nhận xét chính thức ở tab <b>📝 Chấm Tự luận</b>.
+            Hỗ trợ <b>đa nhà cung cấp AI Vision</b> (Google Gemini, Groq Llama 4 Vision, OpenRouter Free/Pro, OpenAI GPT-4o, Mistral Pixtral, Custom Endpoint) kèm <b>tự động dự phòng nhiều Model</b> khi 1 model hết hạn mức hoặc bị khóa Free Tier (Zero-PII: chỉ gửi ảnh bài làm + đề, không gửi Họ tên/Lớp).
           </p>
           <div class="g3" style="margin-bottom:9px;">
             <div>
-              <label style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:800; color:var(--primary); cursor:pointer; padding-top:6px;">
+              <label style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:800; color:var(--primary); cursor:pointer; padding-top:4px;">
                 <input type="checkbox" id="cfgEssayAiEnabled"> Bật AI chấm nhanh Tự luận cho HS
               </label>
-              <div style="font-size:11.2px; color:var(--muted); margin-top:3px;">Giới hạn an toàn: tối đa 1 lượt AI/bài tự luận mỗi lần nộp đề.</div>
+              <div style="margin-top:8px;">
+                <label class="lbl">Nhà cung cấp AI chấm Tự luận</label>
+                <select id="cfgEssayAiProvider" onchange="onVisionProviderChange()">
+                  <option value="gemini" selected>Google Gemini (Hỗ trợ Proxy Netlify)</option>
+                  <option value="groq">Groq Cloud (Llama 4 Vision – Free nhanh)</option>
+                  <option value="openrouter">OpenRouter (Nhiều model Free/Pro)</option>
+                  <option value="openai">OpenAI (GPT-4o / GPT-4.1 Vision)</option>
+                  <option value="mistral">Mistral AI (Pixtral Vision)</option>
+                  <option value="custom">⚙️ Endpoint OpenAI-Compatible tùy chỉnh</option>
+                </select>
+              </div>
             </div>
             <div>
-              <label class="lbl">Model Vision chấm ảnh (hỗ trợ mọi phiên bản Gemini)</label>
-              <select id="cfgEssayAiModel" onchange="document.getElementById('cfgEssayAiCustomModel').style.display = this.value==='CUSTOM'?'block':'none'">
-                <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Nhanh &amp; Khuyên dùng)</option>
-                <option value="gemini-3.5-flash">gemini-3.5-flash (Đọc chữ viết tay &amp; FBD tốt)</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash (Tài khoản cũ)</option>
-                <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu)</option>
-                <option value="CUSTOM">⚙️ Tự nhập Model ID khác (3.5 / 4.x...)</option>
-              </select>
-              <input type="text" id="cfgEssayAiCustomModel" placeholder="VD: gemini-3.5-flash-lite hoặc gemini-4-flash" style="display:none; margin-top:5px;">
+              <label class="lbl">Model Vision chính</label>
+              <select id="cfgEssayAiModel" onchange="document.getElementById('cfgEssayAiCustomModel').style.display = this.value==='CUSTOM'?'block':'none'"></select>
+              <input type="text" id="cfgEssayAiCustomModel" placeholder="Nhập Model ID tùy chỉnh..." style="display:none; margin-top:5px;">
+              <label class="lbl" style="margin-top:7px;">Chuỗi Model dự phòng (cách nhau bằng dấu phẩy)</label>
+              <input type="text" id="cfgEssayAiFallback" placeholder="VD: gemini-2.5-flash-lite, gemini-2.0-flash">
             </div>
             <div>
-              <label class="lbl">Netlify Function Proxy URL (Khuyên dùng – Ẩn 100% API Key)</label>
+              <label class="lbl">Proxy URL (Gemini: /.netlify/functions/gemini-essay-proxy)</label>
               <input type="text" id="cfgEssayAiProxy" placeholder="/.netlify/functions/gemini-essay-proxy">
-              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Đặt biến <code>GEMINI_API_KEY</code> trên Netlify → không cần lưu Key lên Firebase!</div>
+              <div id="cfgEssayCustomEpWrap" style="display:none; margin-top:7px;">
+                <label class="lbl">Custom Chat Completions URL</label>
+                <input type="text" id="cfgEssayAiCustomEp" placeholder="https://api.example.com/v1/chat/completions">
+              </div>
+              <div style="font-size:11px; color:var(--muted); margin-top:4px;">Với Gemini + Netlify Proxy: ẩn 100% Key trên server. Với Groq/OpenRouter: tự lấy Key từ ô chọn bên dưới khi bấm Lưu.</div>
             </div>
           </div>
           <div class="btn-row">
-            <button class="btn btn-indigo btn-sm" onclick="fillDefaultNetlifyProxy()">⚡ Điền Proxy Netlify mặc định</button>
-            <button class="btn btn-outline btn-sm" onclick="testEssayProxyUrl()">🔌 Test Proxy</button>
-            <button class="btn btn-primary btn-sm" onclick="saveClassroomEssayAiConfig()">💾 Lưu cấu hình chấm AI lên Firebase</button>
-            <button class="btn btn-danger btn-sm" onclick="disableClassroomEssayAiConfig()">🔒 Tắt &amp; gỡ Key khỏi Cloud</button>
+            <button type="button" class="btn btn-indigo btn-sm" onclick="fillDefaultNetlifyProxy()">⚡ Điền Proxy Netlify mặc định</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="testEssayProxyUrl()">🔌 Test Proxy</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveClassroomEssayAiConfig()">💾 Lưu cấu hình chấm AI lên Firebase</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="disableClassroomEssayAiConfig()">🔒 Tắt &amp; gỡ Key khỏi Cloud</button>
           </div>
           <div id="cfgEssayProxyTestBox" style="display:none; margin-top:8px; font-size:12.2px; font-weight:700; padding:7px 11px; border-radius:8px;"></div>
         </div>
 
         <div style="background:var(--primary-soft); border:1.5px solid var(--primary); border-radius:12px; padding:13px 15px; margin-bottom:14px;">
-          <b style="color:var(--primary);">🛡️ Cam kết Bảo vệ Dữ liệu Cá nhân (Luật BVDLCN 91/2025 – Zero-PII):</b>
-          <div style="font-size:12.8px; margin-top:4px;">Trước khi gửi dữ liệu sang Gemini API, hệ thống <b>tự động mã hóa ẩn danh 100%</b> toàn bộ Họ tên, Lớp và Trường thành mã <code>HS01, HS02...</code>. Bảng đối chiếu ẩn danh luôn hiển thị để GV kiểm duyệt trước khi bấm Gửi!</div>
+          <b style="color:var(--primary);">🛡️ Cam kết Bảo vệ Dữ liệu Cá nhân (Luật BVDLCN 91/2025 – Zero-PII) &amp; Bộ định tuyến Đa Model AI:</b>
+          <div style="font-size:12.8px; margin-top:4px;">Trước khi gửi dữ liệu sang bất kỳ nhà cung cấp AI nào (Gemini, Groq, OpenRouter, OpenAI, DeepSeek, Mistral), hệ thống <b>tự động mã hóa ẩn danh 100%</b> toàn bộ Họ tên, Lớp, Trường thành <code>HS01, HS02...</code>. Nếu 1 model báo lỗi hạn mức/billing, hệ thống <b>tự động chuyển sang Model dự phòng tiếp theo</b>!</div>
         </div>
+
         <div class="g3" style="margin-bottom:10px;">
           <div>
-            <label class="lbl">Gemini API Key (AIzaSy... tại aistudio.google.com)</label>
+            <label class="lbl">1. Nhà cung cấp AI (Dùng cho Phân tích, Đọc Ma trận &amp; Chấm lại)</label>
+            <select id="tAiProvider" onchange="onTeacherAiProviderChange()">
+              <option value="gemini" selected>Google Gemini (aistudio.google.com)</option>
+              <option value="groq">Groq Cloud – Miễn phí siêu tốc (console.groq.com)</option>
+              <option value="openrouter">OpenRouter – 1 Key gọi nhiều AI Free/Pro (openrouter.ai)</option>
+              <option value="openai">OpenAI – ChatGPT (platform.openai.com)</option>
+              <option value="deepseek">DeepSeek – Mạnh Toán/Vật lí (platform.deepseek.com)</option>
+              <option value="mistral">Mistral AI – Có Free Tier (console.mistral.ai)</option>
+              <option value="custom">⚙️ Custom OpenAI-Compatible Endpoint</option>
+            </select>
+            <div id="tAiCustomEpWrap" style="display:none; margin-top:6px;">
+              <label class="lbl">Endpoint URL (chuẩn /v1/chat/completions)</label>
+              <input type="text" id="tAiCustomEp" placeholder="https://api.cerebras.ai/v1/chat/completions" oninput="saveTeacherAiPrefs()">
+            </div>
+            <label style="font-size:11.5px; color:var(--primary); display:inline-flex; align-items:center; gap:5px; margin-top:6px; cursor:pointer; font-weight:700;">
+              <input type="checkbox" id="tAiUseProxyFallback" checked onchange="saveTeacherAiPrefs()"> Tự dùng Proxy Netlify nếu để trống Key (chỉ Gemini)
+            </label>
+          </div>
+          <div>
+            <label class="lbl" id="tGeminiKeyLabel">2. API Key (Lưu riêng cho từng nhà cung cấp)</label>
             <div style="display:flex; gap:5px;">
-              <input type="password" id="tGeminiKey" placeholder="Dán Gemini API Key..." oninput="saveGeminiKeyPref()">
-              <button class="btn btn-ghost btn-sm" onclick="clearGeminiKey()" title="Xóa nhanh API Key khỏi trình duyệt">🗑️</button>
+              <input type="password" id="tGeminiKey" placeholder="Dán API Key tương ứng..." oninput="saveGeminiKeyPref()">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="clearGeminiKey()" title="Xóa nhanh API Key nhà cung cấp này">🗑️</button>
             </div>
             <label style="font-size:11.5px; color:var(--muted); display:inline-flex; align-items:center; gap:5px; margin-top:4px; cursor:pointer;">
               <input type="checkbox" id="tGeminiRemember" onchange="saveGeminiKeyPref()"> Ghi nhớ lâu dài trên máy cá nhân (bỏ tick nếu dùng máy trường)
             </label>
+            <div id="tAiProviderHint" style="font-size:11.2px; color:var(--muted); margin-top:4px;"></div>
           </div>
           <div>
-            <label class="lbl">Model Gemini (hoặc nhập Custom Model ID)</label>
-            <select id="tGeminiModel" onchange="document.getElementById('tGeminiCustomModel').style.display = this.value==='CUSTOM'?'block':'none'">
-              <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Nhanh &amp; Khuyên dùng)</option>
-              <option value="gemini-3.5-flash">gemini-3.5-flash (Cân bằng)</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Tài khoản cũ)</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro (Phân tích sâu)</option>
-              <option value="CUSTOM">⚙️ Tự nhập Model ID khác (3.5 / 4.x...)</option>
-            </select>
-            <input type="text" id="tGeminiCustomModel" placeholder="VD: gemini-2.5-flash-lite" style="display:none; margin-top:5px;">
-          </div>
-          <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="testGeminiConnection()">🔌 Test kết nối</button>
-            <button class="btn btn-indigo" style="flex:1;" onclick="runZeroPiiAiAnalysis()">🤖 Phân tích AI &amp; Phụ đạo</button>
+            <label class="lbl">3. Model chính (hoặc tự nhập Custom Model ID)</label>
+            <select id="tGeminiModel" onchange="onTeacherAiModelChange()"></select>
+            <input type="text" id="tGeminiCustomModel" placeholder="VD: gemini-2.5-flash hoặc meta-llama/..." style="display:none; margin-top:5px;" oninput="saveTeacherAiPrefs()">
+            <label class="lbl" style="margin-top:6px;">Chuỗi Model dự phòng (Tự xoay vòng khi lỗi)</label>
+            <input type="text" id="tAiFallbackModels" placeholder="VD: gemini-2.5-flash-lite, gemini-2.0-flash" oninput="saveTeacherAiPrefs()">
           </div>
         </div>
-        <div id="tGeminiTestStatus" style="display:none; font-size:12.5px; font-weight:700; padding:7px 11px; border-radius:9px; margin-bottom:10px;"></div>
+
+        <div class="btn-row" style="margin-bottom:10px; justify-content:space-between; flex-wrap:wrap;">
+          <label style="font-size:12.2px; font-weight:700; color:var(--primary); display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="tAiAutoFallback" checked onchange="saveTeacherAiPrefs()"> 🔄 Tự động xoay sang Model dự phòng nếu model chính báo lỗi (404 / 429 / Free tier)
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline btn-sm" onclick="testGeminiConnection()">🔌 Test kết nối</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="discoverAvailableAiModels()">🔍 Quét Model khả dụng</button>
+            <button type="button" class="btn btn-indigo" onclick="runZeroPiiAiAnalysis()">🤖 Phân tích AI &amp; Phụ đạo</button>
+          </div>
+        </div>
+
+        <div id="tGeminiTestStatus" style="display:none; font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:9px; margin-bottom:10px; white-space:pre-line;"></div>
         <div style="margin-bottom:12px;">
           <label class="lbl">🔍 Bảng Kiểm duyệt Dữ liệu Ẩn danh chuẩn bị gửi AI (0 thông tin định danh):</label>
           <div id="tAnonPreview" style="max-height:170px; overflow:auto; border:1px solid var(--border); border-radius:9px; padding:8px; font-size:12px; background:var(--surface-alt); font-family:monospace;"></div>
@@ -2143,7 +2178,7 @@ let activeAssignment = null;
 
 let teacherAuth = { idToken: null, refreshToken: null, expiresAt: 0, email: '', uid: '' };
 let teacherCache = { students: [], submissions: [], assignments: {}, rosters: {}, integrityLogs: [] };
-let CLASSROOM_ESSAY_AI = { enabled: false, model: 'gemini-2.5-flash', keyEnc: '', proxyUrl: '' };
+let CLASSROOM_ESSAY_AI = { enabled: false, provider: 'gemini', model: 'gemini-2.5-flash', fallbackModels: 'gemini-2.5-flash-lite, gemini-2.0-flash', customEndpoint: '', keyEnc: '', proxyUrl: '' };
 let EXAM_SERVER_CFG = { enabled: false, strictMode: false, url: '' };
 let _cameraGraceUntil = 0;
 
@@ -5425,13 +5460,8 @@ function initTeacherTab() {
   const kInp = document.getElementById('tFbApiKey');
   if (kInp && !kInp.value) kInp.value = savedKey;
 
-  // Restore Gemini Key (prefer sessionStorage, fallback localStorage if opted in)
-  const gInp = document.getElementById('tGeminiKey');
-  const gRem = document.getElementById('tGeminiRemember');
-  const lsKey = localStorage.getItem('vl10_gemini_key') || '';
-  const ssKey = sessionStorage.getItem('vl10_gemini_key') || '';
-  if (gInp && !gInp.value) gInp.value = ssKey || lsKey;
-  if (gRem) gRem.checked = !!lsKey;
+  // Restore Multi-AI Provider, Models & per-provider API Key
+  if (typeof initTeacherMultiAiUI === 'function') initTeacherMultiAiUI();
 
   if (!teacherAuth.idToken) {
     try {
@@ -5517,7 +5547,7 @@ function saveLocalRosters(obj) {
 function initTeacherLoadScopeSelect() {
   const sel = document.getElementById('tLoadScopeSelect');
   if (!sel) return;
-  const prevVal = sel.dataset.inited ? sel.value : (localStorage.getItem('vl10_t_load_scope') || (APP_CONFIG.classes[0] || 'ALL'));
+  const prevVal = sel.dataset.inited ? sel.value : (localStorage.getItem('vl10_t_load_scope') || 'ALL');
   const clsSet = new Set([...APP_CONFIG.classes, ...Object.keys(getLocalRosters() || {})]);
   sel.innerHTML = [...clsSet].sort().map(c => `<option value="${esc(c)}">Chỉ lớp ${esc(c)} (siêu nhẹ)</option>`).join('') +
     `<option value="CUSTOM">Lớp khác...</option>` +
@@ -7197,61 +7227,538 @@ function launchActiveAssignment() {
 }
 
 /* ==================== 7E. ZERO-PII AI DIAGNOSTICS (CUSTOM MODEL + TESTER + SESSION KEY) ==================== */
+/* ==================== UNIVERSAL MULTI-AI ROUTER & AUTO-FALLBACK ENGINE (v7.1) ==================== */
+const AI_PROVIDERS = {
+  gemini: {
+    name: 'Google Gemini',
+    format: 'gemini',
+    keyPlaceholder: 'AIzaSy... (tại aistudio.google.com/apikey)',
+    hint: '💡 Nếu gặp lỗi "free tier is not available for this project", hãy tạo Project mới trên Google AI Studio hoặc chuyển sang Groq / OpenRouter miễn phí!',
+    defaultModel: 'gemini-2.5-flash',
+    defaultVisionModel: 'gemini-2.5-flash',
+    defaultFallbacks: 'gemini-2.5-flash-lite, gemini-2.0-flash, gemini-3-flash-preview',
+    models: [
+      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Khuyên dùng – Vision & PDF ổn định)' },
+      { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Siêu nhanh – Tiết kiệm quota)' },
+      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Suy luận Vật lí chuyên sâu)' },
+      { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Dự phòng ổn định)' },
+      { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Thế hệ 3 Preview)' },
+      { id: 'gemini-3.1-flash-lite-preview', label: 'gemini-3.1-flash-lite-preview (Thế hệ 3.1 Lite)' },
+      { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (Thế hệ 3.1 Pro)' }
+    ],
+    visionModels: [
+      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Đọc ảnh viết tay & FBD chuẩn nhất)' },
+      { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Siêu nhanh – Tiết kiệm)' },
+      { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Dự phòng ổn định)' },
+      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Chuyên sâu)' },
+      { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Thế hệ 3 Preview)' }
+    ]
+  },
+  groq: {
+    name: 'Groq Cloud',
+    format: 'openai',
+    endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+    modelsUrl: 'https://api.groq.com/openai/v1/models',
+    keyPlaceholder: 'gsk_... (Miễn phí tại console.groq.com/keys)',
+    hint: '⚡ Groq có gói MIỄN PHÍ rất nhanh (không cần thẻ tín dụng). Chọn Llama 4 Scout/Maverick nếu cần đọc ảnh tự luận!',
+    defaultModel: 'llama-3.3-70b-versatile',
+    defaultVisionModel: 'meta-llama/llama-4-scout-17b-16e-instruct',
+    defaultFallbacks: 'meta-llama/llama-4-scout-17b-16e-instruct, qwen/qwen3-32b',
+    models: [
+      { id: 'llama-3.3-70b-versatile', label: 'llama-3.3-70b-versatile (Miễn phí – Phân tích tiếng Việt rất tốt)' },
+      { id: 'meta-llama/llama-4-scout-17b-16e-instruct', label: 'llama-4-scout-17b (Miễn phí – Hỗ trợ cả Vision đọc ảnh!)' },
+      { id: 'meta-llama/llama-4-maverick-17b-128e-instruct', label: 'llama-4-maverick-17b (Vision + Suy luận mạnh)' },
+      { id: 'qwen/qwen3-32b', label: 'qwen/qwen3-32b (Mạnh giải Toán – Vật lí)' }
+    ],
+    visionModels: [
+      { id: 'meta-llama/llama-4-scout-17b-16e-instruct', label: 'llama-4-scout-17b (Miễn phí – Đọc ảnh viết tay nhanh)' },
+      { id: 'meta-llama/llama-4-maverick-17b-128e-instruct', label: 'llama-4-maverick-17b (Vision chính xác cao)' }
+    ]
+  },
+  openrouter: {
+    name: 'OpenRouter',
+    format: 'openai',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    modelsUrl: 'https://openrouter.ai/api/v1/models',
+    keyPlaceholder: 'sk-or-v1-... (Tạo tại openrouter.ai/keys)',
+    hint: '🌐 1 Key OpenRouter gọi được cả Gemini, GPT, Claude, Llama, Qwen, DeepSeek. Các model có đuôi :free hoặc openrouter/free đều miễn phí!',
+    defaultModel: 'openrouter/free',
+    defaultVisionModel: 'qwen/qwen2.5-vl-72b-instruct:free',
+    defaultFallbacks: 'google/gemini-2.5-flash, meta-llama/llama-4-maverick:free, deepseek/deepseek-chat-v3-0324:free',
+    models: [
+      { id: 'openrouter/free', label: 'openrouter/free (Tự động chọn model MIỄN PHÍ đang sẵn sàng)' },
+      { id: 'google/gemini-2.5-flash', label: 'google/gemini-2.5-flash (Nhanh & Vision qua OpenRouter)' },
+      { id: 'meta-llama/llama-4-maverick:free', label: 'meta-llama/llama-4-maverick:free (Miễn phí + Vision)' },
+      { id: 'qwen/qwen2.5-vl-72b-instruct:free', label: 'qwen2.5-vl-72b-instruct:free (Miễn phí + Vision)' },
+      { id: 'deepseek/deepseek-chat-v3-0324:free', label: 'deepseek-chat-v3:free (Miễn phí – Giỏi Vật lí)' },
+      { id: 'openai/gpt-4o-mini', label: 'openai/gpt-4o-mini (Ổn định + Vision)' },
+      { id: 'anthropic/claude-3.5-sonnet', label: 'anthropic/claude-3.5-sonnet (Sư phạm xuất sắc)' }
+    ],
+    visionModels: [
+      { id: 'qwen/qwen2.5-vl-72b-instruct:free', label: 'qwen2.5-vl-72b-instruct:free (Miễn phí đọc ảnh tốt)' },
+      { id: 'meta-llama/llama-4-maverick:free', label: 'meta-llama/llama-4-maverick:free (Miễn phí Vision)' },
+      { id: 'google/gemini-2.5-flash', label: 'google/gemini-2.5-flash (Chấm ảnh siêu chuẩn)' },
+      { id: 'openai/gpt-4o-mini', label: 'openai/gpt-4o-mini (Vision ổn định)' }
+    ]
+  },
+  openai: {
+    name: 'OpenAI',
+    format: 'openai',
+    endpoint: 'https://api.openai.com/v1/chat/completions',
+    modelsUrl: 'https://api.openai.com/v1/models',
+    keyPlaceholder: 'sk-proj-... (tại platform.openai.com/api-keys)',
+    hint: '🤖 Hỗ trợ đầy đủ cả phân tích văn bản lẫn chấm ảnh Tự luận (Vision) với GPT-4o / GPT-4.1.',
+    defaultModel: 'gpt-4o-mini',
+    defaultVisionModel: 'gpt-4o-mini',
+    defaultFallbacks: 'gpt-4.1-mini, gpt-4o',
+    models: [
+      { id: 'gpt-4o-mini', label: 'gpt-4o-mini (Nhanh, chi phí thấp, hỗ trợ Vision)' },
+      { id: 'gpt-4.1-mini', label: 'gpt-4.1-mini (Thế hệ mới, chính xác cao)' },
+      { id: 'gpt-4o', label: 'gpt-4o (Đa phương thức mạnh)' },
+      { id: 'gpt-4.1', label: 'gpt-4.1 (Suy luận chuyên sâu)' }
+    ],
+    visionModels: [
+      { id: 'gpt-4o-mini', label: 'gpt-4o-mini (Nhanh, rẻ, đọc chữ viết tay tốt)' },
+      { id: 'gpt-4.1-mini', label: 'gpt-4.1-mini (Vision nâng cao)' },
+      { id: 'gpt-4o', label: 'gpt-4o (Đọc ảnh khó & sơ đồ FBD xuất sắc)' }
+    ]
+  },
+  deepseek: {
+    name: 'DeepSeek',
+    format: 'openai',
+    endpoint: 'https://api.deepseek.com/v1/chat/completions',
+    modelsUrl: 'https://api.deepseek.com/v1/models',
+    keyPlaceholder: 'sk-... (tại platform.deepseek.com)',
+    hint: '🧠 DeepSeek rất mạnh về lập luận Toán – Vật lí và chi phí cực thấp (chỉ xử lí văn bản, không đọc ảnh).',
+    defaultModel: 'deepseek-chat',
+    defaultVisionModel: 'deepseek-chat',
+    defaultFallbacks: 'deepseek-reasoner',
+    models: [
+      { id: 'deepseek-chat', label: 'deepseek-chat (Nhanh, chính xác Vật lí)' },
+      { id: 'deepseek-reasoner', label: 'deepseek-reasoner (Suy luận sâu R1)' }
+    ],
+    visionModels: [
+      { id: 'deepseek-chat', label: 'deepseek-chat (Chỉ chấm theo nháp gõ phím)' }
+    ]
+  },
+  mistral: {
+    name: 'Mistral AI',
+    format: 'openai',
+    endpoint: 'https://api.mistral.ai/v1/chat/completions',
+    modelsUrl: 'https://api.mistral.ai/v1/models',
+    keyPlaceholder: 'API Key tại console.mistral.ai',
+    hint: '🌬️ Mistral có gói thử nghiệm miễn phí (La Plateforme) và hỗ trợ đọc ảnh bằng Pixtral.',
+    defaultModel: 'mistral-small-latest',
+    defaultVisionModel: 'pixtral-12b-2409',
+    defaultFallbacks: 'pixtral-12b-2409, mistral-large-latest',
+    models: [
+      { id: 'mistral-small-latest', label: 'mistral-small-latest (Nhanh, hỗ trợ đa ngôn ngữ)' },
+      { id: 'pixtral-12b-2409', label: 'pixtral-12b-2409 (Vision đọc ảnh viết tay)' },
+      { id: 'mistral-large-latest', label: 'mistral-large-latest (Phân tích sâu)' }
+    ],
+    visionModels: [
+      { id: 'pixtral-12b-2409', label: 'pixtral-12b-2409 (Vision đọc ảnh)' },
+      { id: 'mistral-small-latest', label: 'mistral-small-latest' }
+    ]
+  },
+  custom: {
+    name: 'Custom OpenAI-Compatible',
+    format: 'openai',
+    endpoint: '',
+    keyPlaceholder: 'API Key của dịch vụ tương thích OpenAI...',
+    hint: '⚙️ Dùng cho Cerebras, Together AI, SiliconFlow, Ollama hoặc Proxy cá nhân chuẩn /v1/chat/completions.',
+    defaultModel: '',
+    defaultVisionModel: '',
+    defaultFallbacks: '',
+    models: [],
+    visionModels: []
+  }
+};
+
+function _providerKeyStorageName(provider) {
+  return provider === 'gemini' ? 'vl10_gemini_key' : `vl10_ai_key_${provider}`;
+}
+function getTeacherAiProvider() {
+  const val = document.getElementById('tAiProvider')?.value || localStorage.getItem('vl10_ai_provider') || 'gemini';
+  return AI_PROVIDERS[val] ? val : 'gemini';
+}
+function getVisionAiProvider() {
+  const val = document.getElementById('cfgEssayAiProvider')?.value || CLASSROOM_ESSAY_AI?.provider || 'gemini';
+  return AI_PROVIDERS[val] ? val : 'gemini';
+}
+function sanitizeModelIdForProvider(provider, raw, fallback = '') {
+  const clean = String(raw || '').trim().replace(/^models\//i, '');
+  if (!clean) return fallback || AI_PROVIDERS[provider]?.defaultModel || 'gemini-2.5-flash';
+  if (provider === 'gemini') {
+    return /^gemini-[a-z0-9.\-]+$/i.test(clean) ? clean : (fallback || 'gemini-2.5-flash');
+  }
+  return /^[a-z0-9._:/\-]+$/i.test(clean) ? clean : (fallback || AI_PROVIDERS[provider]?.defaultModel || '');
+}
+function sanitizeGeminiModelId(raw, fallback = 'gemini-2.5-flash') {
+  return sanitizeModelIdForProvider('gemini', raw, fallback);
+}
+function parseFallbackModelList(rawStr, provider) {
+  return String(rawStr || '')
+    .split(/[\n,;]+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => sanitizeModelIdForProvider(provider, s, ''))
+    .filter(Boolean);
+}
+function populateProviderModelSelect(selectId, customInputId, provider, selectedModel = '', isVision = false) {
+  const sel = document.getElementById(selectId);
+  const cust = document.getElementById(customInputId);
+  if (!sel) return;
+  const spec = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+  const list = isVision ? spec.visionModels : spec.models;
+  let htmlOpts = list.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+  htmlOpts += `<option value="CUSTOM">⚙️ Tự nhập Model ID khác...</option>`;
+  sel.innerHTML = htmlOpts;
+
+  const target = selectedModel || (isVision ? spec.defaultVisionModel : spec.defaultModel);
+  if (target && list.some(m => m.id === target)) {
+    sel.value = target;
+    if (cust) cust.style.display = 'none';
+  } else {
+    sel.value = 'CUSTOM';
+    if (cust) {
+      cust.value = target || '';
+      cust.style.display = 'block';
+    }
+  }
+}
+function loadStoredKeyForProvider(provider) {
+  const kName = _providerKeyStorageName(provider);
+  const ss = sessionStorage.getItem(kName) || '';
+  const ls = localStorage.getItem(kName) || '';
+  return { key: ss || ls, remembered: !!ls };
+}
 function saveGeminiKeyPref() {
+  const provider = getTeacherAiProvider();
+  const kName = _providerKeyStorageName(provider);
   const key = (document.getElementById('tGeminiKey')?.value || '').trim();
   const rem = !!document.getElementById('tGeminiRemember')?.checked;
-  sessionStorage.setItem('vl10_gemini_key', key);
-  if (rem && key) localStorage.setItem('vl10_gemini_key', key);
-  else localStorage.removeItem('vl10_gemini_key');
+  sessionStorage.setItem(kName, key);
+  if (rem && key) localStorage.setItem(kName, key);
+  else localStorage.removeItem(kName);
 }
 function clearGeminiKey() {
+  const provider = getTeacherAiProvider();
+  const kName = _providerKeyStorageName(provider);
   const inp = document.getElementById('tGeminiKey');
   if (inp) inp.value = '';
   const rem = document.getElementById('tGeminiRemember');
   if (rem) rem.checked = false;
-  sessionStorage.removeItem('vl10_gemini_key');
-  localStorage.removeItem('vl10_gemini_key');
-  toast('🗑️ Đã xóa sạch Gemini API Key khỏi trình duyệt!');
+  sessionStorage.removeItem(kName);
+  localStorage.removeItem(kName);
+  toast(`🗑️ Đã xóa sạch API Key của ${AI_PROVIDERS[provider]?.name || provider}!`);
 }
-function sanitizeGeminiModelId(raw, fallback = 'gemini-3.5-flash-lite') {
-  const clean = String(raw || '').trim().replace(/^models\//i, '');
-  return /^gemini-[a-z0-9.\-]+$/i.test(clean) ? clean : fallback;
+function saveTeacherAiPrefs() {
+  const provider = getTeacherAiProvider();
+  const prefs = {
+    provider,
+    model: getSelectedGeminiModel(),
+    fallbackModels: (document.getElementById('tAiFallbackModels')?.value || '').trim(),
+    autoFallback: !!document.getElementById('tAiAutoFallback')?.checked,
+    useProxyFallback: !!document.getElementById('tAiUseProxyFallback')?.checked,
+    customEndpoint: (document.getElementById('tAiCustomEp')?.value || '').trim()
+  };
+  localStorage.setItem('vl10_ai_provider', provider);
+  localStorage.setItem(`vl10_ai_prefs_${provider}`, JSON.stringify(prefs));
+}
+function onTeacherAiModelChange() {
+  const sel = document.getElementById('tGeminiModel');
+  const cust = document.getElementById('tGeminiCustomModel');
+  if (sel && cust) cust.style.display = sel.value === 'CUSTOM' ? 'block' : 'none';
+  saveTeacherAiPrefs();
+}
+function onTeacherAiProviderChange(isInit = false) {
+  const provider = getTeacherAiProvider();
+  const spec = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(`vl10_ai_prefs_${provider}`) || '{}') || {}; } catch {}
+
+  const keyEl = document.getElementById('tGeminiKey');
+  const remEl = document.getElementById('tGeminiRemember');
+  const lblEl = document.getElementById('tGeminiKeyLabel');
+  const hintEl = document.getElementById('tAiProviderHint');
+  const epWrap = document.getElementById('tAiCustomEpWrap');
+  const epInp = document.getElementById('tAiCustomEp');
+  const fbInp = document.getElementById('tAiFallbackModels');
+  const afChk = document.getElementById('tAiAutoFallback');
+  const prxChk = document.getElementById('tAiUseProxyFallback');
+
+  const stored = loadStoredKeyForProvider(provider);
+  if (keyEl) {
+    keyEl.value = stored.key;
+    keyEl.placeholder = spec.keyPlaceholder;
+  }
+  if (remEl) remEl.checked = stored.remembered;
+  if (lblEl) lblEl.textContent = `2. ${spec.name} API Key`;
+  if (hintEl) hintEl.textContent = spec.hint || '';
+  if (epWrap) epWrap.style.display = provider === 'custom' ? 'block' : 'none';
+  if (epInp) epInp.value = saved.customEndpoint || '';
+  if (fbInp) fbInp.value = saved.fallbackModels !== undefined ? saved.fallbackModels : (spec.defaultFallbacks || '');
+  if (afChk && saved.autoFallback !== undefined) afChk.checked = !!saved.autoFallback;
+  if (prxChk && saved.useProxyFallback !== undefined) prxChk.checked = !!saved.useProxyFallback;
+
+  populateProviderModelSelect('tGeminiModel', 'tGeminiCustomModel', provider, saved.model || spec.defaultModel, false);
+  if (!isInit) saveTeacherAiPrefs();
+}
+function onVisionProviderChange(selectedModel = '', fallbackStr = null, customEp = null) {
+  const provider = getVisionAiProvider();
+  const spec = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+  populateProviderModelSelect('cfgEssayAiModel', 'cfgEssayAiCustomModel', provider, selectedModel || spec.defaultVisionModel, true);
+  const fbInp = document.getElementById('cfgEssayAiFallback');
+  if (fbInp) fbInp.value = fallbackStr !== null ? fallbackStr : (spec.defaultFallbacks || '');
+  const epWrap = document.getElementById('cfgEssayCustomEpWrap');
+  const epInp = document.getElementById('cfgEssayAiCustomEp');
+  if (epWrap) epWrap.style.display = provider === 'custom' ? 'block' : 'none';
+  if (epInp && customEp !== null) epInp.value = customEp;
+}
+function initTeacherMultiAiUI() {
+  const pSel = document.getElementById('tAiProvider');
+  if (pSel) {
+    const savedP = localStorage.getItem('vl10_ai_provider') || 'gemini';
+    if (AI_PROVIDERS[savedP]) pSel.value = savedP;
+  }
+  onTeacherAiProviderChange(true);
+  renderClassroomEssayAiConfigUI();
 }
 function getSelectedGeminiModel() {
-  const sel = document.getElementById('tGeminiModel')?.value || 'gemini-3.5-flash-lite';
-  if (sel === 'CUSTOM') return sanitizeGeminiModelId(document.getElementById('tGeminiCustomModel')?.value, 'gemini-3.5-flash-lite');
-  return sanitizeGeminiModelId(sel, 'gemini-3.5-flash-lite');
+  const provider = getTeacherAiProvider();
+  const spec = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+  const sel = document.getElementById('tGeminiModel')?.value || spec.defaultModel;
+  if (sel === 'CUSTOM') return sanitizeModelIdForProvider(provider, document.getElementById('tGeminiCustomModel')?.value, spec.defaultModel);
+  return sanitizeModelIdForProvider(provider, sel, spec.defaultModel);
 }
 function getSelectedVisionModel() {
-  const sel = document.getElementById('cfgEssayAiModel')?.value || 'gemini-3.5-flash-lite';
-  if (sel === 'CUSTOM') return sanitizeGeminiModelId(document.getElementById('cfgEssayAiCustomModel')?.value, 'gemini-3.5-flash-lite');
-  return sanitizeGeminiModelId(sel, 'gemini-3.5-flash-lite');
+  const provider = getVisionAiProvider();
+  const spec = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+  const sel = document.getElementById('cfgEssayAiModel')?.value || spec.defaultVisionModel;
+  if (sel === 'CUSTOM') return sanitizeModelIdForProvider(provider, document.getElementById('cfgEssayAiCustomModel')?.value, spec.defaultVisionModel);
+  return sanitizeModelIdForProvider(provider, sel, spec.defaultVisionModel);
 }
+function getTeacherModelChain() {
+  const provider = getTeacherAiProvider();
+  const primary = getSelectedGeminiModel();
+  const autoFb = !!document.getElementById('tAiAutoFallback')?.checked;
+  const extras = autoFb ? parseFallbackModelList(document.getElementById('tAiFallbackModels')?.value, provider) : [];
+  return [...new Set([primary, ...extras].filter(Boolean))];
+}
+function extractCleanJsonFromAiText(rawTxt) {
+  let t = String(rawTxt || '').trim();
+  t = t.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  try { return JSON.parse(t); } catch {}
+  const firstBrace = t.indexOf('{');
+  const firstBracket = t.indexOf('[');
+  let start = -1, end = -1;
+  if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
+    start = firstBrace; end = t.lastIndexOf('}');
+  } else if (firstBracket !== -1) {
+    start = firstBracket; end = t.lastIndexOf(']');
+  }
+  if (start !== -1 && end > start) {
+    return JSON.parse(t.slice(start, end + 1));
+  }
+  throw new Error('AI không trả về đúng định dạng JSON hợp lệ.');
+}
+
+/* Core Universal Caller: Gemini Native (Direct / Netlify Proxy / Cloudflare Worker) + OpenAI-Compatible (Groq / OpenRouter / OpenAI / DeepSeek / Mistral / Custom) */
+async function callSingleProviderModel({ provider, model, apiKey, proxyUrl, customEndpoint, prompt, images = [], binaryFiles = [], expectJson = false, temperature = 0.2, maxTokens = 2048 }) {
+  const spec = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+
+  if (spec.format === 'gemini') {
+    const parts = [{ text: prompt }];
+    (images || []).slice(0, 2).forEach(dataUrl => {
+      const m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+    });
+    (binaryFiles || []).slice(0, 2).forEach(bf => {
+      if (bf.mimeType && bf.base64) parts.push({ inlineData: { mimeType: bf.mimeType, data: bf.base64 } });
+    });
+    const genCfg = { temperature, maxOutputTokens: maxTokens };
+    if (expectJson) genCfg.responseMimeType = 'application/json';
+    const body = { contents: [{ parts }], generationConfig: genCfg };
+
+    let res;
+    if (proxyUrl && !apiKey) {
+      const isWorkerRoute = /\/api\/essay-grade\b/i.test(proxyUrl);
+      const proxyBody = isWorkerRoute ? { model, payload: body } : { model, ...body };
+      res = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(proxyBody)
+      });
+    } else if (apiKey) {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(body)
+      });
+    } else {
+      throw new Error('Chưa nhập Gemini API Key và chưa bật Proxy Netlify.');
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+    const candParts = data.candidates?.[0]?.content?.parts || [];
+    const txt = candParts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim();
+    if (!txt) throw new Error('Gemini không trả về nội dung văn bản.');
+    return txt;
+  }
+
+  // OpenAI-Compatible providers (Groq, OpenRouter, OpenAI, DeepSeek, Mistral, Custom)
+  const endpoint = (provider === 'custom' ? customEndpoint : spec.endpoint || '').trim();
+  if (!endpoint) throw new Error('Chưa nhập Endpoint URL cho Custom AI Provider.');
+  if (!apiKey) throw new Error(`Chưa nhập API Key cho ${spec.name}.`);
+
+  const contentParts = [{ type: 'text', text: prompt }];
+  (images || []).slice(0, 2).forEach(dataUrl => {
+    if (/^data:image\//i.test(String(dataUrl))) {
+      contentParts.push({ type: 'image_url', image_url: { url: dataUrl } });
+    }
+  });
+  (binaryFiles || []).slice(0, 2).forEach(bf => {
+    if (bf.mimeType && bf.base64 && /^image\//i.test(bf.mimeType)) {
+      contentParts.push({ type: 'image_url', image_url: { url: `data:${bf.mimeType};base64,${bf.base64}` } });
+    }
+  });
+
+  const hasMedia = contentParts.length > 1;
+  const reqBody = {
+    model,
+    messages: [{ role: 'user', content: hasMedia ? contentParts : prompt }],
+    temperature,
+    max_tokens: maxTokens
+  };
+  // OpenAI & Groq & Mistral support response_format json_object (only for non-media or supported providers)
+  if (expectJson && !hasMedia && ['openai', 'deepseek', 'mistral'].includes(provider)) {
+    reqBody.response_format = { type: 'json_object' };
+  }
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`
+  };
+  if (provider === 'openrouter') {
+    headers['HTTP-Referer'] = window.location.origin || 'https://vatly10nsquan.netlify.app';
+    headers['X-Title'] = 'Vat Ly 10 Master PRO';
+  }
+
+  const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(reqBody) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error?.message || data.message || `HTTP ${res.status}`);
+  const msgContent = data.choices?.[0]?.message?.content;
+  let txt = '';
+  if (typeof msgContent === 'string') txt = msgContent.trim();
+  else if (Array.isArray(msgContent)) txt = msgContent.filter(p => p.type === 'text' && p.text).map(p => p.text).join('\n').trim();
+  if (!txt) throw new Error(`${spec.name} (${model}) không trả về nội dung.`);
+  return txt;
+}
+
+async function callUniversalAI(opts) {
+  const provider = AI_PROVIDERS[opts.provider] ? opts.provider : 'gemini';
+  const modelList = [...new Set((opts.models || [opts.model]).filter(Boolean))];
+  if (!modelList.length) throw new Error('Chưa chọn Model AI nào.');
+  const triedErrors = [];
+  for (let i = 0; i < modelList.length; i++) {
+    const m = modelList[i];
+    try {
+      const text = await callSingleProviderModel({ ...opts, provider, model: m });
+      return { text, usedModel: m, usedProvider: provider, triedErrors };
+    } catch (e) {
+      triedErrors.push(`${m}: ${e.message}`);
+    }
+  }
+  const summary = triedErrors.join(' | ');
+  throw new Error(modelList.length > 1 ? `Đã thử ${modelList.length} model đều thất bại → ${summary}` : triedErrors[0]);
+}
+
+function getTeacherActiveAiConfig() {
+  const provider = getTeacherAiProvider();
+  const rawKey = (document.getElementById('tGeminiKey')?.value || '').trim();
+  const useProxy = provider === 'gemini' && !rawKey && !!document.getElementById('tAiUseProxyFallback')?.checked;
+  const proxyUrl = useProxy ? (CLASSROOM_ESSAY_AI.proxyUrl || document.getElementById('cfgEssayAiProxy')?.value || '/.netlify/functions/gemini-essay-proxy').trim() : '';
+  const apiKey = rawKey || (!useProxy && provider === (CLASSROOM_ESSAY_AI.provider || 'gemini') ? decodeClassroomKey(CLASSROOM_ESSAY_AI.keyEnc) : '');
+  const customEndpoint = (document.getElementById('tAiCustomEp')?.value || '').trim();
+  const models = getTeacherModelChain();
+  return { provider, apiKey, proxyUrl, customEndpoint, models };
+}
+
 async function testGeminiConnection() {
-  const key = (document.getElementById('tGeminiKey')?.value || '').trim();
-  const model = getSelectedGeminiModel();
+  const cfg = getTeacherActiveAiConfig();
+  const spec = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
   const st = document.getElementById('tGeminiTestStatus');
-  if (!key) { toast('⚠️ Nhập Gemini API Key trước khi kiểm tra!'); return; }
+  if (!cfg.apiKey && !cfg.proxyUrl) {
+    toast(`⚠️ Hãy nhập ${spec.name} API Key (hoặc cấu hình Proxy Netlify) trước khi kiểm tra!`);
+    return;
+  }
   st.style.display = 'block';
   st.style.background = 'var(--amber-soft)'; st.style.color = '#92400E';
-  st.textContent = `⏳ Đang kiểm tra kết nối tới model "${model}"...`;
+  st.textContent = `⏳ Đang kiểm tra kết nối ${spec.name} (${cfg.models.join(' → ')})${cfg.proxyUrl && !cfg.apiKey ? ' qua Proxy Netlify' : ''}...`;
   const t0 = performance.now();
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: 'Trả lời đúng 1 từ: OK' }] }] })
+    const res = await callUniversalAI({
+      ...cfg,
+      prompt: 'Trả lời đúng 1 từ: OK',
+      temperature: 0.1,
+      maxTokens: 64
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
     const ms = Math.round(performance.now() - t0);
     st.style.background = 'var(--emerald-soft)'; st.style.color = '#065F46';
-    st.textContent = `✅ Kết nối thành công tới "${model}" (${ms} ms)! Sẵn sàng phân tích Zero-PII.`;
+    const fbNote = res.triedErrors.length ? `\n↪️ Đã tự động chuyển sang model dự phòng sau khi gặp lỗi ở: ${res.triedErrors.join(' | ')}` : '';
+    st.textContent = `✅ Kết nối thành công tới ${spec.name} → "${res.usedModel}" (${ms} ms)${cfg.proxyUrl && !cfg.apiKey ? ' [qua Proxy]' : ''}! Sẵn sàng phân tích Zero-PII.${fbNote}`;
   } catch (e) {
     st.style.background = 'var(--danger-soft)'; st.style.color = '#991B1B';
-    st.textContent = `❌ Kết nối thất bại (${model}): ${e.message}`;
+    let tip = '';
+    if (/free tier is not available|billing/i.test(e.message)) {
+      tip = '\n💡 Gợi ý xử lí nhanh: Project Google này đã bị khóa Free Tier. Cô có thể (1) bấm đổi "Nhà cung cấp AI" sang Groq Cloud hoặc OpenRouter (có gói miễn phí), hoặc (2) tạo Key ở 1 Project AI Studio mới, hoặc (3) xóa trống ô Key để chạy thử qua Proxy Netlify nếu Key trên Netlify thuộc Project khác!';
+    }
+    st.textContent = `❌ Kết nối thất bại (${spec.name}): ${e.message}${tip}`;
   }
 }
+
+async function discoverAvailableAiModels() {
+  const cfg = getTeacherActiveAiConfig();
+  const spec = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
+  const st = document.getElementById('tGeminiTestStatus');
+  if (!cfg.apiKey) {
+    toast(`⚠️ Hãy dán ${spec.name} API Key vào ô để quét danh sách model khả dụng!`);
+    return;
+  }
+  st.style.display = 'block';
+  st.style.background = 'var(--amber-soft)'; st.style.color = '#92400E';
+  st.textContent = `🔍 Đang quét danh sách Model khả dụng của ${spec.name}...`;
+  try {
+    let found = [];
+    if (cfg.provider === 'gemini') {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.apiKey)}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || `HTTP ${r.status}`);
+      found = (d.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(id => /^gemini-/i.test(id))
+        .slice(0, 18);
+    } else if (spec.modelsUrl) {
+      const r = await fetch(spec.modelsUrl, { headers: { 'Authorization': `Bearer ${cfg.apiKey}` } });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || `HTTP ${r.status}`);
+      found = (d.data || []).map(m => m.id).filter(Boolean).slice(0, 20);
+    } else {
+      throw new Error('Custom Endpoint không hỗ trợ tự quét danh sách model.');
+    }
+    if (!found.length) throw new Error('Không tìm thấy model phù hợp.');
+    st.style.background = 'var(--emerald-soft)'; st.style.color = '#065F46';
+    st.textContent = `🔍 Tìm thấy ${found.length} model tại ${spec.name}:\n${found.join(', ')}\n💡 Cô có thể copy tên model bất kỳ dán vào ô "Model tùy chỉnh" hoặc ô "Chuỗi Model dự phòng"!`;
+  } catch (e) {
+    st.style.background = 'var(--danger-soft)'; st.style.color = '#991B1B';
+    st.textContent = `❌ Quét Model thất bại: ${e.message}`;
+  }
+}
+
 function buildAnonymizedPayload() {
   const rows = buildTeacherRows();
   const errTot = { L1:0, L2:0, L3:0, L4:0 };
@@ -7277,32 +7784,32 @@ function renderAnonPreview() {
   el.textContent = JSON.stringify(buildAnonymizedPayload(), null, 2);
 }
 async function runZeroPiiAiAnalysis() {
-  const key = document.getElementById('tGeminiKey').value.trim();
-  const model = getSelectedGeminiModel();
-  if (!key) { toast('⚠️ Vui lòng nhập Gemini API Key để phân tích!'); return; }
+  const cfg = getTeacherActiveAiConfig();
+  const spec = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
+  if (!cfg.apiKey && !cfg.proxyUrl) {
+    toast(`⚠️ Vui lòng nhập ${spec.name} API Key (hoặc cấu hình Proxy Netlify) để phân tích!`);
+    return;
+  }
   const payload = buildAnonymizedPayload();
   if (!payload.tongSoHS) { toast('⚠️ Chưa có dữ liệu học sinh để phân tích!'); return; }
 
   const box = document.getElementById('tAiReportBox');
   box.style.display = 'block';
-  box.textContent = `⏳ Đang gửi dữ liệu ẨN DANH (Zero-PII) tới ${model} để lập báo cáo chẩn đoán năng lực & giáo án phụ đạo...`;
+  box.textContent = `⏳ Đang gửi dữ liệu ẨN DANH (Zero-PII) tới ${spec.name} (${cfg.models.join(' → ')}) để lập báo cáo chẩn đoán năng lực & giáo án phụ đạo...`;
 
   const promptText = `Bạn là chuyên gia sư phạm Vật lí THPT (Chương trình GDPT 2018, Công văn 7991). Dưới đây là dữ liệu ĐÃ ẨN DANH 100% (chỉ gồm mã HS01, HS02...) kết quả học kì I Vật lí 10 của một lớp:\n${JSON.stringify(payload)}\n\nHãy phân tích ngắn gọn, sắc bén và thực chiến:\n1. Nhận xét bức tranh năng lực 3 trục (NL1, NL2, NL3) và phân bố tiến bộ (Delta).\n2. Chỉ ra lỗ hổng lớn nhất theo 4 tầng lỗi (L1 Khái niệm, L2 Dấu/Vectơ, L3 Công thức/Đồ thị/Đơn vị SI, L4 Toán/Liên hoàn).\n3. Đánh giá ý thức & độ trung thực tự học (nếu có mã HS có diemTrungThuc < 90%) và gợi ý cách trao đổi sư phạm tích cực.\n4. Phân nhóm học sinh (chỉ gọi theo mã HS01, HS02...) thành 3 nhóm: Cần kèm sát / Bứt phá / Bồi dưỡng nâng cao & đề xuất kế hoạch chữa bài 15 phút đầu giờ.`;
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+    const res = await callUniversalAI({
+      ...cfg,
+      prompt: promptText,
+      temperature: 0.3,
+      maxTokens: 3072
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const txt = parts.filter(p => !p.thought && p.text).map(p => p.text).join('\n') || 'Không nhận được nội dung phản hồi.';
-    box.textContent = txt;
-    toast('🤖 Đã hoàn tất phân tích AI Zero-PII!');
+    box.textContent = `🤖 Nguồn AI: ${spec.name} • Model phản hồi: ${res.usedModel}\n` + '─'.repeat(52) + '\n\n' + res.text;
+    toast(`🤖 Đã hoàn tất phân tích AI Zero-PII (${res.usedModel})!`);
   } catch (e) {
-    box.textContent = '❌ Lỗi gọi Gemini API: ' + e.message;
+    box.textContent = `❌ Lỗi gọi ${spec.name}: ` + e.message;
   }
 }
 
@@ -7737,9 +8244,14 @@ async function loadClassroomEssayAiConfig() {
   try {
     const data = await fbRequest('config/essay_ai', 'GET', null, false);
     if (data && typeof data === 'object') {
+      const prov = AI_PROVIDERS[data.provider] ? data.provider : 'gemini';
+      const spec = AI_PROVIDERS[prov];
       CLASSROOM_ESSAY_AI = {
         enabled: !!data.enabled,
-        model: sanitizeGeminiModelId(data.model, 'gemini-3.5-flash-lite'),
+        provider: prov,
+        model: sanitizeModelIdForProvider(prov, data.model, spec.defaultVisionModel),
+        fallbackModels: typeof data.fallbackModels === 'string' ? data.fallbackModels : (spec.defaultFallbacks || ''),
+        customEndpoint: String(data.customEndpoint || '').trim(),
         keyEnc: data.keyEnc || '',
         proxyUrl: data.proxyUrl || ''
       };
@@ -7748,51 +8260,52 @@ async function loadClassroomEssayAiConfig() {
 }
 function renderClassroomEssayAiConfigUI() {
   const chk = document.getElementById('cfgEssayAiEnabled');
-  const mod = document.getElementById('cfgEssayAiModel');
+  const pSel = document.getElementById('cfgEssayAiProvider');
   const prx = document.getElementById('cfgEssayAiProxy');
   const tag = document.getElementById('tEssayAiStatusTag');
+  const prov = AI_PROVIDERS[CLASSROOM_ESSAY_AI.provider] ? CLASSROOM_ESSAY_AI.provider : 'gemini';
   if (chk) chk.checked = !!CLASSROOM_ESSAY_AI.enabled;
-  if (mod && CLASSROOM_ESSAY_AI.model) {
-    const cust = document.getElementById('cfgEssayAiCustomModel');
-    const hasOpt = Array.from(mod.options).some(o => o.value === CLASSROOM_ESSAY_AI.model);
-    if (hasOpt) {
-      mod.value = CLASSROOM_ESSAY_AI.model;
-      if (cust) cust.style.display = 'none';
-    } else {
-      mod.value = 'CUSTOM';
-      if (cust) { cust.value = CLASSROOM_ESSAY_AI.model; cust.style.display = 'block'; }
-    }
-  }
+  if (pSel) pSel.value = prov;
+  onVisionProviderChange(CLASSROOM_ESSAY_AI.model || '', CLASSROOM_ESSAY_AI.fallbackModels ?? '', CLASSROOM_ESSAY_AI.customEndpoint || '');
   if (prx) prx.value = CLASSROOM_ESSAY_AI.proxyUrl || '';
   if (tag) {
-    const ok = CLASSROOM_ESSAY_AI.enabled && (CLASSROOM_ESSAY_AI.keyEnc || CLASSROOM_ESSAY_AI.proxyUrl);
-    tag.textContent = ok ? `✅ ĐANG BẬT (${CLASSROOM_ESSAY_AI.model})` : '🔒 Đang tắt';
+    const ok = CLASSROOM_ESSAY_AI.enabled && (CLASSROOM_ESSAY_AI.keyEnc || (prov === 'gemini' && CLASSROOM_ESSAY_AI.proxyUrl));
+    tag.textContent = ok ? `✅ ĐANG BẬT (${AI_PROVIDERS[prov].name}: ${CLASSROOM_ESSAY_AI.model})` : '🔒 Đang tắt';
     tag.className = ok ? 'tag t-essay' : 'tag t-err';
   }
 }
 async function saveClassroomEssayAiConfig() {
   const enabled = !!document.getElementById('cfgEssayAiEnabled')?.checked;
+  const provider = getVisionAiProvider();
   const model = getSelectedVisionModel();
-  const proxyUrl = (document.getElementById('cfgEssayAiProxy')?.value || '').trim();
-  const rawKey = (document.getElementById('tGeminiKey')?.value || '').trim();
-  let keyEnc = CLASSROOM_ESSAY_AI.keyEnc || '';
+  const fallbackModels = (document.getElementById('cfgEssayAiFallback')?.value || '').trim();
+  const customEndpoint = (document.getElementById('cfgEssayAiCustomEp')?.value || '').trim();
+  const proxyUrl = provider === 'gemini' ? (document.getElementById('cfgEssayAiProxy')?.value || '').trim() : '';
+  const storedForProv = loadStoredKeyForProvider(provider).key;
+  const rawKey = (getTeacherAiProvider() === provider ? (document.getElementById('tGeminiKey')?.value || '').trim() : '') || storedForProv;
+  let keyEnc = (CLASSROOM_ESSAY_AI.provider === provider ? CLASSROOM_ESSAY_AI.keyEnc : '') || '';
   if (rawKey) keyEnc = encodeClassroomKey(rawKey);
   if (enabled && !keyEnc && !proxyUrl) {
-    toast('⚠️ Cô hãy dán Gemini API Key ở ô bên dưới (hoặc nhập Proxy URL) trước khi bật AI chấm Tự luận cho HS!');
+    toast(`⚠️ Hãy nhập ${AI_PROVIDERS[provider].name} API Key ở mục bên dưới (hoặc Proxy Netlify nếu dùng Gemini) trước khi bật!`);
     return;
   }
-  const payload = { enabled, model, keyEnc: proxyUrl ? '' : keyEnc, proxyUrl, updatedAt: new Date().toISOString() };
+  const payload = {
+    enabled, provider, model, fallbackModels, customEndpoint,
+    keyEnc: proxyUrl ? '' : keyEnc,
+    proxyUrl,
+    updatedAt: new Date().toISOString()
+  };
   try {
     await fbRequest('config/essay_ai', 'PUT', payload, true);
     CLASSROOM_ESSAY_AI = payload;
     renderClassroomEssayAiConfigUI();
-    toast(enabled ? '✅ Đã bật AI Vision chấm nhanh Tự luận cho học sinh!' : '🔒 Đã lưu cấu hình (tắt AI chấm tự luận).');
+    toast(enabled ? `✅ Đã bật ${AI_PROVIDERS[provider].name} (${model}) chấm nhanh Tự luận cho HS!` : '🔒 Đã lưu cấu hình (tắt AI chấm tự luận).');
   } catch (e) {
     toast('❌ Lỗi lưu cấu hình lên Firebase: ' + e.message);
   }
 }
 async function disableClassroomEssayAiConfig() {
-  const payload = { enabled: false, model: 'gemini-2.5-flash', keyEnc: '', proxyUrl: '', updatedAt: new Date().toISOString() };
+  const payload = { enabled: false, provider: 'gemini', model: 'gemini-2.5-flash', fallbackModels: 'gemini-2.5-flash-lite, gemini-2.0-flash', customEndpoint: '', keyEnc: '', proxyUrl: '', updatedAt: new Date().toISOString() };
   try {
     await fbRequest('config/essay_ai', 'PUT', payload, true);
     CLASSROOM_ESSAY_AI = payload;
@@ -7995,7 +8508,7 @@ function removeExamEssayPhoto(essayIdx, photoIdx) {
 }
 
 /* AI Vision Multimodal Quick-Grading Core (Zero-PII) */
-async function callGeminiVisionEssayGrader(questionObj, photos, typedDraft, apiKey, model, proxyUrl = '') {
+async function callGeminiVisionEssayGrader(questionObj, photos, typedDraft, apiKey, model, proxyUrl = '', extraOpts = null) {
   const maxPts = Number(questionObj.points || 1.0);
   const rubricText = (questionObj.rubric || []).map((r, i) => `Bước ${i+1} (tối đa ${r.pts}đ): ${r.desc}`).join('\n');
   const prompt = `Bạn là giáo viên Vật lí 10 (chương trình GDPT 2018 Việt Nam) cực kì chính xác khoa học và tận tâm.
@@ -8031,37 +8544,27 @@ Trả về DUY NHẤT một đối tượng JSON đúng cấu trúc sau:
   "advice": "Lời khuyên khích lệ ngắn gọn để đạt điểm tuyệt đối"
 }`;
 
-  const parts = [{ text: prompt }];
-  (photos || []).slice(0, 2).forEach(dataUrl => {
-    const m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-    if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+  const provider = AI_PROVIDERS[extraOpts?.provider] ? extraOpts.provider : (CLASSROOM_ESSAY_AI?.provider || 'gemini');
+  const fallbackStr = extraOpts?.fallbackModels !== undefined ? extraOpts.fallbackModels : (CLASSROOM_ESSAY_AI?.fallbackModels || '');
+  const customEndpoint = extraOpts?.customEndpoint || CLASSROOM_ESSAY_AI?.customEndpoint || '';
+  const models = Array.isArray(extraOpts?.models) && extraOpts.models.length
+    ? extraOpts.models
+    : [...new Set([model, ...parseFallbackModelList(fallbackStr, provider)].filter(Boolean))];
+
+  const res = await callUniversalAI({
+    provider,
+    models,
+    apiKey: proxyUrl && provider === 'gemini' ? '' : apiKey,
+    proxyUrl: provider === 'gemini' ? proxyUrl : '',
+    customEndpoint,
+    prompt,
+    images: (photos || []).slice(0, 2),
+    expectJson: true,
+    temperature: 0.15,
+    maxTokens: 2048
   });
-
-  const body = {
-    contents: [{ parts }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0.15 }
-  };
-
-  let res;
-  if (proxyUrl) {
-    res = await fetch(proxyUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, ...body })
-    });
-  } else {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(body)
-    });
-  }
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-  const candParts = data.candidates?.[0]?.content?.parts || [];
-  let rawTxt = candParts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim();
-  rawTxt = rawTxt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-  const parsed = JSON.parse(rawTxt);
+  const parsed = extractCleanJsonFromAiText(res.text);
+  parsed._usedModel = `${AI_PROVIDERS[res.usedProvider]?.name || res.usedProvider}: ${res.usedModel}`;
 
   // Strict server-side-like score clamping so AI can never hallucinate out-of-range points
   const safeRubric = (parsed.rubricResults || []).map((r, idx) => {
@@ -8467,17 +8970,15 @@ function updateTeacherEssayLiveTotal() {
 }
 async function teacherRunAiOnEssay(i) {
   if (!_teActiveSub) return;
-  const key = (document.getElementById('tGeminiKey')?.value || decodeClassroomKey(CLASSROOM_ESSAY_AI.keyEnc) || '').trim();
-  const proxyUrl = (CLASSROOM_ESSAY_AI.proxyUrl || '').trim();
-  const model = getSelectedGeminiModel();
-  if (!key && !proxyUrl) { toast('⚠️ Cô hãy cấu hình Netlify Proxy hoặc nhập Gemini API Key ở tab 🤖 Chẩn đoán AI trước nhé!'); return; }
+  const cfg = getTeacherActiveAiConfig();
+  if (!cfg.apiKey && !cfg.proxyUrl) { toast('⚠️ Cô hãy cấu hình Proxy hoặc nhập API Key ở tab 🤖 Chẩn đoán AI trước nhé!'); return; }
   const ed = _teActiveSub.essayData[i];
   const allQRef = getCmsAllItemsWithStatus('questions');
   const qRef = allQRef.find(x => x.id === ed.qId) || { text: ed.text, points: ed.maxPts, solution: '', rubric: [] };
   const box = document.getElementById('teAiBox_' + i);
-  if (box) box.innerHTML = `<div class="ai-grade-card">⏳ AI Vision đang đọc ảnh Bài ${i+1}...</div>`;
+  if (box) box.innerHTML = `<div class="ai-grade-card">⏳ ${esc(AI_PROVIDERS[cfg.provider]?.name || 'AI')} đang đọc ảnh Bài ${i+1} (${esc(cfg.models[0])})...</div>`;
   try {
-    const res = await callGeminiVisionEssayGrader(qRef, ed.photos || [], ed.draft || '', key, model, CLASSROOM_ESSAY_AI.proxyUrl || '');
+    const res = await callGeminiVisionEssayGrader(qRef, ed.photos || [], ed.draft || '', cfg.apiKey, cfg.models[0], cfg.proxyUrl, cfg);
     ed.aiGrade = res;
     if (box) {
       box.innerHTML = `<div class="ai-grade-card" style="margin-top:0; margin-bottom:10px;">
@@ -9592,38 +10093,19 @@ function parseMatrixOfflineSmart() {
 
 /* --- AI Multimodal Parser for Word/PDF/Image CV 7991 Matrix & Spec --- */
 async function callTeacherGeminiJSON(promptText, binaryFiles = [], maxTokens = 2048) {
-  const proxyUrl = (CLASSROOM_ESSAY_AI.proxyUrl || document.getElementById('cfgEssayAiProxy')?.value || '').trim();
-  const apiKey = (document.getElementById('tGeminiKey')?.value || decodeClassroomKey(CLASSROOM_ESSAY_AI.keyEnc) || '').trim();
-  const model = getSelectedGeminiModel();
-  if (!proxyUrl && !apiKey) {
-    throw new Error('Cô hãy cấu hình Netlify Proxy hoặc nhập Gemini API Key ở tab 🤖 Chẩn đoán AI trước!');
+  const cfg = getTeacherActiveAiConfig();
+  if (!cfg.apiKey && !cfg.proxyUrl) {
+    throw new Error('Cô hãy cấu hình Proxy Netlify hoặc nhập API Key ở tab 🤖 Chẩn đoán AI trước!');
   }
-  const parts = [{ text: promptText }];
-  (binaryFiles || []).slice(0, 2).forEach(bf => {
-    if (bf.mimeType && bf.base64) parts.push({ inlineData: { mimeType: bf.mimeType, data: bf.base64 } });
+  const res = await callUniversalAI({
+    ...cfg,
+    prompt: promptText,
+    binaryFiles: (binaryFiles || []).slice(0, 2),
+    expectJson: true,
+    temperature: 0.15,
+    maxTokens
   });
-  const body = {
-    contents: [{ parts }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0.15, maxOutputTokens: maxTokens }
-  };
-  let res;
-  if (proxyUrl) {
-    res = await fetch(proxyUrl, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, ...body })
-    });
-  } else {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(body)
-    });
-  }
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-  const candParts = data.candidates?.[0]?.content?.parts || [];
-  let rawTxt = candParts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim();
-  rawTxt = rawTxt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-  return JSON.parse(rawTxt);
+  return extractCleanJsonFromAiText(res.text);
 }
 
 async function parseUploadedMatrixWithAI() {
