@@ -541,6 +541,63 @@ body.dark .int-bad  { color: #FCA5A5; }
   display: inline-flex; align-items: center; gap: 4px; background: #FEE2E2; color: #991B1B;
   border: 1.5px solid #F87171; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
 }
+.te-prompt-box {
+  background: linear-gradient(135deg, #FFFDF7 0%, #F0FDFA 100%);
+  border: 1.5px solid var(--primary);
+  border-left: 5px solid var(--primary);
+  border-radius: 11px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  font-size: 13.3px;
+  line-height: 1.62;
+}
+body.dark .te-prompt-box {
+  background: linear-gradient(135deg, #132238 0%, #0F2E2B 100%);
+}
+.te-prompt-img {
+  max-width: 100%;
+  max-height: 210px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 3px;
+  margin-top: 8px;
+  display: block;
+  cursor: zoom-in;
+}
+.te-rubric-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.te-rubric-row:hover { background: var(--primary-soft); }
+.te-rubric-row input[type="checkbox"] { width: auto; margin-top: 3px; accent-color: var(--emerald); cursor: pointer; }
+.rp-workspace {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.rp-workspace.rp-ref-hidden { grid-template-columns: 1fr; }
+.rp-workspace.rp-ref-hidden .rp-ref-pane { display: none; }
+.rp-ref-pane {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--primary);
+  border-radius: 12px;
+  padding: 11px 13px;
+  max-height: 62vh;
+  overflow-y: auto;
+  font-size: 12.6px;
+  line-height: 1.58;
+}
+@media (max-width: 920px) {
+  .rp-workspace { grid-template-columns: 1fr; }
+  .rp-ref-pane { max-height: 28vh; }
+}
 
 /* === V6 UPGRADES: MATRIX & SPECIFICATION EXAM STUDIO === */
 .mx-dropzone {
@@ -1852,7 +1909,7 @@ body.dark .int-bad  { color: #FCA5A5; }
 
 <!-- MODAL 5: TEACHER ESSAY RE-GRADING & FEEDBACK -->
 <div class="modal-backdrop" id="teacherEssayModal" onclick="if(event.target===this) closeModal('teacherEssayModal')">
-  <div class="modal-card" style="max-width:1060px;">
+  <div class="modal-card" style="max-width:1200px;">
     <div class="modal-head">
       <h3 id="teModalTitle">📝 Rà soát, Chấm lại &amp; Nhận xét Tự luận</h3>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('teacherEssayModal')">✕ Đóng</button>
@@ -1882,10 +1939,13 @@ body.dark .int-bad  { color: #FCA5A5; }
 
 <!-- MODAL 7: RED PEN CANVAS ANNOTATION STUDIO -->
 <div class="modal-backdrop" id="redPenModal" style="z-index:2750;" onclick="if(event.target===this) closeModal('redPenModal')">
-  <div class="modal-card" style="max-width:1020px; padding:15px 18px;">
+  <div class="modal-card" style="max-width:1260px; padding:15px 18px;">
     <div class="modal-head" style="margin-bottom:10px;">
       <h3 id="rpModalTitle">🖍️ Bút Chấm Đỏ Trực Tiếp Lên Ảnh Bài Làm</h3>
-      <button class="btn btn-ghost btn-sm" onclick="closeModal('redPenModal')">✕ Đóng</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline btn-sm" id="rpToggleRefBtn" onclick="toggleRedPenRefPane()">📄 Ẩn Đề &amp; Đáp án</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('redPenModal')">✕ Đóng</button>
+      </div>
     </div>
 
     <div class="rp-toolbar">
@@ -1927,8 +1987,11 @@ body.dark .int-bad  { color: #FCA5A5; }
       </div>
     </div>
 
-    <div class="rp-canvas-stage">
-      <canvas id="rpCanvas"></canvas>
+    <div class="rp-workspace" id="rpWorkspace">
+      <div class="rp-canvas-stage">
+        <canvas id="rpCanvas"></canvas>
+      </div>
+      <div class="rp-ref-pane" id="rpRefPane"></div>
     </div>
 
     <div class="btn-row" style="justify-content:space-between; margin-top:11px; border-top:1px solid var(--border); padding-top:10px;">
@@ -8851,14 +8914,24 @@ async function openTeacherEssayModal(cKey, subId) {
       const initScore = rev ? Number(rev.teacherScore) : (aiG ? Number(aiG.totalScore) : 0);
       const initComment = rev ? (rev.teacherComment || '') : (aiG ? `${aiG.strengths ? aiG.strengths + ' ' : ''}${aiG.errors && aiG.errors !== 'Không có lỗi đáng kể' ? 'Lưu ý: ' + aiG.errors : ''}`.trim() : '');
       const photos = ed.photos || [];
-      return `<div class="card" style="padding:14px 16px; margin-bottom:12px; border:1.5px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-          <b style="color:var(--primary); font-size:14.5px;">Bài Tự luận ${i+1} (${maxPts.toFixed(2)} điểm) • <code>${esc(ed.qId)}</code></b>
+      const promptText = ed.text || qRef.text || '(Không tìm thấy nội dung đề bài trong kho)';
+      const promptImgUrl = imgSrc(qRef.imgKey || ed.imgKey || '');
+      const rubricList = Array.isArray(qRef.rubric) ? qRef.rubric : [];
+      return `<div class="card" style="padding:14px 16px; margin-bottom:14px; border:1.5px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:9px; flex-wrap:wrap;">
+          <b style="color:var(--primary); font-size:15px;">Bài Tự luận ${i+1} (${maxPts.toFixed(2)} điểm) • <code>${esc(ed.qId)}</code></b>
           <div class="btn-row">
             ${(photos.length || ed.draft) ? `<button type="button" class="btn btn-indigo btn-sm" onclick="teacherRunAiOnEssay(${i})">🤖 Nhờ AI chấm ảnh này</button>` : ''}
             ${aiG ? `<button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('teSc_${i}').value=${aiG.totalScore}; updateTeacherEssayLiveTotal()">📋 Lấy điểm AI (${aiG.totalScore}đ)</button>` : ''}
           </div>
         </div>
+
+        <div class="te-prompt-box">
+          <div style="font-size:12px; font-weight:900; color:var(--primary); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px;">📋 ĐỀ BÀI TỰ LUẬN ${i+1}</div>
+          <div style="white-space:pre-line;">${esc(promptText)}</div>
+          ${promptImgUrl ? `<img src="${promptImgUrl}" class="te-prompt-img" alt="Hình minh họa đề bài ${i+1}" onclick="openLightbox(this.src,'Hình đề Bài Tự luận ${i+1} (${esc(ed.qId)})')">` : ''}
+        </div>
+
         <div class="grade-split">
           <div>
             <div style="font-size:12.5px; font-weight:800; color:var(--primary); margin-bottom:5px;">📷 Ảnh bài làm viết tay của HS (${photos.length} ảnh):</div>
@@ -8866,15 +8939,15 @@ async function openTeacherEssayModal(cKey, subId) {
               const annSrc = _teAnnotatedMap[`${i}_${pi}`] || '';
               const showSrc = annSrc || src;
               return `
-              <div style="margin-bottom:8px; border:1.5px solid ${annSrc?'#F87171':'var(--border)'}; border-radius:10px; padding:6px; background:var(--surface-alt); text-align:center;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; padding:0 3px;">
+              <div style="margin-bottom:8px; border:1.5px solid ${annSrc?'#F87171':'var(--border)'}; border-radius:10px; padding:8px; background:var(--surface-alt); text-align:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; padding:0 3px;">
                   <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Trang ${pi+1}</span>
                   <span id="teAnnBadge_${i}_${pi}" class="rp-annotated-badge" style="display:${annSrc?'inline-flex':'none'};">🖍️ Đã chấm đỏ</span>
                 </div>
-                <img id="teImg_${i}_${pi}" data-rot="0" src="${showSrc}" style="max-width:100%; max-height:360px; border-radius:7px; cursor:zoom-in; transition:transform 0.2s;" onclick="openLightbox(this.src,'Bài ${i+1} – Trang ${pi+1} (${esc(sb.studentName)})')">
-                <div class="btn-row" style="justify-content:center; margin-top:6px;">
+                <img id="teImg_${i}_${pi}" data-rot="0" src="${showSrc}" style="max-width:100%; max-height:460px; object-fit:contain; border-radius:7px; cursor:zoom-in; background:#fff;" onclick="openLightbox(this.src,'Bài ${i+1} – Trang ${pi+1} (${esc(sb.studentName)})')">
+                <div class="btn-row" style="justify-content:center; margin-top:7px;">
                   <button type="button" class="btn btn-danger btn-sm" onclick="openRedPenStudio(${i}, ${pi})">🖍️ Chấm đỏ lên ảnh</button>
-                  <button type="button" class="btn btn-ghost btn-sm" onclick="rotateTeacherPreviewImg('teImg_${i}_${pi}')">🔄 Xoay 90°</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="rotateTeacherPreviewImg('teImg_${i}_${pi}', ${i}, ${pi})">🔄 Xoay 90°</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="openLightbox(document.getElementById('teImg_${i}_${pi}').src,'Bài ${i+1} – Trang ${pi+1}')">🔍 Phóng to</button>
                   <button type="button" id="teAnnRev_${i}_${pi}" class="btn btn-ghost btn-sm" style="display:${annSrc?'inline-flex':'none'};" onclick="revertTeacherAnnotatedImg(${i}, ${pi})" title="Bỏ nét chấm đỏ, quay lại ảnh gốc của HS">↩️ Ảnh gốc</button>
                 </div>
@@ -8886,11 +8959,20 @@ async function openTeacherEssayModal(cKey, subId) {
           </div>
 
           <div>
-            <details style="margin-bottom:8px; background:var(--surface-alt); border:1px solid var(--border); border-radius:9px; padding:8px 11px;">
-              <summary style="font-size:12.5px; font-weight:800; color:var(--primary); cursor:pointer;">📄 Xem Đề bài, Lời giải chuẩn &amp; Rubric</summary>
-              <div style="font-size:12.5px; white-space:pre-line; margin-top:6px;"><b>Đề:</b> ${esc(ed.text || qRef.text || '')}</div>
-              <div style="font-size:12.5px; white-space:pre-line; margin-top:6px; color:#065F46;"><b>Giải chuẩn:</b> ${esc(qRef.solution || '')}</div>
-              <div style="font-size:12px; margin-top:5px;">${(qRef.rubric||[]).map(r=>`<div>• <b>[+${r.pts}đ]</b> ${esc(r.desc)}</div>`).join('')}</div>
+            <details open style="margin-bottom:10px; background:var(--emerald-soft); border:1.5px solid var(--emerald); border-radius:10px; padding:9px 12px;">
+              <summary style="font-size:12.8px; font-weight:800; color:#065F46; cursor:pointer;">✅ Lời giải chuẩn &amp; Biểu điểm Rubric (Tích bước để cộng điểm nhanh)</summary>
+              ${qRef.solution ? `<div style="font-size:12.6px; white-space:pre-line; margin-top:7px; padding-bottom:7px; border-bottom:1px dashed rgba(5,150,105,0.35);"><b>Lời giải chuẩn:</b>\n${esc(qRef.solution)}</div>` : ''}
+              ${rubricList.length ? `<div style="font-size:12.4px; margin-top:7px;">
+                <div style="font-weight:800; color:var(--primary); margin-bottom:3px;">📏 Tích các ý HS đạt được:</div>
+                ${rubricList.map((r, ri) => {
+                  const aiStep = aiG?.rubricResults?.find(x => Number(x.stepIndex) === ri);
+                  const checked = aiStep ? (Number(aiStep.earned || 0) >= Number(r.pts || 0) * 0.6) : false;
+                  return `<label class="te-rubric-row">
+                    <input type="checkbox" id="teRub_${i}_${ri}" data-pts="${Number(r.pts||0)}" ${checked?'checked':''} onchange="recalcTeacherRubricScore(${i}, ${maxPts})">
+                    <span><b>[+${Number(r.pts||0).toFixed(2)}đ]</b> ${esc(r.desc)}</span>
+                  </label>`;
+                }).join('')}
+              </div>` : `<div style="font-size:12px; color:var(--muted); margin-top:5px;">(Chưa có chi tiết bước Rubric — cô chấm trực tiếp vào ô điểm bên dưới)</div>`}
             </details>
 
             <div id="teAiBox_${i}">
@@ -8930,12 +9012,37 @@ async function openTeacherEssayModal(cKey, subId) {
   document.getElementById('teacherEssayModal').classList.add('open');
   typeset(body);
 }
-function rotateTeacherPreviewImg(imgId) {
+function recalcTeacherRubricScore(essayIdx, maxPts) {
+  let sum = 0;
+  let ri = 0;
+  while (true) {
+    const chk = document.getElementById(`teRub_${essayIdx}_${ri}`);
+    if (!chk) break;
+    if (chk.checked) sum += Number(chk.dataset.pts || 0);
+    ri++;
+  }
+  const scInp = document.getElementById('teSc_' + essayIdx);
+  if (scInp) scInp.value = Math.min(Number(maxPts || 1), +sum.toFixed(2));
+  updateTeacherEssayLiveTotal();
+}
+function rotateTeacherPreviewImg(imgId, essayIdx, photoIdx) {
   const el = document.getElementById(imgId);
   if (!el) return;
-  const cur = (Number(el.dataset.rot || 0) + 90) % 360;
-  el.dataset.rot = cur;
-  el.style.transform = `rotate(${cur}deg)`;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = img.naturalHeight;
+    cv.height = img.naturalWidth;
+    const ctx = cv.getContext('2d');
+    ctx.translate(cv.width / 2, cv.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+    const rotatedUrl = cv.toDataURL('image/jpeg', 0.9);
+    el.src = rotatedUrl;
+    el.dataset.rot = String((Number(el.dataset.rot || 0) + 90) % 360);
+    el.dataset.rotatedUrl = rotatedUrl;
+  };
+  img.src = el.src;
 }
 function appendTeacherChip(taId, txt) {
   const ta = document.getElementById(taId);
@@ -9195,12 +9302,21 @@ const RP = {
   bound: false
 };
 
+function toggleRedPenRefPane() {
+  const ws = document.getElementById('rpWorkspace');
+  const btn = document.getElementById('rpToggleRefBtn');
+  if (!ws) return;
+  const hidden = ws.classList.toggle('rp-ref-hidden');
+  if (btn) btn.textContent = hidden ? '📄 Hiện Đề & Đáp án' : '📄 Ẩn Đề & Đáp án';
+}
+
 function openRedPenStudio(essayIdx, photoIdx) {
   if (!_teActiveSub) return;
   const ed = _teActiveSub.essayData?.[essayIdx];
   const origSrc = ed?.photos?.[photoIdx];
   if (!origSrc) { toast('⚠️ Không tìm thấy ảnh bài làm gốc!'); return; }
-  const startSrc = _teAnnotatedMap[`${essayIdx}_${photoIdx}`] || origSrc;
+  const prevEl = document.getElementById(`teImg_${essayIdx}_${photoIdx}`);
+  const startSrc = prevEl?.dataset?.rotatedUrl || _teAnnotatedMap[`${essayIdx}_${photoIdx}`] || origSrc;
   RP.essayIdx = essayIdx;
   RP.photoIdx = photoIdx;
   RP.rotDeg = 0;
@@ -9213,6 +9329,35 @@ function openRedPenStudio(essayIdx, photoIdx) {
   setRedPenColor('#DC2626', 'red');
   updateRpStrokeCount();
 
+  // Hiển thị Đề bài, Hình vẽ, Lời giải chuẩn & Rubric ngay bên cạnh Canvas chấm đỏ
+  const refPane = document.getElementById('rpRefPane');
+  if (refPane) {
+    const allQRef = getCmsAllItemsWithStatus('questions');
+    const qRef = allQRef.find(x => x.id === ed.qId) || {};
+    const promptTxt = ed.text || qRef.text || '(Không có nội dung đề bài)';
+    const promptImg = imgSrc(qRef.imgKey || ed.imgKey || '');
+    const rubric = Array.isArray(qRef.rubric) ? qRef.rubric : [];
+    refPane.innerHTML = `
+      <div style="font-weight:900; color:var(--primary); font-size:13px; margin-bottom:6px; border-bottom:1.5px solid var(--border); padding-bottom:5px;">
+        📋 ĐỀ BÀI ${essayIdx + 1} (${Number(ed.maxPts || qRef.points || 1).toFixed(2)}đ) • <code>${esc(ed.qId)}</code>
+      </div>
+      <div style="white-space:pre-line; margin-bottom:9px;">${esc(promptTxt)}</div>
+      ${promptImg ? `<img src="${promptImg}" class="te-prompt-img" style="max-height:170px; margin-bottom:9px;" onclick="openLightbox(this.src,'Hình đề Bài ${essayIdx+1}')">` : ''}
+      ${qRef.solution ? `<div style="background:var(--emerald-soft); border-left:3.5px solid var(--emerald); padding:8px 10px; border-radius:8px; margin-bottom:9px; white-space:pre-line;">
+        <b style="color:#065F46;">✅ Lời giải chuẩn:</b>
+${esc(qRef.solution)}
+      </div>` : ''}
+      ${rubric.length ? `<div style="background:var(--surface); border:1px solid var(--border); padding:8px 10px; border-radius:8px;">
+        <b style="color:var(--primary);">📏 Biểu điểm Rubric:</b>
+        ${rubric.map(r => `<div style="margin-top:3px;">• <b>[+${Number(r.pts||0).toFixed(2)}đ]</b> ${esc(r.desc)}</div>`).join('')}
+      </div>` : ''}
+    `;
+    const ws = document.getElementById('rpWorkspace');
+    const tBtn = document.getElementById('rpToggleRefBtn');
+    if (ws) ws.classList.remove('rp-ref-hidden');
+    if (tBtn) tBtn.textContent = '📄 Ẩn Đề & Đáp án';
+  }
+
   const img = new Image();
   img.onload = () => {
     RP.baseImg = img;
@@ -9220,6 +9365,7 @@ function openRedPenStudio(essayIdx, photoIdx) {
     renderRedPenCanvas();
     bindRedPenEvents();
     document.getElementById('redPenModal').classList.add('open');
+    if (refPane) typeset(refPane);
   };
   img.onerror = () => toast('❌ Không tải được ảnh vào bảng chấm đỏ!');
   img.src = startSrc;
@@ -9478,6 +9624,7 @@ function saveRedPenAnnotation() {
   if (imgEl) {
     imgEl.src = dataUrl;
     imgEl.dataset.rot = '0';
+    delete imgEl.dataset.rotatedUrl;
     imgEl.style.transform = '';
     if (imgEl.parentElement) imgEl.parentElement.style.borderColor = '#F87171';
   }
@@ -9498,6 +9645,7 @@ function revertTeacherAnnotatedImg(essayIdx, photoIdx) {
   const imgEl = document.getElementById(`teImg_${essayIdx}_${photoIdx}`);
   if (imgEl) {
     imgEl.src = origSrc;
+    delete imgEl.dataset.rotatedUrl;
     if (imgEl.parentElement) imgEl.parentElement.style.borderColor = 'var(--border)';
   }
   const bdg = document.getElementById(`teAnnBadge_${essayIdx}_${photoIdx}`);
