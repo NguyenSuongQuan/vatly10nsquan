@@ -5088,21 +5088,12 @@ function activateEssayPhase() {
   if (objProg.missTf)  missList.push(`• Phần II (Đ/S): còn ${objProg.missTf} câu chưa đủ 4 ý`);
   if (objProg.missSa)  missList.push(`• Phần III (TLN): còn ${objProg.missSa} câu chưa điền`);
   const warnText = missList.length
-    ? `⚠️ Em mới hoàn thành ${objProg.done}/${objProg.total} câu Phần I–III (${objProg.pct}%):
-${missList.join('
-')}
-
-`
-    : `✅ Em đã hoàn thành 100% Phần I–III (${objProg.done}/${objProg.total} câu)!
-
-`;
+    ? `⚠️ Em mới hoàn thành ${objProg.done}/${objProg.total} câu Phần I–III (${objProg.pct}%):\n${missList.join('\n')}\n\n`
+    : `✅ Em đã hoàn thành 100% Phần I–III (${objProg.done}/${objProg.total} câu)!\n\n`;
   const ok = confirm(
     warnText +
-    `🔐 Xác nhận CHỐT KHÓA Phần I–III và chuyển sang PHA 2 (Làm Tự luận)?
-
-` +
-    `• Sau khi chốt, em KHÔNG thể sửa lại đáp án Phần I–III.
-` +
+    `🔐 Xác nhận CHỐT KHÓA Phần I–III và chuyển sang PHA 2 (Làm Tự luận)?\n\n` +
+    `• Sau khi chốt, em KHÔNG thể sửa lại đáp án Phần I–III.\n` +
     `• Đổi lại, hệ thống sẽ bật chế độ nới tay cho Tự luận (giữ sáng màn hình, tự khóa khi viết giấy không bị phạt, miễn trừ 90s chụp ảnh & ân hạn cuộc gọi ngắn <60s).`
   );
   if (!ok) return;
