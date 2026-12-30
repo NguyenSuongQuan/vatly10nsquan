@@ -643,6 +643,37 @@ body.dark .te-prompt-box {
   border-radius: 999px; font-size: 12px; font-weight: 700;
 }
 
+/* === V7.2 PROMAX: TWO-PHASE ESSAY LOCK, WAKE LOCK & CONTEXT-AWARE INTEGRITY === */
+.phase-banner {
+  background: linear-gradient(135deg, #E0F2F1 0%, #FDFBF7 100%);
+  border: 1.5px solid var(--primary); border-left: 5px solid var(--primary);
+  border-radius: 12px; padding: 11px 14px; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+body.dark .phase-banner { background: linear-gradient(135deg, #0F2E2B 0%, #132238 100%); }
+.phase-banner.locked {
+  background: linear-gradient(135deg, #D1FAE5 0%, #ECFDF5 100%);
+  border-color: var(--emerald); border-left-color: var(--emerald);
+}
+body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%, #102A26 100%); }
+.exam-pre-notice {
+  background: var(--surface-alt); border: 1px dashed var(--primary); border-radius: 10px;
+  padding: 8px 12px; margin-bottom: 12px; font-size: 12.2px; color: var(--text);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.int-filter-bar {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;
+}
+.int-fbtn {
+  padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: var(--surface-alt); color: var(--text); font-size: 11.8px; font-weight: 700; cursor: pointer;
+}
+.int-fbtn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.phase-locked-tag {
+  background: #D1FAE5; color: #065F46; border: 1px solid #10B981;
+  padding: 2px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 800;
+}
+
 </style>
 </head>
 <body>
@@ -1124,19 +1155,26 @@ body.dark .te-prompt-box {
   <div id="examArena" style="display:none;">
     <div class="exam-sticky">
       <div style="flex:1; min-width:220px;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <strong id="activeExamTitle" style="color:var(--primary); font-size:14.5px;">ĐỀ THI THỬ</strong>
           <span class="tag t-comp" id="activeExamCodeChip" style="display:none; font-size:12px;">🔐 MÃ ĐỀ: ----</span>
-          <span class="tag t-err" id="examIntegrityChip">🛡️ Chuyển tab: 0</span>
+          <span class="tag t-err" id="examIntegrityChip">🛡️ Trung thực: 100%</span>
+          <span class="tag t-essay" id="examPhaseChip" style="display:none;">📝 Pha 2: Tự luận</span>
+          <span class="tag t-NB" id="examWakeChip" style="display:none;" title="Giữ sáng màn hình tự động khi làm bài">💡 Giữ sáng</span>
         </div>
         <div class="nav-dots" id="examNavDots"></div>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+        <button class="btn btn-amber btn-sm" id="btnEnterEssayPhase" style="display:none;" onclick="activateEssayPhase()" title="Chốt Phần I–III (khóa chỉ đọc) và bật chế độ nới tay làm Tự luận">🔒 Chốt P1–P3 sang Tự luận</button>
         <div class="timer-badge" id="examTimerDisp">45:00</div>
         <button class="btn btn-emerald btn-sm" id="btnSubmitExam" onclick="submitActiveExam()">✅ Nộp bài</button>
         <button class="btn btn-outline btn-sm" id="btnPrintExam" style="display:none;" onclick="chuanBiBanIn('exam')">🖨️ In PDF A4</button>
         <button class="btn btn-ghost btn-sm" onclick="exitExamLobby()">✕ Thoát</button>
       </div>
+    </div>
+    <div id="examPreNoticeBar" class="exam-pre-notice">
+      <span>💡 <b>An tâm làm bài:</b> Nên bật <i>Không làm phiền</i> nếu tiện • Không bị trừ điểm thi nếu lỡ khóa màn hình khi viết nháp hoặc mở Camera chụp ảnh Tự luận • Xong Phần I–III hãy bấm <b>Chốt sang Tự luận</b> để kích hoạt chế độ viết giấy!</span>
+      <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px; font-size:11px;" onclick="document.getElementById('examPreNoticeBar').style.display='none'">Đã hiểu</button>
     </div>
     <div id="examResultBanner" style="display:none;" class="card"></div>
     <div id="examQuestionsContainer"></div>
@@ -2311,6 +2349,12 @@ function sha256Hex(asciiStr) {
 
 /* ==================== INTEGRITY GUARD v4 (ZERO-FALSE-POSITIVE & PER-EXAM SCORING) ==================== */
 const INTEGRITY_META = {
+  ESSAY_PHASE_STARTED:  { label: 'Đã chốt Phần I–III, chuyển sang Tự luận (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
+  ESSAY_IDLE_LOCK:      { label: 'Tự khóa màn hình khi viết Tự luận (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
+  CAMERA_PICK:          { label: 'Mở Camera / Chọn ảnh bài Tự luận (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
+  BRIEF_INTERRUPT:      { label: 'Gián đoạn ngắn / Cuộc gọi – Thông báo (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
+  NET_DROP:             { label: 'Mất kết nối mạng tạm thời (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
+  TEACHER_EXCUSED:      { label: 'GV đã xác nhận hợp lệ / Minh oan (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
   SCREEN_AUTO_LOCK:     { label: 'Màn hình tự khóa / Chờ nháp (0% trừ)', sev: 'info', deduct: 0,  cap: 0,  scope: 'exam' },
   LEGACY_ZOOM_ARTIFACT: { label: 'Đã lọc báo lặp Zoom/DPI bản cũ (0% trừ)', sev: 'info', deduct: 0, cap: 0, scope: 'exam' },
   TAB_SWITCH:           { label: 'Rời tab / Ứng dụng khác', sev: 'med',  deduct: 5,  cap: 20, scope: 'exam' },
@@ -2451,9 +2495,11 @@ function recordIntegrityEvent(code, detail = '', pushToCloud = false) {
   }
 }
 
-// Active Exam Away-Time, Auto-Lock & Anti-Tamper Listeners (v4 Zero-False-Positive)
+// Active Exam Away-Time, Wake Lock, Auto-Lock & Context-Aware Listeners (v5 PROMAX)
 let _examHiddenAt = 0;
 let _examHiddenIdleSec = 0;
+let _examHiddenWasCamera = false;
+let _examOfflineDuringHide = false;
 let _examBlurAt = 0;
 let _lastVisibilityTs = 0;
 let _examInitWidth = 0;
@@ -2467,6 +2513,37 @@ let _lastDevtoolsLog = 0;
 let _lastUserInputAt = Date.now();
 let _cameraGraceUses = {};
 let _cameraPickerActive = false;
+let _examWakeLock = null;
+
+async function requestExamWakeLock() {
+  const chip = document.getElementById('examWakeChip');
+  if (!('wakeLock' in navigator) || !activeExam || activeExam.submitted) {
+    if (chip) chip.style.display = 'none';
+    return;
+  }
+  try {
+    if (_examWakeLock && !_examWakeLock.released) {
+      if (chip) chip.style.display = 'inline-block';
+      return;
+    }
+    _examWakeLock = await navigator.wakeLock.request('screen');
+    if (chip) chip.style.display = 'inline-block';
+    _examWakeLock.addEventListener('release', () => {
+      if (chip && (!activeExam || activeExam.submitted)) chip.style.display = 'none';
+    });
+  } catch {
+    if (chip) chip.style.display = 'none';
+  }
+}
+
+async function releaseExamWakeLock() {
+  const chip = document.getElementById('examWakeChip');
+  if (chip) chip.style.display = 'none';
+  try {
+    if (_examWakeLock && !_examWakeLock.released) await _examWakeLock.release();
+  } catch {}
+  _examWakeLock = null;
+}
 
 function _markUserActivity() { _lastUserInputAt = Date.now(); }
 ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
@@ -2476,16 +2553,33 @@ window.addEventListener('scroll', () => {
   if (Date.now() - _lastUserInputAt > 1500) _lastUserInputAt = Date.now();
 }, { passive: true });
 
+window.addEventListener('offline', () => {
+  if (activeExam && !activeExam.submitted) {
+    _examOfflineDuringHide = true;
+    saveExamAutosave();
+    toast('📡 Mất mạng tạm thời: bài làm vẫn đang được tự lưu cục bộ, em cứ yên tâm tiếp tục!');
+  }
+});
+window.addEventListener('online', () => {
+  if (activeExam && !activeExam.submitted) {
+    toast('🌐 Đã có mạng trở lại!');
+  }
+  if (typeof flushOutbox === 'function') flushOutbox(false);
+});
+window.addEventListener('pagehide', () => {
+  if (activeExam && !activeExam.submitted) saveExamAutosave();
+});
+
 function markCameraCaptureIntent(essayIdx = 0) {
   const key = String(essayIdx ?? 0);
   const used = _cameraGraceUses[key] || 0;
-  if (used >= 4) {
+  if (used >= 6) {
     toast('🛡️ Em đã mở hộp thoại ảnh quá nhiều lần ở bài này; hãy chọn ảnh nhanh nhé!');
     return;
   }
   _cameraGraceUses[key] = used + 1;
   _cameraPickerActive = true;
-  _cameraGraceUntil = Date.now() + 45000;
+  _cameraGraceUntil = Date.now() + 90000; // 90 giây miễn trừ mở Camera/Chọn ảnh
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -2493,31 +2587,78 @@ document.addEventListener('visibilitychange', () => {
   _lastVisibilityTs = Date.now();
   // Hủy ngay _examBlurAt để KHÔNG BAO GIỜ trừ điểm kép (blur + visibilitychange)
   _examBlurAt = 0;
-  if (Date.now() <= _cameraGraceUntil) {
-    _examHiddenAt = 0;
-    return;
-  }
+
   if (document.hidden) {
     _examHiddenAt = Date.now();
     _examHiddenIdleSec = Math.round((Date.now() - _lastUserInputAt) / 1000);
+    _examHiddenWasCamera = (Date.now() <= _cameraGraceUntil);
+    _examOfflineDuringHide = !navigator.onLine;
     saveExamAutosave();
-  } else if (_examHiddenAt > 0) {
+    return;
+  }
+
+  // Khi quay trở lại màn hình thi -> xin lại Wake Lock
+  requestExamWakeLock();
+
+  if (_examHiddenAt > 0) {
     const awaySec = Math.max(1, Math.round((Date.now() - _examHiddenAt) / 1000));
     const idleBeforeHide = _examHiddenIdleSec;
+    const wasCamera = _examHiddenWasCamera || (Date.now() <= _cameraGraceUntil);
+    const wasOffline = _examOfflineDuringHide || !navigator.onLine;
+    const inEssayPhase = !!activeExam.essayPhaseLocked;
     _examHiddenAt = 0;
+    _examHiddenWasCamera = false;
+    _examOfflineDuringHide = false;
     _lastUserInputAt = Date.now();
-    // Phân biệt màn hình tự khóa khi HS đang giải nháp ra giấy (không chạm màn hình >= 25s trước khi tối)
-    if (idleBeforeHide >= 25) {
-      recordIntegrityEvent('SCREEN_AUTO_LOCK', `Màn hình ẩn sau ${idleBeforeHide}s không chạm (tự khóa khi làm nháp ${awaySec}s — không trừ điểm)`, false);
+
+    // 1. Miễn trừ ngữ cảnh: Mở Camera / Chọn ảnh bài Tự luận (0% trừ)
+    if (wasCamera) {
+      recordIntegrityEvent('CAMERA_PICK', `Mở Camera / Chọn ảnh Tự luận (${awaySec}s — miễn trừ 0%)`, false);
       return;
     }
+
+    // 2. Miễn trừ kỹ thuật: Rớt mạng / Đổi Wi-Fi–4G (0% trừ)
+    if (wasOffline) {
+      recordIntegrityEvent('NET_DROP', `Mất kết nối mạng tạm thời khi ẩn màn hình ${awaySec}s (0% trừ)`, false);
+      return;
+    }
+
+    // 3. Phân biệt màn hình tự khóa khi viết nháp ra giấy (Pha 2 Tự luận: >=15s không chạm; Pha 1: >=25s)
+    const idleThreshold = inEssayPhase ? 15 : 25;
+    if (idleBeforeHide >= idleThreshold) {
+      const lockCode = inEssayPhase ? 'ESSAY_IDLE_LOCK' : 'SCREEN_AUTO_LOCK';
+      recordIntegrityEvent(lockCode, `Màn hình tự khóa sau ${idleBeforeHide}s không chạm (vắng ${awaySec}s ở ${inEssayPhase ? 'Pha 2 Tự luận' : 'Pha 1'} — 0% trừ)`, false);
+      return;
+    }
+
+    // 4. Ân hạn gián đoạn ngắn (cuộc gọi đến / tin nhắn / thông báo hệ thống)
+    if (inEssayPhase) {
+      activeExam.briefInterruptsP2 = (activeExam.briefInterruptsP2 || 0);
+      if (awaySec < 60 && activeExam.briefInterruptsP2 < 3) {
+        activeExam.briefInterruptsP2++;
+        recordIntegrityEvent('BRIEF_INTERRUPT', `Gián đoạn ngắn ${awaySec}s ở Pha 2 Tự luận (ân hạn lần ${activeExam.briefInterruptsP2}/3 — 0% trừ)`, false);
+        toast(`📝 Đang ở chế độ Tự luận: gián đoạn ngắn ${awaySec}s được ân hạn (không trừ điểm).`);
+        return;
+      }
+    } else {
+      activeExam.briefInterruptsP1 = (activeExam.briefInterruptsP1 || 0);
+      if (awaySec < 25 && activeExam.briefInterruptsP1 < 1) {
+        activeExam.briefInterruptsP1++;
+        recordIntegrityEvent('BRIEF_INTERRUPT', `Gián đoạn ngắn đầu tiên ${awaySec}s ở Pha 1 (ân hạn cuộc gọi/thông báo — 0% trừ)`, false);
+        toast(`🛡️ Ghi nhận gián đoạn ngắn ${awaySec}s (lần đầu được ân hạn). Em bật Không làm phiền nếu có thể nhé!`);
+        return;
+      }
+    }
+
+    // 5. Cảnh báo rời màn hình thật (ngoài các vùng miễn trừ)
     activeExam.tabSwitches = (activeExam.tabSwitches || 0) + 1;
     activeExam.awaySeconds = (activeExam.awaySeconds || 0) + awaySec;
     updateIntegrityChip();
-    const code = awaySec >= 10 ? 'TAB_SWITCH_LONG' : 'TAB_SWITCH';
-    recordIntegrityEvent(code, `Rời tab ${awaySec} giây khi đang làm ${activeExam.title}`, awaySec >= 15);
+    const longThr = inEssayPhase ? 60 : 10;
+    const code = awaySec >= longThr ? 'TAB_SWITCH_LONG' : 'TAB_SWITCH';
+    recordIntegrityEvent(code, `Rời màn hình ${awaySec} giây (${inEssayPhase ? 'Pha 2 Tự luận' : 'Pha 1 Trắc nghiệm'}) khi làm ${activeExam.title}`, awaySec >= (inEssayPhase ? 60 : 15));
     if (activeExam.tabSwitches <= 3) {
-      toast(`🛡️ Nhắc nhẹ: Hệ thống ghi nhận em vừa rời màn hình ${awaySec}s (lần ${activeExam.tabSwitches}). Hãy tập trung làm bài nhé!`);
+      toast(`🛡️ Nhắc nhẹ: Hệ thống ghi nhận em rời màn hình ${awaySec}s (lần ${activeExam.tabSwitches}). Hãy tập trung làm bài nhé!`);
     }
   }
 });
@@ -2527,15 +2668,28 @@ window.addEventListener('blur', () => {
   _examBlurAt = Date.now();
 });
 window.addEventListener('focus', () => {
-  // Nếu HS mở hộp thoại chọn ảnh rồi bấm Cancel, tự đóng grace sớm sau 2 giây
+  // Nếu HS mở hộp thoại chọn ảnh rồi bấm Cancel, tự đóng grace sớm sau 3 giây
   if (_cameraPickerActive) {
     _cameraPickerActive = false;
-    _cameraGraceUntil = Math.min(_cameraGraceUntil, Date.now() + 2000);
+    _cameraGraceUntil = Math.min(_cameraGraceUntil, Date.now() + 3000);
   }
   if (!activeExam || activeExam.submitted || !_examBlurAt) return;
   if (Date.now() <= _cameraGraceUntil || Date.now() - _lastVisibilityTs < 1000) { _examBlurAt = 0; return; }
   const dur = Math.round((Date.now() - _examBlurAt) / 1000);
   _examBlurAt = 0;
+  if (!navigator.onLine) {
+    recordIntegrityEvent('NET_DROP', `Mất tiêu điểm ${dur}s khi mất mạng (0% trừ)`, false);
+    return;
+  }
+  if (activeExam.essayPhaseLocked) {
+    if (dur >= 60) {
+      activeExam.awaySeconds = (activeExam.awaySeconds || 0) + dur;
+      recordIntegrityEvent('FOCUS_BLUR', `Mất tiêu điểm kéo dài ${dur}s ở Pha 2 Tự luận`, true);
+    } else if (dur >= 20) {
+      recordIntegrityEvent('BRIEF_INTERRUPT', `Mất tiêu điểm ngắn ${dur}s ở Pha 2 Tự luận (0% trừ)`, false);
+    }
+    return;
+  }
   if (dur >= 6) {
     activeExam.awaySeconds = (activeExam.awaySeconds || 0) + dur;
     recordIntegrityEvent('FOCUS_BLUR', `Mất tiêu điểm cửa sổ ${dur}s (có thể mở cửa sổ nổi/app khác)`, dur >= 20);
@@ -4735,6 +4889,10 @@ async function launchExam(title, qsets, totalSecs = 2700, assignId = '', extraMe
     totalSecs, secsLeft: totalSecs,
     tabSwitches: 0,
     awaySeconds: 0,
+    briefInterruptsP1: 0,
+    briefInterruptsP2: 0,
+    essayPhaseLocked: (qsets.mcq.length + qsets.tf.length + qsets.sa.length) === 0 && qsets.essay.length > 0,
+    essayPhaseLockedAt: ((qsets.mcq.length + qsets.tf.length + qsets.sa.length) === 0 && qsets.essay.length > 0) ? new Date().toISOString() : '',
     integrityEvents: [],
     deviceSessionId: getDeviceSessionId(),
     startedAt: Date.now(),
@@ -4815,10 +4973,14 @@ function startExamFromState(state) {
     if (activeExam.examCode) { codeChip.style.display = 'inline-block'; codeChip.textContent = '🔐 MÃ ĐỀ RIÊNG: ' + activeExam.examCode; }
     else { codeChip.style.display = 'none'; }
   }
+  const preBar = document.getElementById('examPreNoticeBar');
+  if (preBar) preBar.style.display = activeExam.submitted ? 'none' : 'flex';
   updateIntegrityChip();
+  updateEssayPhaseUI();
   renderExamQuestions();
   updateExamTimerUI();
   saveExamAutosave();
+  requestExamWakeLock();
 
   activeExam.timerInt = setInterval(() => {
     activeExam.secsLeft--;
@@ -4838,6 +5000,122 @@ function updateIntegrityChip() {
   const sc = computeIntegrityScoreFromEvents(activeExam.integrityEvents || [], { examOnly: true });
   el.textContent = `🛡️ Trung thực: ${sc}% • Rời tab: ${n}${aw ? ' (' + aw + 's)' : ''}`;
   el.className = sc < 60 ? 'tag t-VD' : (sc < 90 ? 'tag t-TH' : 'tag t-essay');
+}
+
+function getObjectiveProgress() {
+  if (!activeExam || !activeExam.qsets) return { done: 0, total: 0, pct: 100, missMcq: 0, missTf: 0, missSa: 0 };
+  const { mcq, tf, sa } = activeExam.qsets;
+  const total = mcq.length + tf.length + sa.length;
+  const doneMcq = (activeExam.ans.mcq || []).filter(v => v >= 0).length;
+  const doneTf  = (activeExam.ans.tf  || []).filter(arr => Array.isArray(arr) && arr.every(v => v !== null)).length;
+  const doneSa  = (activeExam.ans.sa  || []).filter(v => String(v || '').trim().length > 0).length;
+  const done = doneMcq + doneTf + doneSa;
+  const pct = total > 0 ? Math.round((done * 100) / total) : 100;
+  return {
+    done, total, pct,
+    missMcq: mcq.length - doneMcq,
+    missTf: tf.length - doneTf,
+    missSa: sa.length - doneSa
+  };
+}
+
+function updateEssayPhaseUI() {
+  const btn = document.getElementById('btnEnterEssayPhase');
+  const chip = document.getElementById('examPhaseChip');
+  const banner = document.getElementById('examEssayPhaseBanner');
+  if (!activeExam) {
+    if (btn) btn.style.display = 'none';
+    if (chip) chip.style.display = 'none';
+    return;
+  }
+  const hasEssay = (activeExam.qsets?.essay?.length || 0) > 0;
+  const objProg = getObjectiveProgress();
+  const locked = !!activeExam.essayPhaseLocked;
+  const sub = !!activeExam.submitted;
+
+  if (!hasEssay || sub) {
+    if (btn) btn.style.display = 'none';
+    if (chip) chip.style.display = locked ? 'inline-block' : 'none';
+    return;
+  }
+
+  if (locked) {
+    if (btn) btn.style.display = 'none';
+    if (chip) {
+      chip.style.display = 'inline-block';
+      chip.textContent = '📝 Pha 2: Tự luận (Đã chốt P1–P3)';
+    }
+  } else {
+    if (chip) chip.style.display = 'none';
+    if (btn) {
+      btn.style.display = 'inline-flex';
+      if (objProg.pct >= 100) {
+        btn.className = 'btn btn-emerald btn-sm';
+        btn.textContent = `📝 Chốt P1–P3 & Làm Tự luận (100%)`;
+      } else if (objProg.pct >= 80) {
+        btn.className = 'btn btn-amber btn-sm';
+        btn.textContent = `🔓 Chốt P1–P3 sang Tự luận (${objProg.pct}%)`;
+      } else {
+        btn.className = 'btn btn-ghost btn-sm';
+        btn.textContent = `🔒 Xong P1–P3 mới mở Tự luận (${objProg.done}/${objProg.total})`;
+      }
+    }
+  }
+
+  if (banner) {
+    if (locked) {
+      const tStr = activeExam.essayPhaseLockedAt ? new Date(activeExam.essayPhaseLockedAt).toLocaleTimeString('vi-VN') : '';
+      banner.className = 'phase-banner locked';
+      banner.innerHTML = `<div><b style="color:var(--emerald);">✅ ĐANG Ở PHA 2: CHẾ ĐỘ LÀM TỰ LUẬN</b>${tStr ? ` <span style="font-size:11.8px; color:var(--muted);">(Đã chốt P1–P3 lúc ${esc(tStr)})</span>` : ''}<div style="font-size:12.3px; color:var(--text); margin-top:2px;">Phần I–III đã khóa an toàn. Màn hình được ưu tiên giữ sáng, <b>miễn trừ 90s chụp ảnh</b>, tự khóa khi viết nháp &amp; ân hạn cuộc gọi ngắn (&lt;60s).</div></div><span class="phase-locked-tag">🛡️ Nới tay Tự luận: BẬT</span>`;
+    } else {
+      banner.className = 'phase-banner';
+      const btnCls = objProg.pct >= 100 ? 'btn-emerald' : (objProg.pct >= 80 ? 'btn-amber' : 'btn-ghost');
+      const btnTxt = objProg.pct >= 100 ? '📝 Chốt P1–P3 & Bật chế độ Tự luận (100%)' : (objProg.pct >= 80 ? `🔓 Chốt sớm P1–P3 (${objProg.pct}%) & Sang Tự luận` : `🔒 Cần xong ≥80% P1–P3 (${objProg.done}/${objProg.total})`);
+      banner.innerHTML = `<div style="flex:1; min-width:220px;"><b style="color:var(--primary);">🔐 Chế độ Khảo thí 2 Pha (Chống trừ oan khi viết giấy Tự luận)</b><div style="font-size:12.2px; color:var(--muted); margin-top:2px;">Hoàn thành Phần I–III (${objProg.done}/${objProg.total} câu • ${objProg.pct}%), sau đó bấm chốt khóa Phần I–III để kích hoạt chế độ nới tay làm Tự luận &amp; chụp ảnh!</div></div><button type="button" class="btn ${btnCls} btn-sm" onclick="activateEssayPhase()">${btnTxt}</button>`;
+    }
+  }
+}
+
+function activateEssayPhase() {
+  if (!activeExam || activeExam.submitted || activeExam.essayPhaseLocked) return;
+  const objProg = getObjectiveProgress();
+  if (objProg.total > 0 && objProg.pct < 80) {
+    toast(`🔒 Em cần hoàn thành ít nhất 80% Phần I–III (hiện tại ${objProg.done}/${objProg.total} câu = ${objProg.pct}%) trước khi chốt chuyển sang chế độ Tự luận!`);
+    return;
+  }
+  const missList = [];
+  if (objProg.missMcq) missList.push(`• Phần I (TN): còn ${objProg.missMcq} câu chưa chọn`);
+  if (objProg.missTf)  missList.push(`• Phần II (Đ/S): còn ${objProg.missTf} câu chưa đủ 4 ý`);
+  if (objProg.missSa)  missList.push(`• Phần III (TLN): còn ${objProg.missSa} câu chưa điền`);
+  const warnText = missList.length
+    ? `⚠️ Em mới hoàn thành ${objProg.done}/${objProg.total} câu Phần I–III (${objProg.pct}%):
+${missList.join('
+')}
+
+`
+    : `✅ Em đã hoàn thành 100% Phần I–III (${objProg.done}/${objProg.total} câu)!
+
+`;
+  const ok = confirm(
+    warnText +
+    `🔐 Xác nhận CHỐT KHÓA Phần I–III và chuyển sang PHA 2 (Làm Tự luận)?
+
+` +
+    `• Sau khi chốt, em KHÔNG thể sửa lại đáp án Phần I–III.
+` +
+    `• Đổi lại, hệ thống sẽ bật chế độ nới tay cho Tự luận (giữ sáng màn hình, tự khóa khi viết giấy không bị phạt, miễn trừ 90s chụp ảnh & ân hạn cuộc gọi ngắn <60s).`
+  );
+  if (!ok) return;
+  activeExam.essayPhaseLocked = true;
+  activeExam.essayPhaseLockedAt = new Date().toISOString();
+  recordIntegrityEvent('ESSAY_PHASE_STARTED', `HS chốt khóa Phần I–III (${objProg.done}/${objProg.total} câu) và chuyển sang Pha 2 Tự luận`, false);
+  requestExamWakeLock();
+  updateEssayPhaseUI();
+  renderExamQuestions();
+  saveExamAutosave();
+  toast('📝 Đã chốt Phần I–III & bật chế độ Tự luận! Em cứ yên tâm viết giấy và chụp ảnh nhé.');
+  const firstEssay = document.getElementById('ex-es-0');
+  if (firstEssay) firstEssay.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function updateExamTimerUI() {
   const m = Math.floor(Math.max(0, activeExam.secsLeft) / 60);
@@ -4859,24 +5137,27 @@ function scrollToEl(id) { document.getElementById(id)?.scrollIntoView({ behavior
 
 function selectExamMCQ(i, oi) {
   if (!activeExam || activeExam.submitted) return;
+  if (activeExam.essayPhaseLocked) { toast('🔒 Phần I–III đã được chốt khóa khi chuyển sang Pha 2 Tự luận!'); return; }
   activeExam.ans.mcq[i] = oi;
   document.querySelectorAll(`#ex-mcq-${i} .opt-btn`).forEach((b, idx) => b.classList.toggle('selected', idx === oi));
-  renderExamNavDots(); saveExamAutosave();
+  renderExamNavDots(); updateEssayPhaseUI(); saveExamAutosave();
 }
 function selectExamTF(i, si, val) {
   if (!activeExam || activeExam.submitted) return;
+  if (activeExam.essayPhaseLocked) { toast('🔒 Phần I–III đã được chốt khóa khi chuyển sang Pha 2 Tự luận!'); return; }
   activeExam.ans.tf[i][si] = val;
   document.querySelectorAll(`#ex-tf-${i} .tf-choice[data-s="${si}"]`).forEach(b => {
     b.classList.remove('active-t', 'active-f');
     if (val === true && b.dataset.v === '1') b.classList.add('active-t');
     if (val === false && b.dataset.v === '0') b.classList.add('active-f');
   });
-  renderExamNavDots(); saveExamAutosave();
+  renderExamNavDots(); updateEssayPhaseUI(); saveExamAutosave();
 }
 function updateExamSA(i, val) {
   if (!activeExam || activeExam.submitted) return;
+  if (activeExam.essayPhaseLocked) return;
   activeExam.ans.sa[i] = val;
-  renderExamNavDots(); saveExamAutosave();
+  renderExamNavDots(); updateEssayPhaseUI(); saveExamAutosave();
 }
 function updateExamEssayDraft(i, val) {
   if (!activeExam || activeExam.submitted) return;
@@ -4893,10 +5174,12 @@ function getExamMcqCorrectDisplayedIdx(q) {
 function renderExamQuestions() {
   const { mcq, tf, sa, essay } = activeExam.qsets;
   const sub = activeExam.submitted;
+  const objLocked = sub || !!activeExam.essayPhaseLocked;
+  const lockPill = (!sub && activeExam.essayPhaseLocked) ? `<span class="phase-locked-tag">🔒 Đã chốt Pha 1</span>` : '';
   let html = '';
 
   if (mcq.length) {
-    html += `<div class="card"><div class="card-head"><h3 class="card-title">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${(mcq.length*0.25).toFixed(2)} điểm)</h3></div>`;
+    html += `<div class="card"><div class="card-head"><h3 class="card-title">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${(mcq.length*0.25).toFixed(2)} điểm)</h3>${lockPill}</div>`;
     mcq.forEach((q, i) => {
       const im = imgSrc(q.imgKey);
       const chosen = activeExam.ans.mcq[i];
@@ -4909,7 +5192,7 @@ function renderExamQuestions() {
             let cls = 'opt-btn';
             if (!sub && chosen === oi) cls += ' selected';
             if (sub) { if (oi === corrDisp) cls += ' is-right'; else if (chosen === oi) cls += ' is-wrong'; }
-            return `<button class="${cls}" ${sub?'disabled':''} onclick="selectExamMCQ(${i}, ${oi})"><b>${'ABCD'[oi]}.</b> ${esc(o)}</button>`;
+            return `<button class="${cls}" ${objLocked?'disabled':''} onclick="selectExamMCQ(${i}, ${oi})"><b>${'ABCD'[oi]}.</b> ${esc(o)}</button>`;
           }).join('')}
         </div>
         ${sub ? `<div class="explain-box" style="border-left-color:${chosen===corrDisp?'var(--emerald)':'var(--danger)'}; background:${chosen===corrDisp?'var(--emerald-soft)':'var(--danger-soft)'};">${chosen===corrDisp?'✅ Chính xác (+0,25đ)':'❌ Đáp án đúng: '+'ABCD'[corrDisp]} — ${esc(q.explain||'')}</div>` : ''}
@@ -4919,7 +5202,7 @@ function renderExamQuestions() {
   }
 
   if (tf.length) {
-    html += `<div class="card"><div class="card-head"><h3 class="card-title">PHẦN II. Trắc nghiệm Đúng – Sai (${(tf.length*1.0).toFixed(2)} điểm)</h3></div>`;
+    html += `<div class="card"><div class="card-head"><h3 class="card-title">PHẦN II. Trắc nghiệm Đúng – Sai (${(tf.length*1.0).toFixed(2)} điểm)</h3>${lockPill}</div>`;
     tf.forEach((q, i) => {
       const im = imgSrc(q.imgKey);
       const rev = sub ? AnswerVault.revealAfterSubmit(q.id) : null;
@@ -4934,8 +5217,8 @@ function renderExamQuestions() {
           return `<div class="tf-row">
             <div style="flex:1;"><b>${'abcd'[si]})</b> ${esc(st)} ${sub ? `<span class="tag ${isTrueKey?'t-essay':'t-VD'}">ĐA: ${isTrueKey?'Đúng':'Sai'}</span>` : ''}</div>
             <div class="tf-btn-grp">
-              <button class="tf-choice ${cur===true?'active-t':''}" data-s="${si}" data-v="1" ${sub?'disabled':''} onclick="selectExamTF(${i},${si},true)">Đúng</button>
-              <button class="tf-choice ${cur===false?'active-f':''}" data-s="${si}" data-v="0" ${sub?'disabled':''} onclick="selectExamTF(${i},${si},false)">Sai</button>
+              <button class="tf-choice ${cur===true?'active-t':''}" data-s="${si}" data-v="1" ${objLocked?'disabled':''} onclick="selectExamTF(${i},${si},true)">Đúng</button>
+              <button class="tf-choice ${cur===false?'active-f':''}" data-s="${si}" data-v="0" ${objLocked?'disabled':''} onclick="selectExamTF(${i},${si},false)">Sai</button>
             </div>
           </div>`;
         }).join('')}
@@ -4946,7 +5229,7 @@ function renderExamQuestions() {
   }
 
   if (sa.length) {
-    html += `<div class="card"><div class="card-head"><h3 class="card-title">PHẦN III. Trắc nghiệm Trả lời ngắn (${(sa.length*0.5).toFixed(2)} điểm)</h3></div>`;
+    html += `<div class="card"><div class="card-head"><h3 class="card-title">PHẦN III. Trắc nghiệm Trả lời ngắn (${(sa.length*0.5).toFixed(2)} điểm)</h3>${lockPill}</div>`;
     sa.forEach((q, i) => {
       const im = imgSrc(q.imgKey);
       const val = activeExam.ans.sa[i];
@@ -4955,7 +5238,7 @@ function renderExamQuestions() {
         <div><b>Câu ${i+1}.</b> <span class="tag t-comp">${q.comp||'NL3'}</span> ${esc(q.text)}</div>
         ${im ? `<img class="q-img" src="${im}" onclick="openLightbox('${esc(q.imgKey)}','Hình Phần III')">` : ''}
         <div style="margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <input type="text" style="max-width:180px;" placeholder="Ghi đáp số (≤4 kí tự)" value="${esc(val)}" ${sub?'disabled':''} oninput="updateExamSA(${i}, this.value); checkSaLenHint(this,'ex-saw-${i}')">
+          <input type="text" style="max-width:180px;" placeholder="Ghi đáp số (≤4 kí tự)" value="${esc(val)}" ${objLocked?'disabled':''} oninput="updateExamSA(${i}, this.value); checkSaLenHint(this,'ex-saw-${i}')">
           ${sub ? `<span class="tag ${chk.ok?'t-essay':'t-VD'}">${chk.ok?'✅ Đúng (+0,5đ)':'❌ Đáp số đúng: '+esc(chk.answer)}</span>` : ''}
         </div>
         <div class="sa-len-warn" id="ex-saw-${i}">⚠️ Đáp số chuẩn CV 7991 tối đa 4 kí tự (gồm cả dấu trừ &amp; dấu phẩy).</div>
@@ -4974,6 +5257,7 @@ function renderExamQuestions() {
       <h3 class="card-title">PHẦN IV. Tự luận (${esMaxPts.toFixed(2)} điểm – Chụp ảnh bài làm nộp AI chấm nhanh &amp; GV rà soát)</h3>
       <span class="tag ${CLASSROOM_ESSAY_AI?.enabled ? 't-essay' : 't-TH'}">${CLASSROOM_ESSAY_AI?.enabled ? '🤖 AI chấm nhanh ảnh: ĐANG BẬT' : '👩‍🏫 Nộp ảnh trực tiếp cho GV chấm'}</span>
     </div>
+    ${!sub ? `<div id="examEssayPhaseBanner" class="phase-banner"></div>` : ''}
     <div id="examAiStatusBar" style="display:none; padding:10px 14px; border-radius:10px; background:var(--indigo-soft); border:1.5px solid var(--indigo); color:var(--indigo); font-weight:800; font-size:13.2px; margin-bottom:12px;"></div>`;
     essay.forEach((q, i) => {
       const im = imgSrc(q.imgKey);
@@ -5018,6 +5302,7 @@ function renderExamQuestions() {
   const cont = document.getElementById('examQuestionsContainer');
   cont.innerHTML = html;
   renderExamNavDots();
+  updateEssayPhaseUI();
   typeset(cont);
 }
 
@@ -5125,6 +5410,8 @@ function buildSubmissionPayloadFromEntry(entry) {
       serverVerified: !!entry.serverVerified,
       serverReceipt: entry.serverReceipt || '',
       tabSwitches: entry.tabSwitches, awaySeconds: entry.awaySeconds || 0,
+      essayPhaseLocked: !!entry.essayPhaseLocked,
+      essayPhaseLockedAt: entry.essayPhaseLockedAt || '',
       integrityScore: entry.integrityScore ?? 100, integrityEvents: entry.integrityEvents || [],
       deviceSessionId: entry.deviceSessionId || getDeviceSessionId(), startedAtIso: entry.startedAtIso || entry.iso,
       reviewCode: entry.reviewCode || '',
@@ -5155,9 +5442,12 @@ async function submitActiveExam(isAutoTimer = false) {
     }
   }
   if (activeExam.timerInt) clearInterval(activeExam.timerInt);
+  releaseExamWakeLock();
   activeExam.submitted = true;
   document.getElementById('examArena').classList.remove('exam-noselect');
   document.getElementById('btnSubmitExam').style.display = 'none';
+  const _preN = document.getElementById('examPreNoticeBar');
+  if (_preN) _preN.style.display = 'none';
 
   const clientDur = Math.max(1, (activeExam.totalSecs || 2700) - (activeExam.secsLeft || 0));
   const isRepeatSameExam = (stu.examHistory || []).some(h =>
@@ -5287,7 +5577,9 @@ async function submitActiveExam(isAutoTimer = false) {
     serverVerified: !!serverResult?.serverVerified,
     serverReceipt: serverResult?.serverReceipt || '',
     tabSwitches: activeExam.tabSwitches || 0, awaySeconds: activeExam.awaySeconds || 0,
-    integrityScore: intScore, integrityEvents: (activeExam.integrityEvents || []).slice(-30),
+    essayPhaseLocked: !!activeExam.essayPhaseLocked,
+    essayPhaseLockedAt: activeExam.essayPhaseLockedAt || '',
+    integrityScore: intScore, integrityEvents: (activeExam.integrityEvents || []).slice(-45),
     deviceSessionId: activeExam.deviceSessionId || getDeviceSessionId(),
     startedAtIso: serverResult?.startedAtIso || new Date(activeExam.startedAt || Date.now()).toISOString(),
     date: new Date().toLocaleString('vi-VN'), iso: serverResult?.submittedAtIso || new Date().toISOString()
@@ -5402,6 +5694,7 @@ function renderExamResultBanner(sc) {
 }
 function exitExamLobby() {
   if (activeExam?.timerInt) clearInterval(activeExam.timerInt);
+  releaseExamWakeLock();
   activeExam = null;
   document.getElementById('examArena').style.display = 'none';
   document.getElementById('examArena').classList.remove('exam-noselect');
@@ -5837,10 +6130,14 @@ function buildTeacherRows() {
       const deduped = dedupEvList(raw);
       const norm = normalizeIntegrityEvents(deduped);
       totalLegacyCollapsed += norm.legacyCollapsed;
-      const examScore = computeIntegrityScoreFromEvents(norm.events, { examOnly: true });
-      const activeWarnCnt = norm.events.filter(e => (INTEGRITY_META[e.code]?.deduct || 0) > 0).length;
+      const rawExamScore = computeIntegrityScoreFromEvents(norm.events, { examOnly: true });
+      const teacherExcused = (sb.teacherExcused && sb.teacherExcused.excused) ? sb.teacherExcused : null;
+      const examScore = teacherExcused ? 100 : rawExamScore;
+      const activeWarnCnt = teacherExcused ? 0 : norm.events.filter(e => (INTEGRITY_META[e.code]?.deduct || 0) > 0).length;
       return {
-        id: sb.id || ('EX_' + idx),
+        id: sb.subId || sb.id || ('EX_' + idx),
+        subId: sb.subId || sb.id || '',
+        cKey: sb.cKey || r.cKey || '',
         title: sb.examTitle || 'Đề thi thử',
         examCode: sb.examCode || '',
         score: Number(sb.score || 0),
@@ -5848,6 +6145,10 @@ function buildTeacherRows() {
         durationSec: Number(sb.durationSec || 0),
         elapsedSecServer: sb.elapsedSecServer ? Number(sb.elapsedSecServer) : null,
         serverVerified: !!sb.serverVerified,
+        essayPhaseLocked: !!sb.essayPhaseLocked,
+        essayPhaseLockedAt: sb.essayPhaseLockedAt || '',
+        teacherExcused,
+        rawExamScore,
         tabSwitches: Number(sb.tabSwitches || 0),
         awaySeconds: Number(sb.awaySeconds || 0),
         integrityScore: examScore,
@@ -5938,26 +6239,70 @@ function renderTeacherOverview() {
     </tr>`;
   }).join('');
 }
-function openIntegrityModal(rowKey) {
+let _intModalFilter = 'ALL';
+let _intModalRowKey = '';
+function setIntegrityModalFilter(f) {
+  _intModalFilter = f;
+  if (_intModalRowKey) openIntegrityModal(_intModalRowKey, true);
+}
+
+async function toggleTeacherExcuseExam(cKey, subId, rowKey, doExcuse) {
+  if (!cKey || !subId) { toast('⚠️ Không tìm thấy mã bài nộp để cập nhật.'); return; }
+  let payload = null;
+  if (doExcuse) {
+    const reason = prompt('Nhập lý do xác nhận hợp lệ (minh oan) cho lượt thi này:', 'HS báo có cuộc gọi / sự cố thiết bị hợp lệ khi làm Tự luận');
+    if (reason === null) return;
+    payload = {
+      teacherExcused: {
+        excused: true,
+        reason: (reason || 'GV xác nhận hợp lệ').trim(),
+        by: teacherAuth?.email || APP_CONFIG.firebase.teacherEmail,
+        at: new Date().toISOString()
+      }
+    };
+  } else {
+    if (!confirm('Hủy trạng thái Minh oan và tính lại độ trung thực theo nhật ký gốc?')) return;
+    payload = { teacherExcused: null };
+  }
+  try {
+    await fbRequest(`submissions/${cKey}/${subId}`, 'PATCH', payload, true);
+    const target = (teacherCache.submissions || []).find(s => s.cKey === cKey && (s.subId === subId || s.id === subId));
+    if (target) target.teacherExcused = payload.teacherExcused;
+    renderTeacherOverview();
+    toast(doExcuse ? '✅ Đã xác nhận hợp lệ (Minh oan 100%) & lưu lên Firebase!' : '↩️ Đã hủy trạng thái minh oan.');
+    openIntegrityModal(rowKey, true);
+  } catch (e) {
+    toast('❌ Lỗi cập nhật minh oan: ' + e.message);
+  }
+}
+
+function openIntegrityModal(rowKey, keepFilter = false) {
   const r = _lastTeacherRowsMap[rowKey];
   if (!r) return;
-  document.getElementById('intModalTitle').textContent = `🛡️ Biên bản Trung thực (Theo từng bài thi): ${r.name} (${r.cls})`;
+  _intModalRowKey = rowKey;
+  if (!keepFilter) _intModalFilter = 'ALL';
+  document.getElementById('intModalTitle').textContent = `🛡️ Biên bản Trung thực v5 PROMAX: ${r.name} (${r.cls})`;
   const icls = r.integrityScore >= 90 ? 'int-good' : (r.integrityScore >= 60 ? 'int-warn' : 'int-bad');
   const verdict = r.integrityScore >= 90
     ? '🟢 TIN CẬY CAO (Bài thi gần nhất) — Không phát hiện dấu hiệu gian lận nghiêm trọng.'
     : (r.integrityScore >= 60
-      ? '🟡 CẦN LƯU Ý — Có một vài lần rời màn hình ngắn hoặc thao tác đáng chú ý; nên trao đổi nhẹ với HS.'
+      ? '🟡 CẦN LƯU Ý — Có một vài lần rời màn hình hoặc thao tác đáng chú ý; cô có thể đối chiếu ngữ cảnh hoặc bấm Minh oan 1 chạm nếu HS giải trình hợp lệ.'
       : '🔴 CẢNH BÁO ĐỎ — Ghi nhận dấu hiệu bất thường rõ rệt trong phiên thi (rời màn hình dài, mở DevTools, nộp siêu tốc hoặc can thiệp bộ nhớ).');
 
-  const examRowsHtml = (r.examReports || []).slice().reverse().map((er, idx) => {
+  const examRowsHtml = (r.examReports || []).slice().reverse().map((er) => {
     const ecls = er.integrityScore >= 90 ? 'int-good' : (er.integrityScore >= 60 ? 'int-warn' : 'int-bad');
     const eico = er.integrityScore >= 90 ? '🟢' : (er.integrityScore >= 60 ? '🟡' : '🔴');
     const dt = er.submittedAt ? new Date(er.submittedAt).toLocaleString('vi-VN') : '—';
+    const p2Str = er.essayPhaseLockedAt ? new Date(er.essayPhaseLockedAt).toLocaleTimeString('vi-VN') : '';
+    const canExcuse = er.subId && er.cKey;
+    const excuseBtn = er.teacherExcused
+      ? `<div style="font-size:10.8px; color:var(--emerald); font-weight:700; margin-top:3px;">✅ GV minh oan (gốc ${er.rawExamScore}%): ${esc(er.teacherExcused.reason || '')}</div>${canExcuse ? `<button class="btn btn-ghost btn-sm" style="margin-top:3px; padding:2px 7px; font-size:11px;" onclick="toggleTeacherExcuseExam('${esc(er.cKey)}','${esc(er.subId)}','${esc(rowKey)}',false)">↩️ Bỏ minh oan</button>` : ''}`
+      : (er.rawExamScore < 100 && canExcuse ? `<button class="btn btn-emerald btn-sm" style="margin-top:4px; padding:2px 8px; font-size:11px;" onclick="toggleTeacherExcuseExam('${esc(er.cKey)}','${esc(er.subId)}','${esc(rowKey)}',true)">✅ Minh oan (100%)</button>` : '');
     return `<tr>
-      <td><b>${esc(er.title)}</b>${er.examCode ? ` <span class="tag t-comp">${esc(er.examCode)}</span>` : ''}${er.serverVerified ? ` <span class="tag t-essay" title="Chấm Phần I–III &amp; đóng dấu giờ bởi Cloudflare Worker">🔐 Server</span>` : ''}<div style="font-size:11px; color:var(--muted);">${esc(dt)} • ${Math.floor(er.durationSec/60)}p${er.durationSec%60}s${er.elapsedSecServer ? ` (Server: ${Math.floor(er.elapsedSecServer/60)}p${er.elapsedSecServer%60}s)` : ''}</div></td>
+      <td><b>${esc(er.title)}</b>${er.examCode ? ` <span class="tag t-comp">${esc(er.examCode)}</span>` : ''}${er.serverVerified ? ` <span class="tag t-essay" title="Chấm Phần I–III &amp; đóng dấu giờ bởi Cloudflare Worker">🔐 Server</span>` : ''}${er.essayPhaseLocked ? ` <span class="tag t-NB" title="HS đã chốt khóa Phần I–III trước khi làm Tự luận">📝 Pha 2${p2Str ? ' ('+esc(p2Str)+')' : ''}</span>` : ''}<div style="font-size:11px; color:var(--muted);">${esc(dt)} • ${Math.floor(er.durationSec/60)}p${er.durationSec%60}s${er.elapsedSecServer ? ` (Server: ${Math.floor(er.elapsedSecServer/60)}p${er.elapsedSecServer%60}s)` : ''}</div></td>
       <td><b>${er.score.toFixed(2)}đ</b></td>
       <td>${er.tabSwitches} lần (${er.awaySeconds}s)</td>
-      <td><span class="int-pill ${ecls}">${eico} ${er.integrityScore}%</span>${er.legacyCollapsed ? `<div style="font-size:10.5px; color:var(--primary);">🧹 Lọc ${er.legacyCollapsed} báo lặp Zoom</div>` : ''}</td>
+      <td><span class="int-pill ${ecls}">${eico} ${er.integrityScore}%</span>${er.legacyCollapsed ? `<div style="font-size:10.5px; color:var(--primary);">🧹 Lọc ${er.legacyCollapsed} báo lặp Zoom</div>` : ''}${excuseBtn}</td>
     </tr>`;
   }).join('');
 
@@ -5970,9 +6315,13 @@ function openIntegrityModal(rowKey) {
         <b>${ico} ${esc(m.label)} <code style="font-size:11px;">[${esc(ev.code)}]</code></b>
         <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${esc(ev.time || '')} ${ev.device?`• ${esc(ev.device)}`:''} ${m.deduct ? `(−${m.deduct}%)` : '(0% trừ)'}</span>
       </div>
-      <div style="margin-top:3px;">${esc(ev.detail || 'Ghi nhận tự động bởi IntegrityGuard v4')}</div>
+      <div style="margin-top:3px;">${esc(ev.detail || 'Ghi nhận tự động bởi IntegrityGuard v5 PROMAX')}</div>
     </div>`;
   }).join('');
+
+  const warnEvs = r.allEv.filter(ev => (INTEGRITY_META[ev.code]?.deduct || 0) > 0);
+  const infoEvs = r.allEv.filter(ev => (INTEGRITY_META[ev.code]?.deduct || 0) === 0);
+  const shownEvs = _intModalFilter === 'WARN' ? warnEvs : (_intModalFilter === 'INFO' ? infoEvs : r.allEv);
 
   const body = document.getElementById('intModalBody');
   body.innerHTML = `
@@ -5980,20 +6329,27 @@ function openIntegrityModal(rowKey) {
       <div class="kpi"><div class="k-lbl">Trung thực (Gần nhất)</div><div class="k-val"><span class="int-pill ${icls}" style="font-size:18px;">${r.integrityScore}%</span></div><div class="k-sub">Thấp nhất các lượt: ${r.minExamIntegrity}%</div></div>
       <div class="kpi"><div class="k-lbl">Rời màn hình (Max)</div><div class="k-val">${r.maxTabs} lần</div><div class="k-sub">Tổng ${r.totalAway} giây</div></div>
       <div class="kpi"><div class="k-lbl">Thiết bị ghi nhận</div><div class="k-val">${r.devicesList.length || 1}</div><div class="k-sub" style="font-size:10.5px;">${esc(r.devicesList.join(', ') || '1 thiết bị')}</div></div>
-      <div class="kpi"><div class="k-lbl">Cảnh báo có trừ điểm</div><div class="k-val" style="color:var(--danger);">${r.activeWarnCount || 0}</div><div class="k-sub">Sửa storage: ${r.tamperCount} • Luyện tập: ${r.practiceEv?.length || 0}</div></div>
+      <div class="kpi"><div class="k-lbl">Cảnh báo có trừ điểm</div><div class="k-val" style="color:var(--danger);">${r.activeWarnCount || 0}</div><div class="k-sub">Miễn trừ/Ngữ cảnh: ${infoEvs.length} • Sửa storage: ${r.tamperCount}</div></div>
     </div>
     <div style="padding:10px 13px; border-radius:10px; background:var(--surface-alt); border:1.5px solid var(--border); font-weight:700; font-size:13px; margin-bottom:12px;">${verdict}</div>
-    ${r.totalLegacyCollapsed ? `<div style="padding:9px 13px; border-radius:10px; background:var(--primary-soft); border:1.5px solid var(--primary); font-size:12.6px; margin-bottom:12px;">🧹 <b>Chống báo nhầm tự động (IntegrityGuard v4):</b> Đã phát hiện và lọc bỏ <b>${r.totalLegacyCollapsed} cảnh báo lặp DEVTOOLS_OPEN cùng kích thước khung</b> phát sinh từ lỗi Zoom trình duyệt/DPI của phiên bản cũ, trả lại đúng độ trung thực cho học sinh.</div>` : ''}
+    ${r.totalLegacyCollapsed ? `<div style="padding:9px 13px; border-radius:10px; background:var(--primary-soft); border:1.5px solid var(--primary); font-size:12.6px; margin-bottom:12px;">🧹 <b>Chống báo nhầm tự động (IntegrityGuard v5):</b> Đã phát hiện và lọc bỏ <b>${r.totalLegacyCollapsed} cảnh báo lặp DEVTOOLS_OPEN cùng kích thước khung</b> phát sinh từ lỗi Zoom trình duyệt/DPI của phiên bản cũ, trả lại đúng độ trung thực cho học sinh.</div>` : ''}
     ${examRowsHtml ? `
       <h4 style="margin:0 0 8px; color:var(--primary);">📊 Điểm Trung thực tách riêng theo từng bài thi (${r.examReports.length} lượt):</h4>
       <div style="overflow-x:auto; margin-bottom:14px;">
         <table class="data-tbl">
-          <thead><tr><th>Đề thi / Thời gian</th><th>Điểm bài</th><th>Rời màn hình</th><th>🛡️ Trung thực riêng</th></tr></thead>
+          <thead><tr><th>Đề thi / Thời gian</th><th>Điểm bài</th><th>Rời màn hình</th><th>🛡️ Trung thực &amp; Minh oan</th></tr></thead>
           <tbody>${examRowsHtml}</tbody>
         </table>
       </div>` : ''}
-    <h4 style="margin:0 0 8px; color:var(--primary);">📋 Mốc thời gian chi tiết Phòng thi (Timeline bằng chứng):</h4>
-    ${r.allEv.length ? renderEvList(r.allEv) : `<div style="padding:16px; text-align:center; color:var(--emerald); font-weight:700;">✨ Sạch hoàn toàn! Học sinh làm bài nghiêm túc, trung thực.</div>`}
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <h4 style="margin:0; color:var(--primary);">📋 Mốc thời gian chi tiết Phòng thi (Timeline bằng chứng):</h4>
+      <div class="int-filter-bar" style="margin:0;">
+        <button class="int-fbtn ${_intModalFilter==='ALL'?'active':''}" onclick="setIntegrityModalFilter('ALL')">Tất cả (${r.allEv.length})</button>
+        <button class="int-fbtn ${_intModalFilter==='WARN'?'active':''}" onclick="setIntegrityModalFilter('WARN')">⚠️ Có trừ điểm (${warnEvs.length})</button>
+        <button class="int-fbtn ${_intModalFilter==='INFO'?'active':''}" onclick="setIntegrityModalFilter('INFO')">📝 Tự luận &amp; Miễn trừ (${infoEvs.length})</button>
+      </div>
+    </div>
+    ${shownEvs.length ? renderEvList(shownEvs) : `<div style="padding:16px; text-align:center; color:var(--emerald); font-weight:700;">✨ Không có sự kiện nào trong mục lọc này!</div>`}
     ${r.practiceEv?.length ? `
       <h4 style="margin:14px 0 8px; color:var(--indigo);">⚡ Tín hiệu Luyện tập nhanh (Tách riêng — KHÔNG trừ vào điểm Phòng thi):</h4>
       ${renderEvList(r.practiceEv)}
