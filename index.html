@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vật Lí 10-Nguyễn Sương Quân-THPT số 2 Quang Trung</title>
+<title>Vật Lí 10•Nguyễn Sương Quân•THPT số 2 Quang Trung</title>
 <script>
 window.MathJax = {
   tex: {
@@ -673,6 +673,27 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
   background: #D1FAE5; color: #065F46; border: 1px solid #10B981;
   padding: 2px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 800;
 }
+
+/* === V7.4 PROMAX: CUSTOM DIALOG, GRADE-WIDE MATRIX & CTT ITEM ANALYSIS === */
+#uiDialogModal { z-index: 3200; }
+#uiDialogModal .modal-card { max-width: 500px; border: 2px solid var(--primary); }
+.ctt-pill {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
+  border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.ctt-great { background: #D1FAE5; color: #065F46; }
+.ctt-good  { background: #E0F2FE; color: #0369A1; }
+.ctt-mid   { background: #FEF3C7; color: #92400E; }
+.ctt-bad   { background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
+.ctt-dist-wrap { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.ctt-dist-chip {
+  font-size: 10.8px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+  background: var(--surface-alt); border: 1px solid var(--border); color: var(--text);
+}
+.ctt-dist-chip.is-key { background: var(--emerald-soft); border-color: var(--emerald); color: #065F46; }
+body.dark .ctt-dist-chip.is-key { color: #6EE7B7; }
+.ctt-dist-chip.is-trap { background: var(--danger-soft); border-color: var(--danger); color: #991B1B; }
+body.dark .ctt-dist-chip.is-trap { color: #FCA5A5; }
 
 </style>
 </head>
@@ -1523,11 +1544,24 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
         </div>
       </div>
 
-      <!-- Sub 1B: Class Roster & Practice Attendance Tracker -->
+      <!-- Sub 1B: Class Roster & Assignment Submission Attendance Tracker -->
       <div id="tsub-roster" style="display:none;">
+        <!-- Assignment / Exam Attendance Mode Selector -->
+        <div style="background:linear-gradient(135deg, var(--primary-soft) 0%, var(--surface-alt) 100%); border:1.5px solid var(--primary); border-radius:12px; padding:11px 14px; margin-bottom:13px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:260px;">
+              <label class="lbl" style="color:var(--primary); font-size:12.5px;">🎯 Chế độ Điểm danh (Chọn Đề / Nhiệm vụ cô giao để điểm danh HS Đã nộp &amp; Chưa nộp):</label>
+              <select id="tRosterAssignSelect" onchange="onRosterAssignTargetChange()">
+                <option value="GENERAL">📊 Tổng hợp Luyện tập &amp; Thi thử chung của lớp</option>
+              </select>
+            </div>
+            <div id="tRosterAssignMeta" style="font-size:12px; color:var(--muted); font-weight:700; text-align:right;"></div>
+          </div>
+        </div>
+
         <div class="g4" id="tRosterKpis" style="margin-bottom:12px;"></div>
         <div style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--primary);">
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--primary); gap:8px; flex-wrap:wrap;">
             <span id="tRosterProgLbl">Tiến độ tham gia luyện tập của lớp: 0%</span>
             <span id="tRosterSyncBadge" style="font-size:11.8px; color:var(--muted);">☁️ Chưa có danh sách lớp này</span>
           </div>
@@ -1536,14 +1570,14 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
 
         <div class="g3" style="margin-bottom:12px;">
           <div>
-            <label class="lbl">Chọn lớp phụ trách cần đối soát</label>
+            <label class="lbl">Chọn lớp phụ trách cần điểm danh</label>
             <div style="display:flex; gap:6px;">
               <select id="tRosterClassSelect" onchange="onRosterClassChange()"></select>
               <input type="text" id="tRosterClassCustom" placeholder="VD: 10A13" style="max-width:100px; display:none;" onchange="renderTeacherRoster()">
             </div>
           </div>
           <div>
-            <label class="lbl">Lọc theo trạng thái luyện tập</label>
+            <label class="lbl" id="tRosterStatusFilterLbl">Lọc theo trạng thái luyện tập</label>
             <select id="tRosterStatusFilter" onchange="renderTeacherRoster()">
               <option value="ALL">Tất cả sĩ số lớp</option>
               <option value="NOT_STARTED">🔴 Chưa vào luyện tập</option>
@@ -1576,7 +1610,7 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
         </details>
 
         <div class="btn-row" style="margin-bottom:10px; justify-content:space-between;">
-          <div class="btn-row">
+          <div class="btn-row" id="tRosterActionBar">
             <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('NOT_STARTED')">📋 Copy DS chưa vào (Zalo)</button>
             <button class="btn btn-amber btn-sm" onclick="copyRosterReminder('NO_EXAM')">📋 Copy DS chưa thi 45p (Zalo)</button>
             <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Điểm danh (.CSV)</button>
@@ -1586,7 +1620,7 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
 
         <div style="overflow-x:auto;">
           <table class="data-tbl">
-            <thead>
+            <thead id="tRosterTableHead">
               <tr>
                 <th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái</th><th>Câu chinh phục</th>
                 <th>Tổng XP / Streak</th><th>Lượt thi / Cao nhất</th><th>Cập nhật gần nhất</th><th>Thao tác</th>
@@ -1657,9 +1691,9 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
         <div id="cmsPager" class="pager"></div>
       </div>
 
-      <!-- Sub 2: Heatmap & Item Analysis -->
+      <!-- Sub 2: Heatmap & CTT Item Analysis (V7.4 PROMAX) -->
       <div id="tsub-heatmap" style="display:none;">
-        <div class="g2">
+        <div class="g2" style="margin-bottom:16px;">
           <div style="border:1px solid var(--border); border-radius:12px; padding:14px;">
             <h4 style="margin:0 0 10px; color:var(--primary);">🗺️ Bản đồ nhiệt Tỉ lệ làm đúng theo 8 Chuyên đề</h4>
             <div id="tLessonHeatmap"></div>
@@ -1667,6 +1701,60 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
           <div style="border:1px solid var(--border); border-radius:12px; padding:14px;">
             <h4 style="margin:0 0 10px; color:var(--danger);">🚨 Top 10 Câu hỏi học sinh sai nhiều nhất (Chiếu chữa 10p đầu giờ)</h4>
             <div id="tHardestQuestions"></div>
+          </div>
+        </div>
+
+        <!-- Psychometric CTT Item Analysis Studio -->
+        <div style="border:1.5px solid var(--indigo); border-radius:14px; padding:15px 16px; background:var(--surface);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:11px;">
+            <div>
+              <h4 style="margin:0; color:var(--indigo); font-size:15px;">📊 Phân tích Khảo thí Chuẩn Tâm trắc học (CTT: Độ khó P, Độ phân biệt D &amp; Phương án nhiễu)</h4>
+              <div style="font-size:12px; color:var(--muted);">Tự động tính <b>Độ khó P</b> (% làm đúng), <b>Độ phân biệt D</b> (Nhóm Top 27% − Nhóm Bottom 27%) và <b>tần suất chọn nhiễu A/B/C/D</b> để phát hiện câu lỗi/bẫy nhận thức.</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-emerald btn-sm" onclick="exportCttItemAnalysisCSV()">📥 Xuất Excel CTT (.CSV)</button>
+            </div>
+          </div>
+
+          <div class="g3" style="margin-bottom:11px;">
+            <div>
+              <label class="lbl">Lọc theo Đề thi / Nhiệm vụ giao</label>
+              <select id="tCttExamFilter" onchange="renderCttItemAnalysis()">
+                <option value="ALL">📊 Tất cả bài nộp trong bộ lọc lớp</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Lọc chất lượng câu hỏi</label>
+              <select id="tCttQualFilter" onchange="renderCttItemAnalysis()">
+                <option value="ALL">Tất cả câu hỏi có dữ liệu</option>
+                <option value="FLAG">🚨 Cần rà soát (D &lt; 0,15 hoặc P &lt; 25%)</option>
+                <option value="HARD">🔴 Câu khó (P &lt; 30%)</option>
+                <option value="EASY">🔵 Câu quá dễ (P &gt; 85%)</option>
+                <option value="GOOD">🌟 Câu chuẩn tốt (0,30 ≤ P ≤ 0,80 &amp; D ≥ 0,25)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Sắp xếp theo</label>
+              <select id="tCttSortBy" onchange="renderCttItemAnalysis()">
+                <option value="d_asc">Độ phân biệt D thấp nhất ↑ (Ưu tiên rà soát)</option>
+                <option value="p_asc">Độ khó P thấp nhất ↑ (Khó nhất trước)</option>
+                <option value="p_desc">Độ khó P cao nhất ↓ (Dễ nhất trước)</option>
+                <option value="n_desc">Số lượt làm nhiều nhất ↓</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="g4" id="tCttKpis" style="margin-bottom:11px;"></div>
+          <div style="overflow-x:auto;">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th>Mã câu / Chuyên đề</th><th>Nội dung tóm tắt</th><th>Lượt làm</th>
+                  <th>Độ khó P</th><th>Độ phân biệt D</th><th>Phân bố phương án A/B/C/D</th><th>Đánh giá CTT</th>
+                </tr>
+              </thead>
+              <tbody id="tCttTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2093,6 +2181,24 @@ body.dark .phase-banner.locked { background: linear-gradient(135deg, #063829 0%,
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
       <button class="btn btn-ghost" onclick="closeModal('quickImgPasteModal')">Hủy</button>
       <button class="btn btn-emerald" id="qpImgSaveBtn" onclick="saveQuickPasteImg()">💾 Lưu ảnh lên Firebase</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 11: CUSTOM ACCESSIBLE DIALOG (CONFIRM / PROMPT – ZALO WEBVIEW SAFE) -->
+<div class="modal-backdrop" id="uiDialogModal" role="dialog" aria-modal="true" aria-labelledby="uiDialogTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="uiDialogTitle">🛡️ Xác nhận thao tác</h3>
+      <button type="button" class="btn btn-ghost btn-sm" aria-label="Đóng hộp thoại" onclick="resolveUiDialog(false)">✕</button>
+    </div>
+    <div id="uiDialogMsg" style="font-size:13.6px; line-height:1.6; white-space:pre-line; color:var(--text);"></div>
+    <div id="uiDialogInputWrap" style="display:none; margin-top:11px;">
+      <input type="text" id="uiDialogInput" placeholder="Nhập nội dung...">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:15px; border-top:1px solid var(--border); padding-top:11px;">
+      <button type="button" class="btn btn-ghost" id="uiDialogCancelBtn" onclick="resolveUiDialog(false)">Hủy</button>
+      <button type="button" class="btn btn-primary" id="uiDialogOkBtn" onclick="resolveUiDialog(true)">Đồng ý</button>
     </div>
   </div>
 </div>
@@ -2597,8 +2703,17 @@ document.addEventListener('visibilitychange', () => {
     return;
   }
 
-  // Khi quay trở lại màn hình thi -> xin lại Wake Lock
+  // Khi quay trở lại màn hình thi -> xin lại Wake Lock & đồng bộ ngay đồng hồ chuẩn thời gian thực
   requestExamWakeLock();
+  if (activeExam && !activeExam.submitted) {
+    activeExam.secsLeft = computeRemainingExamSecs(activeExam);
+    updateExamTimerUI();
+    if (activeExam.secsLeft <= 0) {
+      if (activeExam.timerInt) clearInterval(activeExam.timerInt);
+      submitActiveExam(true);
+      return;
+    }
+  }
 
   if (_examHiddenAt > 0) {
     const awaySec = Math.max(1, Math.round((Date.now() - _examHiddenAt) / 1000));
@@ -2968,26 +3083,200 @@ function chuanBiBanIn(mode) {
 }
 
 /* ==================== CMS HYBRID OVERLAY & MERGE ENGINE ==================== */
+/* ==================== V7.4 PROMAX: INDEXEDDB + CUSTOM DIALOGS ==================== */
+const VL10_IDB = (() => {
+  const DB_NAME = 'vl10_master_pro_idb_v1';
+  const STORE = 'kv';
+  let _dbPromise = null;
+  function _open() {
+    if (_dbPromise) return _dbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    _dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+    return _dbPromise;
+  }
+  return {
+    async get(key) {
+      const db = await _open();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE, 'readonly');
+          const r = tx.objectStore(STORE).get(key);
+          r.onsuccess = () => resolve(r.result ?? null);
+          r.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    },
+    async set(key, val) {
+      const db = await _open();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    },
+    async del(key) {
+      const db = await _open();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+  };
+})();
+
+let _uiDialogResolver = null;
+let _uiDialogMode = 'confirm';
+function uiConfirm(message, opts = {}) {
+  const modal = document.getElementById('uiDialogModal');
+  if (!modal) return Promise.resolve(window.confirm(message));
+  if (_uiDialogResolver) resolveUiDialog(false);
+  _uiDialogMode = 'confirm';
+  document.getElementById('uiDialogTitle').textContent = opts.title || '🛡️ Xác nhận thao tác';
+  document.getElementById('uiDialogMsg').textContent = String(message || '');
+  document.getElementById('uiDialogInputWrap').style.display = 'none';
+  const okBtn = document.getElementById('uiDialogOkBtn');
+  const caBtn = document.getElementById('uiDialogCancelBtn');
+  okBtn.textContent = opts.okText || 'Đồng ý';
+  okBtn.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+  caBtn.textContent = opts.cancelText || 'Hủy';
+  modal.classList.add('open');
+  setTimeout(() => okBtn.focus(), 40);
+  return new Promise((resolve) => { _uiDialogResolver = resolve; });
+}
+function uiPrompt(message, defaultVal = '', opts = {}) {
+  const modal = document.getElementById('uiDialogModal');
+  if (!modal) return Promise.resolve(window.prompt(message, defaultVal));
+  if (_uiDialogResolver) resolveUiDialog(false);
+  _uiDialogMode = 'prompt';
+  document.getElementById('uiDialogTitle').textContent = opts.title || '✏️ Nhập thông tin';
+  document.getElementById('uiDialogMsg').textContent = String(message || '');
+  document.getElementById('uiDialogInputWrap').style.display = 'block';
+  const inp = document.getElementById('uiDialogInput');
+  inp.value = String(defaultVal || '');
+  inp.placeholder = opts.placeholder || 'Nhập nội dung...';
+  const okBtn = document.getElementById('uiDialogOkBtn');
+  const caBtn = document.getElementById('uiDialogCancelBtn');
+  okBtn.textContent = opts.okText || 'Xác nhận';
+  okBtn.className = 'btn btn-primary';
+  caBtn.textContent = opts.cancelText || 'Hủy';
+  modal.classList.add('open');
+  setTimeout(() => { inp.focus(); inp.select(); }, 40);
+  return new Promise((resolve) => { _uiDialogResolver = resolve; });
+}
+function resolveUiDialog(accepted) {
+  const modal = document.getElementById('uiDialogModal');
+  if (modal) modal.classList.remove('open');
+  const res = _uiDialogResolver;
+  _uiDialogResolver = null;
+  if (!res) return;
+  if (_uiDialogMode === 'prompt') {
+    const val = document.getElementById('uiDialogInput')?.value ?? '';
+    res(accepted ? val : null);
+  } else {
+    res(!!accepted);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  const dlg = document.getElementById('uiDialogModal');
+  if (dlg && dlg.classList.contains('open')) {
+    if (e.key === 'Escape') { e.preventDefault(); resolveUiDialog(false); return; }
+    if (e.key === 'Enter' && _uiDialogMode === 'prompt') { e.preventDefault(); resolveUiDialog(true); return; }
+    return;
+  }
+  if (e.key === 'Escape') {
+    const lb = document.getElementById('imgLightbox');
+    if (lb && lb.classList.contains('open')) { closeLightbox(); return; }
+    const openModals = [...document.querySelectorAll('.modal-backdrop.open')];
+    if (openModals.length) {
+      openModals[openModals.length - 1].classList.remove('open');
+    }
+  }
+});
+
+window.addEventListener('beforeunload', (e) => {
+  const inExam = !!(typeof activeExam !== 'undefined' && activeExam && !activeExam.submitted);
+  const pendingCritical = (typeof getOutbox === 'function') && getOutbox().some(it => (it.priority || 2) === 1);
+  if (inExam || pendingCritical) {
+    if (inExam && typeof saveExamAutosave === 'function') saveExamAutosave();
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+function applyParsedCmsObj(parsed) {
+  if (!parsed || typeof parsed !== 'object') return false;
+  CMS_DATA = {
+    meta: parsed.meta || { version: 0 },
+    lessons: parsed.lessons || {},
+    questions: parsed.questions || {},
+    flashcards: parsed.flashcards || {},
+    guides: parsed.guides || {},
+    images: parsed.images || {}
+  };
+  return true;
+}
+
 function loadLocalCmsCache() {
   try {
     const raw = localStorage.getItem(CMS_CACHE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        CMS_DATA = {
-          meta: parsed.meta || { version: 0 },
-          lessons: parsed.lessons || {},
-          questions: parsed.questions || {},
-          flashcards: parsed.flashcards || {},
-          guides: parsed.guides || {},
-          images: parsed.images || {}
-        };
+    if (raw) applyParsedCmsObj(JSON.parse(raw));
+  } catch {}
+}
+
+async function hydrateCmsCacheFromIDB() {
+  try {
+    const idbData = await VL10_IDB.get('cms_data_v3');
+    if (idbData && typeof idbData === 'object') {
+      const idbVer = Number(idbData.meta?.version || 0);
+      const curVer = Number(CMS_DATA?.meta?.version || 0);
+      const idbImgCnt = Object.keys(idbData.images || {}).length;
+      const curImgCnt = Object.keys(CMS_DATA?.images || {}).length;
+      if (idbVer > curVer || (idbVer === curVer && idbImgCnt > curImgCnt)) {
+        applyParsedCmsObj(idbData);
+        rebuildActiveData();
+        renderHome();
       }
     }
   } catch {}
 }
+
 function saveLocalCmsCache() {
-  try { localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(CMS_DATA)); } catch {}
+  VL10_IDB.set('cms_data_v3', CMS_DATA);
+  try {
+    const raw = JSON.stringify(CMS_DATA);
+    if (raw.length <= 1800000) {
+      localStorage.setItem(CMS_CACHE_KEY, raw);
+    } else {
+      const light = { ...CMS_DATA, images: {} };
+      localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(light));
+    }
+  } catch {
+    try {
+      const light = { ...CMS_DATA, images: {} };
+      localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(light));
+    } catch {}
+  }
 }
 function rebuildActiveData() {
   // 1. Merge Lessons
@@ -3115,25 +3404,45 @@ async function syncCmsFromFirebase(forceNotify = false) {
     const remoteMeta = await fbRequest('cms/meta', 'GET', null, false).catch(() => null);
     const rVer = Number(remoteMeta?.version || 0);
     const lVer = Number(CMS_DATA?.meta?.version || 0);
+    const rImgVer = Number(remoteMeta?.imagesVersion || 0);
+    const lImgVer = Number(CMS_DATA?.meta?.imagesVersion || 0);
     if (forceNotify || rVer > lVer) {
-      const fullCms = await fbRequest('cms', 'GET', null, false).catch(() => null);
-      if (fullCms && typeof fullCms === 'object') {
+      const skipImages = !forceNotify && rImgVer > 0 && rImgVer === lImgVer && Object.keys(CMS_DATA?.images || {}).length > 0;
+      if (skipImages) {
+        const [lessons, questions, flashcards, guides] = await Promise.all([
+          fbRequest('cms/lessons', 'GET', null, false).catch(() => ({})),
+          fbRequest('cms/questions', 'GET', null, false).catch(() => ({})),
+          fbRequest('cms/flashcards', 'GET', null, false).catch(() => ({})),
+          fbRequest('cms/guides', 'GET', null, false).catch(() => ({}))
+        ]);
         CMS_DATA = {
-          meta: fullCms.meta || { version: rVer },
+          meta: remoteMeta || { version: rVer, imagesVersion: rImgVer },
+          lessons: lessons || {},
+          questions: questions || {},
+          flashcards: flashcards || {},
+          guides: guides || {},
+          images: CMS_DATA.images || {}
+        };
+      } else {
+        const fullCms = await fbRequest('cms', 'GET', null, false).catch(() => null);
+        if (!fullCms || typeof fullCms !== 'object') {
+          if (forceNotify) toast('ℹ️ Kho CMS trên Firebase chưa có bản chỉnh sửa nào (đang dùng bộ mặc định 240 câu).');
+          return;
+        }
+        CMS_DATA = {
+          meta: fullCms.meta || { version: rVer, imagesVersion: rImgVer },
           lessons: fullCms.lessons || {},
           questions: fullCms.questions || {},
           flashcards: fullCms.flashcards || {},
           guides: fullCms.guides || {},
           images: fullCms.images || {}
         };
-        saveLocalCmsCache();
-        rebuildActiveData();
-        renderHome();
-        if (document.getElementById('tsub-cms')?.style.display !== 'none') renderCmsPanel();
-        if (forceNotify) toast(`☁️ Đã đồng bộ Kho Học liệu CMS (v${rVer} • ${QUESTIONS.length} câu hỏi)!`);
-      } else if (forceNotify) {
-        toast('ℹ️ Kho CMS trên Firebase chưa có bản chỉnh sửa nào (đang dùng bộ mặc định 240 câu).');
       }
+      saveLocalCmsCache();
+      rebuildActiveData();
+      renderHome();
+      if (document.getElementById('tsub-cms')?.style.display !== 'none') renderCmsPanel();
+      if (forceNotify) toast(`☁️ Đã đồng bộ Kho Học liệu CMS (v${rVer} • ${QUESTIONS.length} câu hỏi)!`);
     }
   } catch (e) {
     if (forceNotify) toast('⚠️ Chưa tải được CMS từ Firebase: ' + e.message);
@@ -3191,18 +3500,50 @@ async function fbRequest(path, method = 'GET', body = null, useAuth = false, _re
   const cleanPath = String(path || '').replace(/^\//, '');
   const fullPath = prefix ? `${prefix}/${cleanPath}` : cleanPath;
   const authQ = useAuth && teacherAuth.idToken ? `?auth=${encodeURIComponent(teacherAuth.idToken)}` : '';
-  const opts = { method, headers: { 'Content-Type': 'application/json' } };
-  if (body !== null) opts.body = JSON.stringify(body);
-  const res = await fetch(`${base}/${fullPath}.json${authQ}`, opts);
-  if (res.status === 401 && useAuth && !_retried) {
-    const refreshed = await refreshTeacherTokenIfNeeded(true);
-    if (refreshed) return fbRequest(path, method, body, useAuth, true);
+  const bodyStr = body !== null ? JSON.stringify(body) : null;
+  const isHeavy = cleanPath.startsWith('essay_photos') || cleanPath.startsWith('cms') || (bodyStr && bodyStr.length > 100000);
+  const timeoutMs = isHeavy ? 25000 : 12000;
+  const maxAttempts = (method === 'POST') ? 1 : 3;
+
+  let lastErr = null;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (bodyStr !== null) opts.body = bodyStr;
+      if (ctrl) opts.signal = ctrl.signal;
+      const res = await fetch(`${base}/${fullPath}.json${authQ}`, opts);
+      if (timer) clearTimeout(timer);
+
+      if (res.status === 401 && useAuth && !_retried) {
+        const refreshed = await refreshTeacherTokenIfNeeded(true);
+        if (refreshed) return fbRequest(path, method, body, useAuth, true);
+      }
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        const transient = [408, 429, 500, 502, 503, 504].includes(res.status);
+        lastErr = new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        if (transient && attempt < maxAttempts - 1) {
+          await new Promise(r => setTimeout(r, attempt === 0 ? 450 : 1200));
+          continue;
+        }
+        throw lastErr;
+      }
+      return await res.json();
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      const isAbort = e && e.name === 'AbortError';
+      lastErr = isAbort ? new Error(`Hết thời gian kết nối (${Math.round(timeoutMs / 1000)}s)`) : e;
+      const isNetOrTimeout = isAbort || /Failed to fetch|NetworkError|Load failed|HTTP (408|429|500|502|503|504)/i.test(String(lastErr.message || ''));
+      if (isNetOrTimeout && attempt < maxAttempts - 1) {
+        await new Promise(r => setTimeout(r, attempt === 0 ? 500 : 1300));
+        continue;
+      }
+      throw lastErr;
+    }
   }
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status}: ${errText.slice(0,120)}`);
-  }
-  return res.json();
+  throw lastErr || new Error('Lỗi kết nối Firebase');
 }
 function getOutboxPriority(path) {
   const p = String(path || '');
@@ -4748,6 +5089,14 @@ function renderExamLobbyExtras() {
     `).join('');
   }
 }
+function computeRemainingExamSecs(examObj) {
+  if (!examObj) return 0;
+  if (typeof examObj.endAtMs === 'number' && Number.isFinite(examObj.endAtMs)) {
+    return Math.max(0, Math.ceil((examObj.endAtMs - Date.now()) / 1000));
+  }
+  return Math.max(0, Number(examObj.secsLeft || 0));
+}
+
 function checkSavedExamBanner() {
   const box = document.getElementById('examResumeBox');
   if (!box || activeExam) { if (box) box.style.display = 'none'; return; }
@@ -4756,16 +5105,22 @@ function checkSavedExamBanner() {
     if (!raw) { box.style.display = 'none'; return; }
     const saved = JSON.parse(raw);
     if (!saved || saved.submitted) { box.style.display = 'none'; return; }
+    const rem = computeRemainingExamSecs(saved);
     box.style.display = 'flex';
-    document.getElementById('examResumeMeta').textContent = `${saved.title} • Còn lại ${Math.floor(saved.secsLeft/60)} phút ${saved.secsLeft%60} giây.`;
+    document.getElementById('examResumeMeta').textContent = `${saved.title} • Còn lại ${Math.floor(rem/60)} phút ${rem%60} giây${saved.hasIdbPhotos ? ' (📷 Đã bảo vệ ảnh Tự luận trong IndexedDB)' : ''}.`;
   } catch { box.style.display = 'none'; }
 }
 function saveExamAutosave() {
   if (!activeExam || activeExam.submitted) return;
-  const copy = { ...activeExam, timerInt: null };
+  const photos = activeExam.ans?.essayPhotos || [];
+  const hasPhotos = photos.some(arr => Array.isArray(arr) && arr.length > 0);
+  if (hasPhotos) {
+    VL10_IDB.set('exam_autosave_photos', photos);
+  }
+  const copy = { ...activeExam, timerInt: null, hasIdbPhotos: hasPhotos };
   try {
     const raw = JSON.stringify(copy);
-    if (raw.length > 750000 && copy.ans && copy.ans.essayPhotos) {
+    if (raw.length > 450000 && copy.ans && copy.ans.essayPhotos) {
       const light = { ...copy, ans: { ...copy.ans, essayPhotos: copy.ans.essayPhotos.map(() => []) } };
       localStorage.setItem(EXAM_SAVE_KEY, JSON.stringify(light));
     } else {
@@ -4780,16 +5135,30 @@ function saveExamAutosave() {
 }
 function discardSavedExam() {
   localStorage.removeItem(EXAM_SAVE_KEY);
+  VL10_IDB.del('exam_autosave_photos');
   document.getElementById('examResumeBox').style.display = 'none';
   toast('🗑️ Đã xóa bản lưu đề thi cũ.');
 }
-function resumeSavedExam() {
+async function resumeSavedExam() {
   try {
     const saved = JSON.parse(localStorage.getItem(EXAM_SAVE_KEY));
     if (!saved) return;
+    if (saved.hasIdbPhotos && saved.ans) {
+      const idbPhotos = await VL10_IDB.get('exam_autosave_photos');
+      if (Array.isArray(idbPhotos) && idbPhotos.some(a => Array.isArray(a) && a.length)) {
+        saved.ans.essayPhotos = idbPhotos;
+      }
+    }
+    if (!saved.endAtMs) {
+      saved.endAtMs = Date.now() + Math.max(0, Number(saved.secsLeft || 0)) * 1000;
+    }
+    saved.secsLeft = computeRemainingExamSecs(saved);
     document.getElementById('examResumeBox').style.display = 'none';
     startExamFromState(saved);
-    toast('▶️ Đã khôi phục bài thi đúng thời gian còn lại!');
+    toast(saved.hasIdbPhotos ? '▶️ Đã khôi phục bài thi & ảnh Tự luận đúng thời gian thực!' : '▶️ Đã khôi phục bài thi đúng thời gian thực!');
+    if (saved.secsLeft <= 0) {
+      setTimeout(() => submitActiveExam(true), 600);
+    }
   } catch { discardSavedExam(); }
 }
 
@@ -4856,7 +5225,7 @@ async function launchExam(title, qsets, totalSecs = 2700, assignId = '', extraMe
   }
   const vRes = await verifyStudentNameZeroPII(false);
   if (vRes && vRes.state === 'MISMATCH') {
-    const okProceed = confirm(
+    const okProceed = await uiConfirm(
       `⚠️ Tên "${nm}" chưa khớp với Sổ danh sách lớp ${stu.cls}!\n\n` +
       `• Bấm [Hủy / Cancel] để quay về Trang chủ kiểm tra lại Họ + Tên đệm + Tên hoặc chọn đúng lớp.\n` +
       `• Bấm [OK] nếu em chắc chắn đã gõ đúng (hoặc em mới chuyển lớp) và muốn vào thi ngay.`
@@ -4887,6 +5256,7 @@ async function launchExam(title, qsets, totalSecs = 2700, assignId = '', extraMe
     },
     submitted: false,
     totalSecs, secsLeft: totalSecs,
+    endAtMs: Date.now() + totalSecs * 1000,
     tabSwitches: 0,
     awaySeconds: 0,
     briefInterruptsP1: 0,
@@ -4982,10 +5352,18 @@ function startExamFromState(state) {
   saveExamAutosave();
   requestExamWakeLock();
 
+  if (!activeExam.endAtMs) {
+    activeExam.endAtMs = Date.now() + Math.max(0, Number(activeExam.secsLeft || activeExam.totalSecs || 2700)) * 1000;
+  }
+  activeExam.secsLeft = computeRemainingExamSecs(activeExam);
+  updateExamTimerUI();
+  let _saveTick = 0;
   activeExam.timerInt = setInterval(() => {
-    activeExam.secsLeft--;
+    if (!activeExam || activeExam.submitted) return;
+    activeExam.secsLeft = computeRemainingExamSecs(activeExam);
     updateExamTimerUI();
-    if (activeExam.secsLeft % 5 === 0) saveExamAutosave();
+    _saveTick++;
+    if (_saveTick % 5 === 0) saveExamAutosave();
     if (activeExam.secsLeft <= 0) {
       clearInterval(activeExam.timerInt);
       submitActiveExam(true);
@@ -5076,7 +5454,7 @@ function updateEssayPhaseUI() {
   }
 }
 
-function activateEssayPhase() {
+async function activateEssayPhase() {
   if (!activeExam || activeExam.submitted || activeExam.essayPhaseLocked) return;
   const objProg = getObjectiveProgress();
   if (objProg.total > 0 && objProg.pct < 80) {
@@ -5090,7 +5468,7 @@ function activateEssayPhase() {
   const warnText = missList.length
     ? `⚠️ Em mới hoàn thành ${objProg.done}/${objProg.total} câu Phần I–III (${objProg.pct}%):\n${missList.join('\n')}\n\n`
     : `✅ Em đã hoàn thành 100% Phần I–III (${objProg.done}/${objProg.total} câu)!\n\n`;
-  const ok = confirm(
+  const ok = await uiConfirm(
     warnText +
     `🔐 Xác nhận CHỐT KHÓA Phần I–III và chuyển sang PHA 2 (Làm Tự luận)?\n\n` +
     `• Sau khi chốt, em KHÔNG thể sửa lại đáp án Phần I–III.\n` +
@@ -5303,6 +5681,7 @@ function computeExamAnalytics() {
   const nlTot = { NL1:0, NL2:0, NL3:0 }, nlOk = { NL1:0, NL2:0, NL3:0 };
   const errCounts = { L1:0, L2:0, L3:0, L4:0 };
   const wrongIds = [], weakLessonsSet = new Set();
+  const examQIds = [], itemChoices = {};
 
   const tally = (q, ok) => {
     const c = q.comp || 'NL1'; nlTot[c]++; if (ok) nlOk[c]++;
@@ -5312,13 +5691,16 @@ function computeExamAnalytics() {
     }
   };
   mcq.forEach((q, i) => {
+    examQIds.push(q.id);
     const chosen = activeExam.ans.mcq[i];
     const origChosen = (chosen >= 0 && Array.isArray(q.optOrder)) ? q.optOrder[chosen] : chosen;
+    itemChoices[q.id] = chosen >= 0 ? origChosen : -1;
     const chk = chosen >= 0 ? AnswerVault.checkMCQ(q.id, origChosen) : { ok: false };
     if (chk.ok) p1 += 0.25;
     tally(q, chk.ok);
   });
   tf.forEach((q, i) => {
+    examQIds.push(q.id);
     const dispAns = activeExam.ans.tf[i];
     let origAns = dispAns;
     if (Array.isArray(q.stmtOrder) && q.stmtOrder.length === 4) {
@@ -5330,6 +5712,7 @@ function computeExamAnalytics() {
     tally(q, chk.ok);
   });
   sa.forEach((q, i) => {
+    examQIds.push(q.id);
     const chk = AnswerVault.checkSA(q.id, activeExam.ans.sa[i]);
     if (chk.ok) p3 += 0.5;
     tally(q, chk.ok);
@@ -5355,7 +5738,7 @@ function computeExamAnalytics() {
   const scaled = maxRaw > 0 ? Math.min(10, +((rawTot / maxRaw) * 10).toFixed(2)) : 0;
   const nlPct = {};
   ['NL1','NL2','NL3'].forEach(k => nlPct[k] = nlTot[k] ? Math.round(nlOk[k] * 100 / nlTot[k]) : 100);
-  return { p1:+p1.toFixed(2), p2:+p2.toFixed(2), p3:+p3.toFixed(2), p4:+p4.toFixed(2), total: scaled, nlPct, errCounts, wrongIds, weakLessons: [...weakLessonsSet] };
+  return { p1:+p1.toFixed(2), p2:+p2.toFixed(2), p3:+p3.toFixed(2), p4:+p4.toFixed(2), total: scaled, nlPct, errCounts, wrongIds, examQIds, itemChoices, weakLessons: [...weakLessonsSet] };
 }
 
 function buildExamEssaySplitPayloads() {
@@ -5396,6 +5779,7 @@ function buildSubmissionPayloadFromEntry(entry) {
       score: entry.score, p1: entry.p1, p2: entry.p2, p3: entry.p3, p4: entry.p4,
       maxRaw: +maxRaw.toFixed(2),
       nlPct: entry.nlPct, errCounts: entry.errCounts, wrongIds: entry.wrongIds,
+      examQIds: entry.examQIds || [], itemChoices: entry.itemChoices || {},
       durationSec: entry.durationSec,
       elapsedSecServer: entry.elapsedSecServer || null,
       serverVerified: !!entry.serverVerified,
@@ -5429,7 +5813,7 @@ async function submitActiveExam(isAutoTimer = false) {
         (missSa  ? `• Phần III (Trả lời ngắn): ${missSa} câu chưa điền\n` : '') +
         (missEs  ? `• Phần IV (Tự luận): ${missEs} bài chưa gõ nháp hoặc chụp ảnh\n` : '') +
         `\nEm có chắc chắn muốn NỘP BÀI ngay bây giờ không?`;
-      if (!confirm(msg)) return;
+      if (!(await uiConfirm(msg, { title: '✅ Xác nhận Nộp bài thi', okText: 'Nộp bài ngay', cancelText: 'Quay lại kiểm tra' }))) return;
     }
   }
   if (activeExam.timerInt) clearInterval(activeExam.timerInt);
@@ -5482,6 +5866,7 @@ async function submitActiveExam(isAutoTimer = false) {
   }
 
   localStorage.removeItem(EXAM_SAVE_KEY);
+  VL10_IDB.del('exam_autosave_photos');
   document.getElementById('btnPrintExam').style.display = 'inline-flex';
 
   // Cập nhật Sổ tay Sửa lỗi (đã sửa đúng ánh xạ stmtOrder cho Phần II)
@@ -5563,6 +5948,7 @@ async function submitActiveExam(isAutoTimer = false) {
     reviewStatus: hasEssayContent ? 'PENDING_TEACHER' : 'SELF_CHECKED',
     teacherComment: '', essayReviews: [],
     nlPct: sc.nlPct, errCounts: sc.errCounts, wrongIds: sc.wrongIds,
+    examQIds: sc.examQIds || [], itemChoices: sc.itemChoices || {},
     durationSec,
     elapsedSecServer: serverResult?.elapsedSecServer || null,
     serverVerified: !!serverResult?.serverVerified,
@@ -5879,7 +6265,7 @@ function switchTeacherSub(id) {
   });
   if (id === 'essays') renderTeacherEssays();
   if (id === 'matrix') { initMatrixStudio(); renderMatrixPublishedList(); }
-  if (id === 'roster') { populateRosterClassSelect(); renderTeacherRoster(); }
+  if (id === 'roster') { populateRosterClassSelect(); populateRosterAssignSelect(); renderTeacherRoster(); }
   if (id === 'cms') renderCmsPanel();
   if (id === 'heatmap') renderTeacherHeatmap();
   if (id === 'assign') renderTeacherAssignments();
@@ -6241,7 +6627,7 @@ async function toggleTeacherExcuseExam(cKey, subId, rowKey, doExcuse) {
   if (!cKey || !subId) { toast('⚠️ Không tìm thấy mã bài nộp để cập nhật.'); return; }
   let payload = null;
   if (doExcuse) {
-    const reason = prompt('Nhập lý do xác nhận hợp lệ (minh oan) cho lượt thi này:', 'HS báo có cuộc gọi / sự cố thiết bị hợp lệ khi làm Tự luận');
+    const reason = await uiPrompt('Nhập lý do xác nhận hợp lệ (minh oan) cho lượt thi này:', 'HS báo có cuộc gọi / sự cố thiết bị hợp lệ khi làm Tự luận', { title: '✅ Minh oan lượt thi (100%)' });
     if (reason === null) return;
     payload = {
       teacherExcused: {
@@ -6252,7 +6638,7 @@ async function toggleTeacherExcuseExam(cKey, subId, rowKey, doExcuse) {
       }
     };
   } else {
-    if (!confirm('Hủy trạng thái Minh oan và tính lại độ trung thực theo nhật ký gốc?')) return;
+    if (!(await uiConfirm('Hủy trạng thái Minh oan và tính lại độ trung thực theo nhật ký gốc?', { danger: true }))) return;
     payload = { teacherExcused: null };
   }
   try {
@@ -6349,7 +6735,7 @@ function openIntegrityModal(rowKey, keepFilter = false) {
   document.getElementById('integrityModal').classList.add('open');
 }
 async function deleteTeacherStudentRecord(cKey, sKey, name) {
-  if (!confirm(`Xóa bản ghi thử nghiệm của học sinh "${name}" (Lớp ${cKey}) trên Firebase?`)) return;
+  if (!(await uiConfirm(`Xóa bản ghi thử nghiệm của học sinh "${name}" (Lớp ${cKey}) trên Firebase?`, { title: '🗑️ Xóa bản ghi học sinh', danger: true, okText: 'Xóa vĩnh viễn' }))) return;
   try {
     await fbRequest(`students/${cKey}/${sKey}`, 'DELETE', null, true);
     const matchingSubs = teacherCache.submissions.filter(x => x.cKey === cKey && slugKey(x.studentName) === sKey);
@@ -6575,7 +6961,14 @@ function renderCmsList() {
 
 async function persistCmsNode(subPath, value, method = 'PUT') {
   const newVer = Date.now();
-  CMS_DATA.meta = { version: newVer, updatedBy: teacherAuth.email || 'GV', updatedAt: new Date().toISOString() };
+  const prevImgVer = Number(CMS_DATA?.meta?.imagesVersion || 0);
+  const imgChanged = String(subPath || '').startsWith('images');
+  CMS_DATA.meta = {
+    version: newVer,
+    imagesVersion: imgChanged ? newVer : (prevImgVer || newVer),
+    updatedBy: teacherAuth.email || 'GV',
+    updatedAt: new Date().toISOString()
+  };
   saveLocalCmsCache();
   rebuildActiveData();
   renderCmsPanel();
@@ -6591,7 +6984,7 @@ async function persistCmsNode(subPath, value, method = 'PUT') {
 }
 
 async function cmsSoftDelete(repo, id) {
-  if (!confirm(`Chuyển mục "${id}" vào Thùng rác (Xóa mềm – giữ nguyên thống kê đề thi cũ)?`)) return;
+  if (!(await uiConfirm(`Chuyển mục "${id}" vào Thùng rác (Xóa mềm – giữ nguyên thống kê đề thi cũ)?`, { danger: true, okText: 'Chuyển Thùng rác' }))) return;
   if (!CMS_DATA[repo]) CMS_DATA[repo] = {};
   const existing = getCmsAllItemsWithStatus(repo).find(x => x.id === id) || { id };
   const payload = { ...existing, deleted: true, deletedAt: new Date().toISOString() };
@@ -6618,7 +7011,7 @@ async function cmsRestoreItem(repo, id) {
   toast(`♻️ Đã khôi phục "${id}" về kho hoạt động!`);
 }
 async function cmsRevertItem(repo, id) {
-  if (!confirm(`Hoàn tác mọi chỉnh sửa của "${id}" về đúng bản gốc mặc định?`)) return;
+  if (!(await uiConfirm(`Hoàn tác mọi chỉnh sửa của "${id}" về đúng bản gốc mặc định?`, { okText: 'Hoàn tác' }))) return;
   if (CMS_DATA[repo]) delete CMS_DATA[repo][id];
   const ok = await persistCmsNode(`${repo}/${encodeURIComponent(id)}`, null, 'DELETE');
   if (ok) toast(`↩️ Đã khôi phục "${id}" về bản gốc!`);
@@ -7545,6 +7938,241 @@ function renderTeacherHeatmap() {
     }).join('');
     typeset(hardBox);
   }
+  populateCttExamFilter();
+  renderCttItemAnalysis();
+}
+
+let _lastCttRows = [];
+function populateCttExamFilter() {
+  const sel = document.getElementById('tCttExamFilter');
+  if (!sel) return;
+  const prev = sel.value || 'ALL';
+  const assigns = Object.values(teacherCache.assignments || {}).sort((a,b) => new Date(b.createdAt||0) - new Date(a.createdAt||0));
+  let h = `<option value="ALL">📊 Tất cả bài nộp (theo lớp đang chọn)</option>`;
+  if (assigns.length) {
+    h += `<optgroup label="📤 Đề giao / Ma trận (${assigns.length})">`;
+    assigns.forEach(a => {
+      h += `<option value="ASSIGN:${esc(a.id)}">${a.mode==='MATRIX_BLUEPRINT'?'📐':'📝'} ${esc(a.title)}</option>`;
+    });
+    h += `</optgroup>`;
+  }
+  const tMap = {};
+  (teacherCache.submissions || []).forEach(sb => {
+    const clean = stripExamCodeSuffix(sb.examTitle || '');
+    const k = normExamTitleKey(clean);
+    if (k && !tMap[k]) tMap[k] = clean;
+  });
+  const tEntries = Object.entries(tMap);
+  if (tEntries.length) {
+    h += `<optgroup label="📄 Theo tên Đề thi (${tEntries.length})">`;
+    tEntries.forEach(([k, label]) => { h += `<option value="TITLE:${esc(k)}">${esc(label)}</option>`; });
+    h += `</optgroup>`;
+  }
+  sel.innerHTML = h;
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'ALL';
+}
+
+function inferExamQuestionIdsForSub(sb, allQRef) {
+  if (Array.isArray(sb.examQIds) && sb.examQIds.length) return sb.examQIds;
+  const rawT = String(sb.examTitle || '');
+  const mOff = rawT.match(/(?:SỐ\s*0?([1-5])\b|MÃ\s*10([1-5])\b)/i);
+  if (mOff) {
+    const num = mOff[1] || mOff[2];
+    const srcName = `Đề CK1 #0${num}`;
+    const matched = allQRef.filter(q => q.source === srcName && q.type !== 'essay').map(q => q.id);
+    if (matched.length) return matched;
+  }
+  return null;
+}
+
+function computeCttItemRows() {
+  const clsF = document.getElementById('tClassFilter')?.value || 'ALL';
+  const examF = document.getElementById('tCttExamFilter')?.value || 'ALL';
+  const subs = (teacherCache.submissions || []).filter(s => {
+    if (clsF !== 'ALL' && (s.studentClass || '').toUpperCase() !== clsF) return false;
+    if (examF !== 'ALL' && !matchSubmissionToTarget(s, examF)) return false;
+    return true;
+  });
+  if (!subs.length) return { subsCount: 0, rows: [] };
+
+  const allQRef = getCmsAllItemsWithStatus('questions');
+  const qById = {};
+  allQRef.forEach(q => { qById[q.id] = q; });
+
+  const prepared = subs.map(sb => ({
+    sb,
+    score: Number(sb.score || 0),
+    wrongSet: new Set(sb.wrongIds || []),
+    qIds: inferExamQuestionIdsForSub(sb, allQRef),
+    choices: sb.itemChoices || null
+  }));
+
+  const candQIds = new Set();
+  prepared.forEach(p => {
+    if (p.qIds) p.qIds.forEach(id => candQIds.add(id));
+    p.wrongSet.forEach(id => candQIds.add(id));
+    if (p.choices) Object.keys(p.choices).forEach(id => candQIds.add(id));
+  });
+
+  const rows = [];
+  candQIds.forEach(qid => {
+    const q = qById[qid];
+    if (!q || q.type === 'essay') return;
+    let elig = prepared.filter(p => (p.qIds && p.qIds.includes(qid)) || p.wrongSet.has(qid) || (p.choices && Object.prototype.hasOwnProperty.call(p.choices, qid)));
+    if (examF !== 'ALL' && prepared.some(p => !p.qIds)) {
+      elig = prepared;
+    }
+    const n = elig.length;
+    if (!n) return;
+
+    let correctCnt = 0;
+    const dist = { 0: 0, 1: 0, 2: 0, 3: 0, blank: 0, totalChoices: 0 };
+    elig.forEach(p => {
+      if (!p.wrongSet.has(qid)) correctCnt++;
+      if (q.type === 'mcq' && p.choices && Object.prototype.hasOwnProperty.call(p.choices, qid)) {
+        const ch = p.choices[qid];
+        dist.totalChoices++;
+        if (ch >= 0 && ch <= 3) dist[ch]++;
+        else dist.blank++;
+      }
+    });
+    const P = correctCnt / n;
+
+    let D = null;
+    if (n >= 4) {
+      const sorted = elig.slice().sort((a, b) => b.score - a.score);
+      const kGrp = Math.max(1, Math.round(n * 0.27));
+      const topGrp = sorted.slice(0, kGrp);
+      const botGrp = sorted.slice(-kGrp);
+      const pTop = topGrp.filter(p => !p.wrongSet.has(qid)).length / topGrp.length;
+      const pBot = botGrp.filter(p => !p.wrongSet.has(qid)).length / botGrp.length;
+      D = +(pTop - pBot).toFixed(2);
+    }
+
+    const rev = AnswerVault.revealForTeacher(qid);
+    const correctOpt = (q.type === 'mcq' && rev && typeof rev.correct === 'number') ? rev.correct : -1;
+
+    let verdict = 'GOOD';
+    if ((D !== null && D < 0.15) || P < 0.25) verdict = 'FLAG';
+    else if (P < 0.30) verdict = 'HARD';
+    else if (P > 0.85) verdict = 'EASY';
+    else if (D === null || D >= 0.25) verdict = 'GOOD';
+    else verdict = 'MID';
+
+    rows.push({
+      qid, q, n, correctCnt,
+      P: +P.toFixed(2),
+      D,
+      dist,
+      correctOpt,
+      verdict
+    });
+  });
+
+  return { subsCount: subs.length, rows };
+}
+
+function renderCttItemAnalysis() {
+  const { subsCount, rows } = computeCttItemRows();
+  const qualF = document.getElementById('tCttQualFilter')?.value || 'ALL';
+  const sortBy = document.getElementById('tCttSortBy')?.value || 'd_asc';
+  const kpiBox = document.getElementById('tCttKpis');
+  const tbody = document.getElementById('tCttTableBody');
+  if (!kpiBox || !tbody) return;
+
+  const flagCnt = rows.filter(r => r.verdict === 'FLAG').length;
+  const hardCnt = rows.filter(r => r.P < 0.30).length;
+  const goodCnt = rows.filter(r => r.P >= 0.30 && r.P <= 0.80 && (r.D === null || r.D >= 0.25)).length;
+  const avgP = rows.length ? Math.round((rows.reduce((s, r) => s + r.P, 0) / rows.length) * 100) : 0;
+
+  kpiBox.innerHTML = `
+    <div class="kpi"><div class="k-lbl">Số câu phân tích</div><div class="k-val">${rows.length}</div><div class="k-sub">Từ ${subsCount} lượt nộp bài</div></div>
+    <div class="kpi" style="border-top-color:var(--emerald)"><div class="k-lbl">🌟 Câu chuẩn tốt</div><div class="k-val" style="color:var(--emerald)">${goodCnt}</div><div class="k-sub">Độ khó TB toàn bộ: ${avgP}%</div></div>
+    <div class="kpi" style="border-top-color:var(--amber)"><div class="k-lbl">🔴 Câu khó (P &lt; 30%)</div><div class="k-val" style="color:var(--amber)">${hardCnt}</div><div class="k-sub">Nên ưu tiên chữa trên lớp</div></div>
+    <div class="kpi" style="border-top-color:var(--danger)"><div class="k-lbl">🚨 Cần rà soát (D&lt;0,15)</div><div class="k-val" style="color:var(--danger)">${flagCnt}</div><div class="k-sub">Phân biệt thấp / Bẫy nhiễu</div></div>
+  `;
+
+  let shown = rows.filter(r => {
+    if (qualF === 'FLAG') return r.verdict === 'FLAG';
+    if (qualF === 'HARD') return r.P < 0.30;
+    if (qualF === 'EASY') return r.P > 0.85;
+    if (qualF === 'GOOD') return r.P >= 0.30 && r.P <= 0.80 && (r.D === null || r.D >= 0.25);
+    return true;
+  });
+
+  shown.sort((a, b) => {
+    if (sortBy === 'd_asc') return ((a.D ?? 9) - (b.D ?? 9)) || (a.P - b.P);
+    if (sortBy === 'p_asc') return a.P - b.P;
+    if (sortBy === 'p_desc') return b.P - a.P;
+    return b.n - a.n;
+  });
+  _lastCttRows = shown;
+
+  if (!shown.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--muted);">Chưa có dữ liệu câu hỏi khớp bộ lọc (chỉ số độ phân biệt D cần ít nhất 4 bài nộp).</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = shown.slice(0, 60).map(r => {
+    const pPct = Math.round(r.P * 100);
+    const pCls = r.P < 0.30 ? 'ctt-bad' : (r.P > 0.85 ? 'ctt-good' : 'ctt-great');
+    const pLbl = r.P < 0.30 ? 'Khó' : (r.P > 0.85 ? 'Dễ' : 'Vừa');
+    let dHtml = `<span class="ctt-pill ctt-mid">Cần ≥4 bài</span>`;
+    if (r.D !== null) {
+      const dCls = r.D >= 0.40 ? 'ctt-great' : (r.D >= 0.25 ? 'ctt-good' : (r.D >= 0.15 ? 'ctt-mid' : 'ctt-bad'));
+      const dLbl = r.D >= 0.40 ? 'Rất tốt' : (r.D >= 0.25 ? 'Tốt' : (r.D >= 0.15 ? 'TB' : 'Kém'));
+      dHtml = `<span class="ctt-pill ${dCls}">D = ${r.D.toFixed(2)} (${dLbl})</span>`;
+    }
+    let distHtml = `<span style="font-size:11px; color:var(--muted);">${r.q.type === 'mcq' ? 'Chưa có log chọn A–D (tự ghi từ bản v7.4)' : (r.q.type === 'tf' ? 'Dạng Đúng/Sai 4 ý' : 'Dạng Trả lời ngắn')}</span>`;
+    if (r.q.type === 'mcq' && r.dist.totalChoices > 0) {
+      distHtml = `<div class="ctt-dist-wrap">` + [0,1,2,3].map(oi => {
+        const pct = Math.round(r.dist[oi] * 100 / r.dist.totalChoices);
+        const isKey = oi === r.correctOpt;
+        const isTrap = !isKey && pct >= 25;
+        return `<span class="ctt-dist-chip ${isKey ? 'is-key' : (isTrap ? 'is-trap' : '')}" title="${isKey ? 'Đáp án đúng' : (isTrap ? 'Phương án nhiễu hút nhiều HS!' : '')}">${'ABCD'[oi]}:${pct}%${isKey ? '✓' : (isTrap ? '⚠️' : '')}</span>`;
+      }).join('') + `</div>`;
+    }
+    const vBadge = r.verdict === 'FLAG'
+      ? `<span class="ctt-pill ctt-bad">🚨 Rà soát lại</span>`
+      : (r.verdict === 'HARD'
+        ? `<span class="ctt-pill ctt-mid">🔴 Chữa trên lớp</span>`
+        : (r.verdict === 'EASY'
+          ? `<span class="ctt-pill ctt-good">🔵 Quá dễ</span>`
+          : `<span class="ctt-pill ctt-great">✅ Đạt chuẩn</span>`));
+
+    return `<tr>
+      <td><b>${esc(r.qid)}</b><div style="font-size:11px; color:var(--muted);">${esc(r.q.lessonId)} • ${esc(r.q.type.toUpperCase())} • ${esc(r.q.level||'TH')}</div></td>
+      <td style="max-width:260px; font-size:12.4px;">${esc((r.q.text||'').slice(0, 105))}${(r.q.text||'').length > 105 ? '...' : ''}</td>
+      <td><b>${r.n}</b><div style="font-size:10.8px; color:var(--muted);">Đúng: ${r.correctCnt}</div></td>
+      <td><span class="ctt-pill ${pCls}">P = ${pPct}% (${pLbl})</span></td>
+      <td>${dHtml}</td>
+      <td>${distHtml}</td>
+      <td>${vBadge}</td>
+    </tr>`;
+  }).join('');
+  typeset(tbody);
+}
+
+function exportCttItemAnalysisCSV() {
+  if (!_lastCttRows.length) { toast('⚠️ Chưa có dữ liệu phân tích CTT để xuất!'); return; }
+  const lines = [['Ma cau','Chuyen de','Dang','Muc do','So luot','So dung','Do kho P (%)','Do phan biet D','Chon A (%)','Chon B (%)','Chon C (%)','Chon D (%)','Danh gia'].join(',')];
+  _lastCttRows.forEach(r => {
+    const tc = r.dist.totalChoices || 0;
+    const pA = tc ? Math.round(r.dist[0]*100/tc) : '';
+    const pB = tc ? Math.round(r.dist[1]*100/tc) : '';
+    const pC = tc ? Math.round(r.dist[2]*100/tc) : '';
+    const pD = tc ? Math.round(r.dist[3]*100/tc) : '';
+    lines.push([
+      `"${r.qid}"`, `"${r.q.lessonId}"`, `"${r.q.type}"`, `"${r.q.level||''}"`,
+      r.n, r.correctCnt, Math.round(r.P*100), r.D !== null ? r.D.toFixed(2) : '',
+      pA, pB, pC, pD, `"${r.verdict}"`
+    ].join(','));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `Phan_Tich_CTT_Cau_Hoi_VL10_${todayStr()}.csv`;
+  a.click();
+  toast(`📥 Đã xuất bảng phân tích Tâm trắc học CTT (${_lastCttRows.length} câu)!`);
 }
 
 function buildAssignLessonChecks() {
@@ -7583,14 +8211,17 @@ function renderTeacherAssignments() {
   const baseUrl = window.location.href.split('?')[0];
   box.innerHTML = items.map(a => {
     const link = `${baseUrl}?assign=${encodeURIComponent(a.id)}`;
+    const subCnt = countUniqueStudentsForTarget('ASSIGN:' + a.id);
+    const safeCls = esc(a.cls || '').replace(/'/g, "\\'");
     return `<div style="padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:9px; background:var(--surface-alt);">
       <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <b style="color:var(--primary);">${esc(a.title)}</b>
         <span class="tag ${a.mode==='MATRIX_BLUEPRINT'?'t-comp':'t-mcq'}">${esc(a.cls)} • ${a.mode==='MATRIX_BLUEPRINT'?'📐 MA TRẬN (Mỗi HS 1 mã đề)':esc(a.mode)}${a.lessons?.length?' ('+a.lessons.join('+')+')':''}</span>
       </div>
-      <div style="font-size:11.5px; color:var(--muted); margin:4px 0;">Hạn: ${a.due||'Không giới hạn'} &bull; Mã: <code>${esc(a.id)}</code></div>
+      <div style="font-size:11.5px; color:var(--muted); margin:4px 0;">Hạn: ${a.due||'Không giới hạn'} &bull; Mã: <code>${esc(a.id)}</code> &bull; <b style="color:var(--emerald);">✅ ${subCnt} HS đã nộp</b></div>
       <div class="btn-row">
-        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(link)}')">📋 Copy Link Zalo</button>
+        <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${esc(a.id)}','${safeCls}')">📋 Điểm danh nộp bài</button>
+        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(link)}')">🔗 Copy Link Zalo</button>
         <button class="btn btn-danger btn-sm" onclick="deleteAssignment('${esc(a.id)}')">🗑️ Xóa</button>
       </div>
     </div>`;
@@ -7600,7 +8231,7 @@ function copyText(txt) {
   navigator.clipboard?.writeText(txt).then(() => toast('📋 Đã sao chép Link gửi nhóm Zalo lớp!')).catch(() => prompt('Copy link giao bài:', txt));
 }
 async function deleteAssignment(id) {
-  if (!confirm('Xóa nhiệm vụ giao bài này?')) return;
+  if (!(await uiConfirm('Xóa nhiệm vụ giao bài này?', { danger: true, okText: 'Xóa nhiệm vụ' }))) return;
   try {
     await fbRequest(`assignments/${id}`, 'DELETE', null, true);
     delete teacherCache.assignments[id];
@@ -8281,12 +8912,162 @@ function populateRosterClassSelect() {
   teacherCache.students.forEach(s => s.cls && set.add(s.cls.toUpperCase()));
   teacherCache.submissions.forEach(s => s.studentClass && set.add(s.studentClass.toUpperCase()));
   const cur = sel.value || (document.getElementById('tClassFilter')?.value !== 'ALL' ? document.getElementById('tClassFilter')?.value : '10A1') || '10A1';
-  sel.innerHTML = [...set].sort().map(c => {
-    const cnt = teacherCache.rosters?.[c]?.names?.length || 0;
-    return `<option value="${esc(c)}">${esc(c)}${cnt ? ` (${cnt} HS)` : ''}</option>`;
-  }).join('') + `<option value="CUSTOM">➕ Lớp khác...</option>`;
-  if ([...set].includes(cur.toUpperCase())) sel.value = cur.toUpperCase();
+  const rosterClsCnt = Object.values(teacherCache.rosters || {}).filter(r => r && Array.isArray(r.names) && r.names.length).length;
+  sel.innerHTML = `<option value="ALL_CLASSES">🌐 Toàn Khối (${rosterClsCnt} lớp có sổ)</option>` +
+    [...set].sort().map(c => {
+      const cnt = teacherCache.rosters?.[c]?.names?.length || 0;
+      return `<option value="${esc(c)}">${esc(c)}${cnt ? ` (${cnt} HS)` : ''}</option>`;
+    }).join('') + `<option value="CUSTOM">➕ Lớp khác...</option>`;
+  if (cur === 'ALL_CLASSES') sel.value = 'ALL_CLASSES';
+  else if ([...set].includes(cur.toUpperCase())) sel.value = cur.toUpperCase();
   else sel.value = [...set].sort()[0] || '10A1';
+}
+
+function getGradeWideRosterClasses() {
+  const set = new Set();
+  Object.entries(teacherCache.rosters || {}).forEach(([c, obj]) => {
+    if (obj && Array.isArray(obj.names) && obj.names.length) set.add(c.toUpperCase());
+  });
+  if (!set.size) {
+    (teacherCache.students || []).forEach(s => s.cls && set.add(s.cls.toUpperCase()));
+    (teacherCache.submissions || []).forEach(s => s.studentClass && set.add(s.studentClass.toUpperCase()));
+  }
+  return [...set].sort();
+}
+
+function jumpToClassFromGradeMatrix(cls) {
+  const cSel = document.getElementById('tRosterClassSelect');
+  const cCust = document.getElementById('tRosterClassCustom');
+  if (cSel) {
+    if ([...cSel.options].some(o => o.value === cls)) {
+      cSel.value = cls;
+      if (cCust) cCust.style.display = 'none';
+    } else {
+      cSel.value = 'CUSTOM';
+      if (cCust) { cCust.style.display = 'inline-block'; cCust.value = cls; }
+    }
+  }
+  renderTeacherRoster();
+}
+
+function copySingleClassReminderFromMatrix(cls, targetVal) {
+  if (!targetVal || targetVal === 'GENERAL') {
+    const { records } = computeRosterAttendance(cls);
+    const miss = records.filter(r => r.status === 'NOT_STARTED');
+    if (!miss.length) { toast(`🎉 100% lớp ${cls} đã vào luyện tập!`); return; }
+    copyText(`📌 NHẮC NHỞ TỰ HỌC VẬT LÍ 10 – LỚP ${cls}\nHiện còn ${miss.length}/${records.length} bạn CHƯA vào luyện tập:\n${miss.map((r,i)=>`${i+1}. ${r.name}`).join('\n')}\nCác em tranh thủ vào ôn tập nhé! 🌻`);
+    return;
+  }
+  const { meta, records } = computeAssignmentAttendance(cls, targetVal);
+  const miss = records.filter(r => r.status === 'NOT_SUBMITTED');
+  if (!miss.length) { toast(`🎉 100% lớp ${cls} đã nộp "${meta.title}"!`); return; }
+  const msg = `📌 ĐIỂM DANH NỘP BÀI VẬT LÍ 10 – LỚP ${cls}\n📝 Đề/Nhiệm vụ: ${meta.title}${meta.due ? `\n⏰ Hạn nộp: ${meta.due}` : ''}\n📊 Đã nộp: ${records.length - miss.length}/${records.length} HS • Còn ${miss.length} bạn CHƯA NỘP:\n${miss.map((r,i)=>`${i+1}. ${r.name}`).join('\n')}${meta.link ? `\n🔗 Link làm bài: ${meta.link}` : ''}\nCác em tranh thủ hoàn thành sớm nhé! 🌻`;
+  copyText(msg);
+}
+
+function renderGradeWideRosterMatrix(targetVal, isAssignMode, kw) {
+  const classes = getGradeWideRosterClasses().filter(c => !kw || c.toLowerCase().includes(kw));
+  const meta = getRosterTargetMeta(targetVal);
+  const thead = document.getElementById('tRosterTableHead');
+  const tbody = document.getElementById('tRosterTableBody');
+  const actionBar = document.getElementById('tRosterActionBar');
+  const metaBox = document.getElementById('tRosterAssignMeta');
+  const det = document.getElementById('tRosterEditorDetails');
+  if (det) det.open = false;
+  document.getElementById('tRosterUnmatchedBox').style.display = 'none';
+
+  const rows = classes.map(c => {
+    if (isAssignMode) {
+      const res = computeAssignmentAttendance(c, targetVal);
+      const total = res.records.length;
+      const done = res.records.filter(r => r.status !== 'NOT_SUBMITTED').length;
+      const late = res.records.filter(r => r.status === 'SUBMITTED_LATE').length;
+      const miss = res.records.filter(r => r.status === 'NOT_SUBMITTED').length;
+      const pend = res.records.filter(r => r.hasPendingEssay).length;
+      const scores = res.records.filter(r => r.bestScore !== null).map(r => r.bestScore);
+      const avg = scores.length ? (scores.reduce((a,b)=>a+b,0) / scores.length) : null;
+      return { cls: c, total, done, secondary: late, pend, miss, pct: total ? Math.round(done*100/total) : 0, avg, unmatched: res.unmatched.length };
+    } else {
+      const res = computeRosterAttendance(c);
+      const total = res.records.length;
+      const done = res.records.filter(r => r.status === 'DONE_EXAM').length;
+      const prac = res.records.filter(r => r.status === 'PRACTICED').length;
+      const miss = res.records.filter(r => r.status === 'NOT_STARTED').length;
+      const active = done + prac;
+      const scores = res.records.filter(r => r.bestExam !== null).map(r => r.bestExam);
+      const avg = scores.length ? (scores.reduce((a,b)=>a+b,0) / scores.length) : null;
+      return { cls: c, total, done, secondary: prac, pend: 0, miss, pct: total ? Math.round(active*100/total) : 0, avg, unmatched: res.unmatched.length };
+    }
+  });
+
+  const totStu = rows.reduce((s, r) => s + r.total, 0);
+  const totDone = rows.reduce((s, r) => s + r.done, 0);
+  const totSec = rows.reduce((s, r) => s + r.secondary, 0);
+  const totMiss = rows.reduce((s, r) => s + r.miss, 0);
+  const totPend = rows.reduce((s, r) => s + r.pend, 0);
+  const gradePct = totStu ? Math.round((isAssignMode ? totDone : (totDone + totSec)) * 100 / totStu) : 0;
+
+  if (metaBox) {
+    metaBox.innerHTML = `🌐 <b>Báo cáo Toàn Khối (${rows.length} lớp • ${totStu} HS)</b>${meta.due ? ` • Hạn: <b>${esc(meta.due)}</b>` : ''}`;
+  }
+  document.getElementById('tRosterKpis').innerHTML = `
+    <div class="kpi"><div class="k-lbl">🌐 Toàn Khối (${rows.length} lớp)</div><div class="k-val">${totStu}</div><div class="k-sub">Tổng sĩ số đã nạp sổ lớp</div></div>
+    <div class="kpi" style="border-top-color:var(--emerald)"><div class="k-lbl">${isAssignMode ? '🟢 Đã nộp bài này' : '🟢 Đã thi thử 45p'}</div><div class="k-val" style="color:var(--emerald)">${totDone}</div><div class="k-sub">${totStu ? Math.round(totDone*100/totStu) : 0}% sĩ số toàn khối</div></div>
+    <div class="kpi" style="border-top-color:var(--amber)"><div class="k-lbl">${isAssignMode ? '⏰ Nộp muộn / Chờ chấm TL' : '🟡 Mới luyện tập'}</div><div class="k-val" style="color:var(--amber)">${isAssignMode ? `${totSec} / ${totPend}` : totSec}</div><div class="k-sub">${isAssignMode ? 'Cần GV theo dõi/chấm' : 'Chưa thi thử 45p'}</div></div>
+    <div class="kpi" style="border-top-color:var(--danger)"><div class="k-lbl">${isAssignMode ? '🔴 Chưa nộp toàn khối' : '🔴 Chưa vào luyện tập'}</div><div class="k-val" style="color:var(--danger)">${totMiss}</div><div class="k-sub">${totStu ? Math.round(totMiss*100/totStu) : 0}% cần nhắc nhở</div></div>
+  `;
+  document.getElementById('tRosterProgLbl').textContent = isAssignMode
+    ? `Tiến độ nộp "${meta.title}" Toàn Khối: ${totDone}/${totStu} HS (${gradePct}%)`
+    : `Tiến độ tham gia học tập Toàn Khối: ${totDone + totSec}/${totStu} HS (${gradePct}%)`;
+  document.getElementById('tRosterProgFill').style.width = gradePct + '%';
+  document.getElementById('tRosterSyncBadge').textContent = `🌐 Tổng hợp từ ${rows.length} lớp đã nạp sổ (chọn từng lớp để sửa sổ)`;
+  document.getElementById('tRosterSummaryHint').textContent = `Đang hiện bảng tổng hợp ${rows.length} lớp toàn khối`;
+
+  if (actionBar) {
+    actionBar.innerHTML = `
+      <button class="btn btn-primary btn-sm" onclick="copyRosterReminder('GRADE_SUMMARY')">📋 Copy Báo cáo Toàn Khối (Zalo)</button>
+      <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('GRADE_MISSING')">📋 Copy DS CHƯA NỘP Toàn Khối (Zalo)</button>
+      <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Toàn Khối (.CSV)</button>
+      <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('teacher')">🖨️ In bảng Toàn Khối</button>
+    `;
+  }
+
+  if (thead) {
+    thead.innerHTML = isAssignMode
+      ? `<tr><th>Lớp</th><th>Sĩ số</th><th>🟢 Đã nộp</th><th>⏰ Muộn / ⏳ Chờ TL</th><th>🔴 Chưa nộp</th><th style="min-width:140px;">Tiến độ (%)</th><th>Điểm TB</th><th>Thao tác nhanh</th></tr>`
+      : `<tr><th>Lớp</th><th>Sĩ số</th><th>🟢 Đã thi 45p</th><th>🟡 Mới luyện</th><th>🔴 Chưa vào</th><th style="min-width:140px;">Tham gia (%)</th><th>Điểm TB</th><th>Thao tác nhanh</th></tr>`;
+  }
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--muted);">🌐 Chưa có lớp nào nạp Sổ danh sách. Cô hãy chọn từng lớp (VD: 10A1) để dán danh sách học sinh trước nhé!</td></tr>`;
+    return;
+  }
+
+  const safeTarget = esc(targetVal).replace(/'/g, "\\'");
+  tbody.innerHTML = rows.map(r => {
+    const barCol = r.pct >= 90 ? '#059669' : (r.pct >= 60 ? '#D97706' : '#DC2626');
+    const safeCls = esc(r.cls).replace(/'/g, "\\'");
+    return `<tr>
+      <td><b style="color:var(--primary); font-size:14px;">${esc(r.cls)}</b>${r.unmatched ? ` <span class="tag t-TH" title="${r.unmatched} HS gõ lệch tên">⚠️+${r.unmatched}</span>` : ''}</td>
+      <td><b>${r.total}</b></td>
+      <td><b style="color:var(--emerald);">${r.done}</b></td>
+      <td>${isAssignMode ? `${r.secondary} / ${r.pend}` : r.secondary}</td>
+      <td><b style="color:${r.miss ? 'var(--danger)' : 'var(--emerald)'};">${r.miss}</b></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:7px;">
+          <div class="heat-bar" style="flex:1;"><div class="heat-fill" style="width:${r.pct}%; background:${barCol};"></div></div>
+          <b style="font-size:12px; color:${barCol}; min-width:34px;">${r.pct}%</b>
+        </div>
+      </td>
+      <td><b>${r.avg !== null ? r.avg.toFixed(2) + 'đ' : '—'}</b></td>
+      <td>
+        <div class="btn-row" style="gap:4px;">
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11.5px;" onclick="jumpToClassFromGradeMatrix('${safeCls}')">👁️ Chi tiết</button>
+          <button class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:11.5px;" onclick="copySingleClassReminderFromMatrix('${safeCls}','${safeTarget}')">📋 Nhắc Zalo</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
 }
 function onRosterClassChange() {
   const sel = document.getElementById('tRosterClassSelect');
@@ -8411,7 +9192,7 @@ function findBestRosterSuggestion(actualName, missingRosterNames) {
   return best;
 }
 async function repairStudentTypoToRoster(cls, wrongName, targetRosterName) {
-  if (!confirm(`Chuẩn hóa tên hồ sơ "${wrongName}" → "${targetRosterName}" (lớp ${cls}) trên Firebase?`)) return;
+  if (!(await uiConfirm(`Chuẩn hóa tên hồ sơ "${wrongName}" → "${targetRosterName}" (lớp ${cls}) trên Firebase?`, { okText: 'Ghép tên ngay' }))) return;
   toast('🔄 Đang chuẩn hóa tên học sinh trên Firebase...');
   const cKey = slugKey(cls).toUpperCase(), targetSKey = slugKey(targetRosterName), targetNorm = normStudentName(wrongName);
   try {
@@ -8468,7 +9249,7 @@ async function syncAllRosterVerifyIndexes() {
 async function clearClassRoster() {
   const cls = getActiveRosterClass();
   if (!cls || !teacherCache.rosters?.[cls]) { toast('Lớp này chưa có danh sách để xóa.'); return; }
-  if (!confirm(`Xóa toàn bộ danh sách sĩ số của lớp ${cls}?`)) return;
+  if (!(await uiConfirm(`Xóa toàn bộ danh sách sĩ số của lớp ${cls}?`, { danger: true, okText: 'Xóa danh sách' }))) return;
   delete teacherCache.rosters[cls]; saveLocalRosters(teacherCache.rosters);
   try {
     await fbRequest(`rosters/${encodeURIComponent(cls)}`, 'DELETE', null, true);
@@ -8478,10 +9259,10 @@ async function clearClassRoster() {
   document.getElementById('tRosterInput').value = '';
   populateRosterClassSelect(); renderTeacherRoster(); toast(`🗑️ Đã xóa danh sách lớp ${cls}.`);
 }
-function quickAddRosterStudent(prefillName = '') {
+async function quickAddRosterStudent(prefillName = '') {
   const cls = getActiveRosterClass();
   if (!cls) { toast('⚠️ Chọn lớp trước khi thêm học sinh!'); return; }
-  const nm = prefillName || prompt(`Nhập Họ và tên học sinh cần bổ sung vào lớp ${cls}:`);
+  const nm = prefillName || await uiPrompt(`Nhập Họ và tên học sinh cần bổ sung vào lớp ${cls}:`, '', { title: '➕ Bổ sung học sinh vào sổ lớp' });
   if (!nm || !nm.trim()) return;
   const curNames = [...(teacherCache.rosters?.[cls]?.names || [])];
   const cleaned = cleanRosterLine(nm);
@@ -8489,11 +9270,11 @@ function quickAddRosterStudent(prefillName = '') {
   if (curNames.some(x => normStudentName(x) === normStudentName(cleaned))) { toast(`ℹ️ "${cleaned}" đã có trong sổ lớp ${cls}.`); return; }
   curNames.push(cleaned); saveClassRoster(curNames);
 }
-function removeRosterStudentAt(idx) {
+async function removeRosterStudentAt(idx) {
   const cls = getActiveRosterClass();
   const curNames = [...(teacherCache.rosters?.[cls]?.names || [])];
   const target = curNames[idx];
-  if (!target || !confirm(`Xóa "${target}" khỏi danh sách lớp ${cls}?`)) return;
+  if (!target || !(await uiConfirm(`Xóa "${target}" khỏi danh sách lớp ${cls}?`, { danger: true, okText: 'Xóa khỏi sổ' }))) return;
   curNames.splice(idx, 1);
   if (!curNames.length) clearClassRoster(); else saveClassRoster(curNames);
 }
@@ -8525,74 +9306,541 @@ function computeRosterAttendance(cls) {
   const unmatched = Object.entries(activityMap).filter(([k]) => !matchedKeys.has(k)).map(([, v]) => v);
   return { cls, rosterObj, names, records, unmatched };
 }
+/* === V7.3 PROMAX: ASSIGNMENT / EXAM SUBMISSION ATTENDANCE ENGINE === */
+function stripExamCodeSuffix(title) {
+  return String(title || '').replace(/\s*\((?:MÃ\s*ĐỀ\s*)?(?:MĐ|MD)?\d{3,5}\)\s*$/i, '').trim();
+}
+function normExamTitleKey(title) {
+  return stripExamCodeSuffix(title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+}
+
+function matchSubmissionToTarget(sb, targetVal) {
+  if (!sb || !targetVal || targetVal === 'GENERAL') return true;
+  if (targetVal.startsWith('ASSIGN:')) {
+    const aid = targetVal.slice(7);
+    const a = teacherCache.assignments?.[aid];
+    if (sb.assignId && sb.assignId === aid) return true;
+    if (sb.matrixId && sb.matrixId === aid) return true;
+    if (!a) return false;
+    const sbTitleNorm = normExamTitleKey(sb.examTitle || '');
+    const aTitleNorm = normExamTitleKey(a.title || '');
+    if (a.mode === 'MATRIX_BLUEPRINT') {
+      return aTitleNorm && (sbTitleNorm === aTitleNorm || sbTitleNorm.startsWith(aTitleNorm));
+    }
+    if (/^OFF[1-5]$/.test(String(a.mode || ''))) {
+      const num = String(a.mode).replace('OFF', '');
+      const rawT = String(sb.examTitle || '');
+      if (new RegExp(`(SỐ\\s*0?${num}\\b|MÃ\\s*10${num}\\b)`, 'i').test(rawT)) return true;
+    }
+    if (aTitleNorm && sbTitleNorm === aTitleNorm) return true;
+    return false;
+  }
+  if (targetVal.startsWith('TITLE:')) {
+    const key = targetVal.slice(6);
+    return normExamTitleKey(sb.examTitle || '') === key;
+  }
+  return false;
+}
+
+function countUniqueStudentsForTarget(targetVal, onlyClass = '') {
+  const seen = new Set();
+  const clsUp = String(onlyClass || '').trim().toUpperCase();
+  (teacherCache.submissions || []).forEach(sb => {
+    if (clsUp && (sb.studentClass || '').toUpperCase() !== clsUp) return;
+    if (!matchSubmissionToTarget(sb, targetVal)) return;
+    const k = `${(sb.studentClass || '').toUpperCase()}__${normStudentName(sb.studentName)}`;
+    seen.add(k);
+  });
+  return seen.size;
+}
+
+function getRosterTargetMeta(targetVal) {
+  if (!targetVal || targetVal === 'GENERAL') return { mode: 'GENERAL', title: 'Tổng hợp Luyện tập & Thi thử chung', assignObj: null, due: '', link: '' };
+  if (targetVal.startsWith('ASSIGN:')) {
+    const aid = targetVal.slice(7);
+    const a = teacherCache.assignments?.[aid] || null;
+    const baseUrl = window.location.href.split('?')[0];
+    return {
+      mode: 'ASSIGN',
+      id: aid,
+      title: a?.title || `Nhiệm vụ ${aid}`,
+      assignObj: a,
+      cls: a?.cls || '',
+      due: a?.due || '',
+      link: `${baseUrl}?assign=${encodeURIComponent(aid)}`
+    };
+  }
+  if (targetVal.startsWith('TITLE:')) {
+    const key = targetVal.slice(6);
+    const sample = (teacherCache.submissions || []).find(sb => normExamTitleKey(sb.examTitle || '') === key);
+    return {
+      mode: 'TITLE',
+      id: key,
+      title: stripExamCodeSuffix(sample?.examTitle || key),
+      assignObj: null,
+      cls: '',
+      due: '',
+      link: window.location.href.split('?')[0]
+    };
+  }
+  return { mode: 'GENERAL', title: 'Tổng hợp Luyện tập & Thi thử chung', assignObj: null, due: '', link: '' };
+}
+
+function populateRosterAssignSelect(forceVal = null) {
+  const sel = document.getElementById('tRosterAssignSelect');
+  if (!sel) return;
+  const prev = forceVal !== null ? forceVal : (sel.value || 'GENERAL');
+  const assigns = Object.values(teacherCache.assignments || {}).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+  let optHtml = `<option value="GENERAL">📊 Tổng hợp Luyện tập &amp; Thi thử chung của lớp</option>`;
+  if (assigns.length) {
+    optHtml += `<optgroup label="📤 Đề / Nhiệm vụ cô giao trên Firebase (${assigns.length})">`;
+    assigns.forEach(a => {
+      const val = 'ASSIGN:' + a.id;
+      const cnt = countUniqueStudentsForTarget(val);
+      const tag = a.mode === 'MATRIX_BLUEPRINT' ? '📐 Ma trận' : (a.mode || 'Đề giao');
+      optHtml += `<option value="${esc(val)}">${esc(tag)} • [${esc(a.cls || 'Khối 10')}] ${esc(a.title)}${a.due ? ' (Hạn: ' + esc(a.due) + ')' : ''} — ${cnt} HS đã nộp</option>`;
+    });
+    optHtml += `</optgroup>`;
+  }
+
+  // Distinct submitted exam titles (for Official exams 101-105 / Random / etc.)
+  const titleMap = {};
+  (teacherCache.submissions || []).forEach(sb => {
+    const cleanT = stripExamCodeSuffix(sb.examTitle || '');
+    const key = normExamTitleKey(cleanT);
+    if (!key) return;
+    if (!titleMap[key]) titleMap[key] = cleanT;
+  });
+  const extraTitles = Object.entries(titleMap);
+  if (extraTitles.length) {
+    optHtml += `<optgroup label="📝 Điểm danh nhanh theo tên Đề thi đã có HS nộp (${extraTitles.length})">`;
+    extraTitles.forEach(([k, label]) => {
+      const val = 'TITLE:' + k;
+      const cnt = countUniqueStudentsForTarget(val);
+      optHtml += `<option value="${esc(val)}">📄 ${esc(label)} — ${cnt} HS đã nộp</option>`;
+    });
+    optHtml += `</optgroup>`;
+  }
+
+  sel.innerHTML = optHtml;
+  const hasPrev = [...sel.options].some(o => o.value === prev);
+  sel.value = hasPrev ? prev : 'GENERAL';
+}
+
+function onRosterAssignTargetChange() {
+  const stSel = document.getElementById('tRosterStatusFilter');
+  if (stSel) stSel.value = 'ALL';
+  renderTeacherRoster();
+}
+
+function openAssignmentAttendance(assignId, targetCls = '') {
+  switchTeacherSub('roster');
+  const clsClean = String(targetCls || '').trim().toUpperCase();
+  const isSpecificCls = clsClean && !/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA)/.test(clsClean) && !clsClean.includes(',') && !clsClean.includes(' ');
+  const cSel = document.getElementById('tRosterClassSelect');
+  const cCust = document.getElementById('tRosterClassCustom');
+  if (cSel) {
+    if (isSpecificCls) {
+      if ([...cSel.options].some(o => o.value === clsClean)) {
+        cSel.value = clsClean;
+        if (cCust) cCust.style.display = 'none';
+      } else {
+        cSel.value = 'CUSTOM';
+        if (cCust) { cCust.style.display = 'inline-block'; cCust.value = clsClean; }
+      }
+    } else if (/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA)/.test(clsClean)) {
+      cSel.value = 'ALL_CLASSES';
+      if (cCust) cCust.style.display = 'none';
+    }
+  }
+  populateRosterAssignSelect('ASSIGN:' + assignId);
+  const stSel = document.getElementById('tRosterStatusFilter');
+  if (stSel) stSel.value = 'ALL';
+  renderTeacherRoster();
+  toast('📋 Đã mở bảng điểm danh HS đã/chưa nộp cho đề giao này!');
+}
+
+function isSubmissionLate(sb, dueStr) {
+  if (!dueStr || !sb?.submittedAt) return false;
+  const deadline = new Date(`${dueStr}T23:59:59`).getTime();
+  const subTs = new Date(sb.submittedAt).getTime();
+  return Number.isFinite(deadline) && Number.isFinite(subTs) && subTs > deadline;
+}
+
+function computeAssignmentAttendance(cls, targetVal) {
+  const rosterObj = teacherCache.rosters?.[cls];
+  const names = rosterObj?.names || [];
+  const meta = getRosterTargetMeta(targetVal);
+
+  const subMap = {};
+  (teacherCache.submissions || [])
+    .filter(sb => (sb.studentClass || '').toUpperCase() === cls && matchSubmissionToTarget(sb, targetVal))
+    .forEach(sb => {
+      const k = normStudentName(sb.studentName);
+      if (!k) return;
+      if (!subMap[k]) subMap[k] = { actualName: sb.studentName, subs: [] };
+      subMap[k].subs.push(sb);
+    });
+
+  const summarizeSubs = (arr) => {
+    const sortedByTime = arr.slice().sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0));
+    const firstSub = sortedByTime[0];
+    const latestSub = sortedByTime[sortedByTime.length - 1];
+    const bestSub = arr.slice().sort((a, b) => (Number(b.score || 0) - Number(a.score || 0)) || (new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0)))[0];
+    const late = meta.due ? isSubmissionLate(firstSub, meta.due) : false;
+    const hasPendingEssay = arr.some(s => (s.reviewStatus === 'PENDING_TEACHER' || s.reviewStatus === 'AI_GRADED_PENDING_TEACHER') && (s.essayData || []).some(e => e.photoCount > 0 || e.draft));
+    const codes = [...new Set(arr.map(s => s.examCode).filter(Boolean))];
+    const rawInt = (latestSub?.teacherExcused?.excused) ? 100 : (typeof latestSub?.integrityScore === 'number' ? latestSub.integrityScore : computeIntegrityScoreFromEvents(latestSub?.integrityEvents || [], { examOnly: true }));
+    return {
+      attempts: arr.length,
+      bestScore: Number(bestSub?.score || 0),
+      bestSub,
+      latestSub,
+      firstSub,
+      late,
+      hasPendingEssay,
+      codes,
+      integrityScore: rawInt,
+      submittedAt: latestSub?.submittedAt || ''
+    };
+  };
+
+  const matchedKeys = new Set();
+  const records = names.map((nm, idx) => {
+    const k = normStudentName(nm);
+    const hit = subMap[k] || null;
+    if (hit) matchedKeys.add(k);
+    if (!hit) {
+      return {
+        idx, name: nm, status: 'NOT_SUBMITTED',
+        attempts: 0, bestScore: null, bestSub: null, latestSub: null,
+        late: false, hasPendingEssay: false, codes: [], integrityScore: null, submittedAt: ''
+      };
+    }
+    const sm = summarizeSubs(hit.subs);
+    return {
+      idx, name: nm,
+      status: sm.late ? 'SUBMITTED_LATE' : 'SUBMITTED_ONTIME',
+      ...sm
+    };
+  });
+
+  const unmatched = Object.entries(subMap)
+    .filter(([k]) => !matchedKeys.has(k))
+    .map(([, v]) => ({ actualName: v.actualName, ...summarizeSubs(v.subs) }));
+
+  return { cls, rosterObj, names, meta, records, unmatched };
+}
+
+function syncRosterStatusFilterOptions(isAssignMode) {
+  const sel = document.getElementById('tRosterStatusFilter');
+  const lbl = document.getElementById('tRosterStatusFilterLbl');
+  if (!sel) return;
+  const curMode = sel.dataset.mode || 'GENERAL';
+  const nextMode = isAssignMode ? 'ASSIGN' : 'GENERAL';
+  if (curMode === nextMode) return;
+  sel.dataset.mode = nextMode;
+  if (isAssignMode) {
+    if (lbl) lbl.textContent = 'Lọc theo trạng thái nộp đề giao';
+    sel.innerHTML = `
+      <option value="ALL">Tất cả sĩ số lớp</option>
+      <option value="NOT_SUBMITTED">🔴 Chưa nộp đề này</option>
+      <option value="SUBMITTED">🟢 Đã nộp đề này (Tất cả)</option>
+      <option value="LATE">⏰ Nộp muộn (sau hạn)</option>
+      <option value="PENDING_ESSAY">⏳ Đã nộp – Chờ GV chấm Tự luận</option>
+    `;
+  } else {
+    if (lbl) lbl.textContent = 'Lọc theo trạng thái luyện tập';
+    sel.innerHTML = `
+      <option value="ALL">Tất cả sĩ số lớp</option>
+      <option value="NOT_STARTED">🔴 Chưa vào luyện tập</option>
+      <option value="PRACTICED">🟡 Đã vào luyện tập (chưa thi 45p)</option>
+      <option value="DONE_EXAM">🟢 Đã thi thử 45p &amp; luyện tập</option>
+      <option value="NO_EXAM">⚠️ Chưa nộp bài thi thử 45p (🔴 + 🟡)</option>
+    `;
+  }
+}
+
 function renderTeacherRoster() {
+  populateRosterAssignSelect();
+  const targetVal = document.getElementById('tRosterAssignSelect')?.value || 'GENERAL';
+  const isAssignMode = targetVal !== 'GENERAL';
+  syncRosterStatusFilterOptions(isAssignMode);
+
   const cls = getActiveRosterClass();
   const stFilter = document.getElementById('tRosterStatusFilter')?.value || 'ALL';
   const kw = (document.getElementById('tRosterSearch')?.value || '').trim().toLowerCase();
-  const { rosterObj, names, records, unmatched } = computeRosterAttendance(cls);
-  const ta = document.getElementById('tRosterInput'); if (ta && document.activeElement !== ta) ta.value = names.join('\n');
-  const det = document.getElementById('tRosterEditorDetails'); if (det && !names.length) det.open = true;
+  if (cls === 'ALL_CLASSES') {
+    renderGradeWideRosterMatrix(targetVal, isAssignMode, kw);
+    return;
+  }
+  const thead = document.getElementById('tRosterTableHead');
+  const actionBar = document.getElementById('tRosterActionBar');
+  const metaBox = document.getElementById('tRosterAssignMeta');
 
-  const total = records.length, doneExam = records.filter(r => r.status === 'DONE_EXAM').length;
-  const practiced = records.filter(r => r.status === 'PRACTICED').length, notStarted = records.filter(r => r.status === 'NOT_STARTED').length;
-  const activeCnt = doneExam + practiced, activePct = total ? Math.round(activeCnt * 100 / total) : 0;
+  if (!isAssignMode) {
+    if (metaBox) metaBox.innerHTML = `📌 Đang xem điểm danh tổng hợp toàn bộ hoạt động lớp <b>${esc(cls)}</b>`;
+    if (thead) thead.innerHTML = `<tr><th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái</th><th>Câu chinh phục</th><th>Tổng XP / Streak</th><th>Lượt thi / Cao nhất</th><th>Cập nhật gần nhất</th><th>Thao tác</th></tr>`;
+    if (actionBar) actionBar.innerHTML = `
+      <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('NOT_STARTED')">📋 Copy DS chưa vào (Zalo)</button>
+      <button class="btn btn-amber btn-sm" onclick="copyRosterReminder('NO_EXAM')">📋 Copy DS chưa thi 45p (Zalo)</button>
+      <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Điểm danh (.CSV)</button>
+    `;
+
+    const { rosterObj, names, records, unmatched } = computeRosterAttendance(cls);
+    const ta = document.getElementById('tRosterInput'); if (ta && document.activeElement !== ta) ta.value = names.join('\n');
+    const det = document.getElementById('tRosterEditorDetails'); if (det && !names.length) det.open = true;
+
+    const total = records.length, doneExam = records.filter(r => r.status === 'DONE_EXAM').length;
+    const practiced = records.filter(r => r.status === 'PRACTICED').length, notStarted = records.filter(r => r.status === 'NOT_STARTED').length;
+    const activeCnt = doneExam + practiced, activePct = total ? Math.round(activeCnt * 100 / total) : 0;
+
+    document.getElementById('tRosterKpis').innerHTML = `
+      <div class="kpi"><div class="k-lbl">Sĩ số lớp ${esc(cls)}</div><div class="k-val">${total}</div><div class="k-sub">${total ? 'Đã nạp danh sách lớp' : 'Chưa nhập danh sách lớp'}</div></div>
+      <div class="kpi" style="border-top-color:var(--emerald)"><div class="k-lbl">🟢 Đã thi thử &amp; luyện</div><div class="k-val" style="color:var(--emerald)">${doneExam}</div><div class="k-sub">${total ? Math.round(doneExam*100/total) : 0}% sĩ số lớp</div></div>
+      <div class="kpi" style="border-top-color:var(--amber)"><div class="k-lbl">🟡 Mới luyện (chưa thi)</div><div class="k-val" style="color:var(--amber)">${practiced}</div><div class="k-sub">Đã có XP / luyện câu</div></div>
+      <div class="kpi" style="border-top-color:var(--danger)"><div class="k-lbl">🔴 Chưa vào luyện tập</div><div class="k-val" style="color:var(--danger)">${notStarted}</div><div class="k-sub">${total ? Math.round(notStarted*100/total) : 0}% cần nhắc nhở</div></div>
+    `;
+    document.getElementById('tRosterProgLbl').textContent = `Tiến độ tham gia luyện tập lớp ${cls}: ${activeCnt}/${total} HS (${activePct}%)`;
+    document.getElementById('tRosterProgFill').style.width = activePct + '%';
+    document.getElementById('tRosterSyncBadge').textContent = !rosterObj ? '⚠️ Chưa có danh sách cho lớp này'
+      : (rosterObj._synced === 'local' ? '💾 Đang lưu cục bộ (Publish Rules v3 để lên Cloud)' : `☁️ Cập nhật: ${new Date(rosterObj.updatedAt).toLocaleString('vi-VN')}`);
+
+    const filtered = records.filter(r => {
+      if (stFilter === 'NOT_STARTED' && r.status !== 'NOT_STARTED') return false;
+      if (stFilter === 'PRACTICED' && r.status !== 'PRACTICED') return false;
+      if (stFilter === 'DONE_EXAM' && r.status !== 'DONE_EXAM') return false;
+      if (stFilter === 'NO_EXAM' && r.status === 'DONE_EXAM') return false;
+      if (kw && !r.name.toLowerCase().includes(kw) && !normStudentName(r.name).includes(normStudentName(kw))) return false;
+      return true;
+    });
+    document.getElementById('tRosterSummaryHint').textContent = `Đang hiện ${filtered.length} / ${total} học sinh`;
+    const tbody = document.getElementById('tRosterTableBody');
+    if (!total) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--muted);">📋 Lớp <b>${esc(cls)}</b> chưa có danh sách học sinh.</td></tr>`;
+    else if (!filtered.length) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">🎉 Không có học sinh nào khớp bộ lọc trạng thái này!</td></tr>`;
+    else {
+      tbody.innerHTML = filtered.map(r => {
+        const badge = r.status === 'DONE_EXAM' ? `<span class="tag t-essay">🟢 Đã thi &amp; luyện</span>`
+          : (r.status === 'PRACTICED' ? `<span class="tag t-TH">🟡 Đã vào luyện tập</span>` : `<span class="tag t-VD">🔴 Chưa vào luyện</span>`);
+        const timeStr = r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
+        return `<tr style="${r.status==='NOT_STARTED' ? 'background:rgba(220,38,38,0.04);' : ''}">
+          <td>${r.idx + 1}</td><td><b>${esc(r.name)}</b></td><td>${badge}</td>
+          <td>${r.status === 'NOT_STARTED' ? '—' : `<b>${r.solvedCount}</b> / ${QUESTIONS.length}`}</td>
+          <td>${r.status === 'NOT_STARTED' ? '—' : `${r.xp} XP • 🔥${r.streak}`}</td>
+          <td>${r.bestExam !== null ? `<b>${r.attempts || 1} lượt</b> • <b style="color:var(--primary);">${r.bestExam.toFixed(2)}đ</b>` : '—'}</td>
+          <td style="font-size:12px; color:var(--muted);">${timeStr}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="removeRosterStudentAt(${r.idx})" title="Xóa khỏi danh sách lớp">✕</button></td>
+        </tr>`;
+      }).join('');
+    }
+    const unBox = document.getElementById('tRosterUnmatchedBox');
+    if (unmatched.length) {
+      const missingNames = records.filter(r => r.status === 'NOT_STARTED').map(r => r.name);
+      unBox.style.display = 'block';
+      unBox.innerHTML = `<div style="font-weight:800; color:var(--amber); margin-bottom:6px;">⚠️ Phát hiện ${unmatched.length} học sinh đã vào học lớp ${esc(cls)} nhưng tên chưa khớp Sổ danh sách:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${unmatched.map(u => {
+          const sug = findBestRosterSuggestion(u.actualName, missingNames);
+          const safeWrong = esc(u.actualName).replace(/'/g, "\\'"), safeSug = sug ? esc(sug).replace(/'/g, "\\'") : '', safeCls = esc(cls).replace(/'/g, "\\'");
+          return `<span style="background:var(--surface); border:1px solid var(--border); padding:5px 10px; border-radius:9px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <b>${esc(u.actualName)}</b> (${u.xp} XP${u.subs.length ? `, ${u.bestExam.toFixed(2)}đ` : ''})
+            ${sug ? `<button class="btn btn-emerald btn-sm" style="padding:2px 8px; font-size:11px;" onclick="repairStudentTypoToRoster('${safeCls}','${safeWrong}','${safeSug}')">🔗 Ghép về: ${esc(sug)}</button>` : ''}
+            <button class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:11px;" onclick="quickAddRosterStudent('${safeWrong}')">+ Thêm vào sổ</button>
+          </span>`;
+        }).join('')}</div>`;
+    } else unBox.style.display = 'none';
+    return;
+  }
+
+  /* ===== ASSIGNMENT / EXAM SUBMISSION ATTENDANCE MODE ===== */
+  const { rosterObj, names, meta, records, unmatched } = computeAssignmentAttendance(cls, targetVal);
+  const ta = document.getElementById('tRosterInput'); if (ta && document.activeElement !== ta) ta.value = names.join('\n');
+  const det = document.getElementById('tRosterEditorDetails'); if (det && names.length) det.open = false;
+
+  const total = records.length;
+  const submittedCnt = records.filter(r => r.status !== 'NOT_SUBMITTED').length;
+  const onTimeCnt = records.filter(r => r.status === 'SUBMITTED_ONTIME').length;
+  const lateCnt = records.filter(r => r.status === 'SUBMITTED_LATE').length;
+  const missingCnt = records.filter(r => r.status === 'NOT_SUBMITTED').length;
+  const pendingEssayCnt = records.filter(r => r.hasPendingEssay).length;
+  const subPct = total ? Math.round(submittedCnt * 100 / total) : 0;
+
+  if (metaBox) {
+    metaBox.innerHTML = `${meta.due ? `⏰ Hạn nộp: <b>${esc(meta.due)}</b> • ` : ''}${meta.link && meta.mode === 'ASSIGN' ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:11.5px;" onclick="copyText('${esc(meta.link)}')">🔗 Copy Link bài giao</button>` : ''}`;
+  }
+  if (thead) thead.innerHTML = `<tr><th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái nộp bài</th><th>Lượt / Mã đề</th><th>Điểm cao nhất</th><th>🛡️ Trung thực</th><th>Giờ nộp gần nhất</th><th>Thao tác</th></tr>`;
+  if (actionBar) actionBar.innerHTML = `
+    <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('ASSIGN_MISSING')">📋 Copy DS CHƯA NỘP bài này (Zalo)</button>
+    <button class="btn btn-primary btn-sm" onclick="copyRosterReminder('ASSIGN_DONE')">✅ Copy DS ĐÃ NỘP + Điểm (Zalo)</button>
+    <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Điểm danh Đề này (.CSV)</button>
+    <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('teacher')">🖨️ In bảng điểm danh</button>
+  `;
 
   document.getElementById('tRosterKpis').innerHTML = `
-    <div class="kpi"><div class="k-lbl">Sĩ số lớp ${esc(cls)}</div><div class="k-val">${total}</div><div class="k-sub">${total ? 'Đã nạp danh sách lớp' : 'Chưa nhập danh sách lớp'}</div></div>
-    <div class="kpi" style="border-top-color:var(--emerald)"><div class="k-lbl">🟢 Đã thi thử &amp; luyện</div><div class="k-val" style="color:var(--emerald)">${doneExam}</div><div class="k-sub">${total ? Math.round(doneExam*100/total) : 0}% sĩ số lớp</div></div>
-    <div class="kpi" style="border-top-color:var(--amber)"><div class="k-lbl">🟡 Mới luyện (chưa thi)</div><div class="k-val" style="color:var(--amber)">${practiced}</div><div class="k-sub">Đã có XP / luyện câu</div></div>
-    <div class="kpi" style="border-top-color:var(--danger)"><div class="k-lbl">🔴 Chưa vào luyện tập</div><div class="k-val" style="color:var(--danger)">${notStarted}</div><div class="k-sub">${total ? Math.round(notStarted*100/total) : 0}% cần nhắc nhở</div></div>
+    <div class="kpi"><div class="k-lbl">Sĩ số lớp ${esc(cls)}</div><div class="k-val">${total}</div><div class="k-sub">${total ? 'Đã nạp danh sách lớp' : `${unmatched.length} HS nộp (chưa nhập sổ lớp)`}</div></div>
+    <div class="kpi" style="border-top-color:var(--emerald)"><div class="k-lbl">🟢 Đã nộp bài này</div><div class="k-val" style="color:var(--emerald)">${submittedCnt}</div><div class="k-sub">${total ? `${subPct}% sĩ số • Đúng hạn: ${onTimeCnt}` : 'Nhập sổ lớp để tính %'}</div></div>
+    <div class="kpi" style="border-top-color:var(--amber)"><div class="k-lbl">${meta.due ? '⏰ Nộp muộn / Chờ chấm' : '⏳ Chờ GV chấm Tự luận'}</div><div class="k-val" style="color:var(--amber)">${meta.due ? `${lateCnt} / ${pendingEssayCnt}` : pendingEssayCnt}</div><div class="k-sub">${meta.due ? `Muộn: ${lateCnt} • Chờ chấm TL: ${pendingEssayCnt}` : 'Bài có ảnh/nháp Tự luận'}</div></div>
+    <div class="kpi" style="border-top-color:var(--danger)"><div class="k-lbl">🔴 Chưa nộp bài này</div><div class="k-val" style="color:var(--danger)">${missingCnt}</div><div class="k-sub">${total ? Math.round(missingCnt*100/total) : 0}% sĩ số cần nhắc Zalo</div></div>
   `;
-  document.getElementById('tRosterProgLbl').textContent = `Tiến độ tham gia luyện tập lớp ${cls}: ${activeCnt}/${total} HS (${activePct}%)`;
-  document.getElementById('tRosterProgFill').style.width = activePct + '%';
-  document.getElementById('tRosterSyncBadge').textContent = !rosterObj ? '⚠️ Chưa có danh sách cho lớp này'
-    : (rosterObj._synced === 'local' ? '💾 Đang lưu cục bộ (Publish Rules v3 để lên Cloud)' : `☁️ Cập nhật: ${new Date(rosterObj.updatedAt).toLocaleString('vi-VN')}`);
+  document.getElementById('tRosterProgLbl').textContent = `Tiến độ nộp "${meta.title}" – Lớp ${cls}: ${submittedCnt}/${total} HS (${subPct}%)`;
+  document.getElementById('tRosterProgFill').style.width = subPct + '%';
+  document.getElementById('tRosterSyncBadge').textContent = !rosterObj ? '⚠️ Nhập danh sách lớp để hiện đủ HS chưa nộp'
+    : `☁️ Sổ lớp ${cls} (${names.length} HS) • Đã nộp: ${submittedCnt}/${total}`;
 
-  let filtered = records.filter(r => {
-    if (stFilter === 'NOT_STARTED' && r.status !== 'NOT_STARTED') return false;
-    if (stFilter === 'PRACTICED' && r.status !== 'PRACTICED') return false;
-    if (stFilter === 'DONE_EXAM' && r.status !== 'DONE_EXAM') return false;
-    if (stFilter === 'NO_EXAM' && r.status === 'DONE_EXAM') return false;
+  const filtered = records.filter(r => {
+    if (stFilter === 'NOT_SUBMITTED' && r.status !== 'NOT_SUBMITTED') return false;
+    if (stFilter === 'SUBMITTED' && r.status === 'NOT_SUBMITTED') return false;
+    if (stFilter === 'LATE' && r.status !== 'SUBMITTED_LATE') return false;
+    if (stFilter === 'PENDING_ESSAY' && !r.hasPendingEssay) return false;
     if (kw && !r.name.toLowerCase().includes(kw) && !normStudentName(r.name).includes(normStudentName(kw))) return false;
     return true;
   });
-  document.getElementById('tRosterSummaryHint').textContent = `Đang hiện ${filtered.length} / ${total} học sinh`;
+
+  document.getElementById('tRosterSummaryHint').textContent = `Đang hiện ${filtered.length} / ${total} học sinh (Đề: ${meta.title})`;
   const tbody = document.getElementById('tRosterTableBody');
-  if (!total) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--muted);">📋 Lớp <b>${esc(cls)}</b> chưa có danh sách học sinh.</td></tr>`;
-  else if (!filtered.length) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">🎉 Không có học sinh nào khớp bộ lọc trạng thái này!</td></tr>`;
-  else {
+
+  if (!total) {
+    if (unmatched.length) {
+      tbody.innerHTML = unmatched.map((u, idx) => {
+        const dtStr = u.submittedAt ? new Date(u.submittedAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
+        const icls = u.integrityScore >= 90 ? 'int-good' : (u.integrityScore >= 60 ? 'int-warn' : 'int-bad');
+        const safeSub = u.bestSub?.subId ? esc(u.bestSub.subId) : '';
+        const safeCk = u.bestSub?.cKey ? esc(u.bestSub.cKey) : esc(cls);
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><b>${esc(u.actualName)}</b> <span class="tag t-TH">Chưa có trong sổ</span></td>
+          <td><span class="tag ${u.late ? 't-TH' : 't-essay'}">${u.late ? '⏰ Đã nộp (Muộn)' : '🟢 Đã nộp'}</span>${u.hasPendingEssay ? ' <span class="tag status-chip-pending">⏳ Chờ chấm TL</span>' : ''}</td>
+          <td><b>${u.attempts} lượt</b>${u.codes.length ? `<div style="font-size:11px; color:var(--indigo);">${esc(u.codes.join(', '))}</div>` : ''}</td>
+          <td><b style="color:var(--primary);">${u.bestScore.toFixed(2)}đ</b></td>
+          <td><span class="int-pill ${icls}">${u.integrityScore}%</span></td>
+          <td style="font-size:12px; color:var(--muted);">${dtStr}</td>
+          <td>${safeSub ? `<button class="btn btn-outline btn-sm" onclick="openTeacherEssayModal('${safeCk}','${safeSub}')">📝 Xem bài</button>` : '—'}</td>
+        </tr>`;
+      }).join('');
+    } else {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--muted);">📋 Lớp <b>${esc(cls)}</b> chưa có danh sách học sinh và chưa có bài nộp cho đề này. Cô hãy dán danh sách lớp ở khung trên để điểm danh đầy đủ!</td></tr>`;
+    }
+  } else if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">🎉 Không có học sinh nào khớp bộ lọc trạng thái này!</td></tr>`;
+  } else {
     tbody.innerHTML = filtered.map(r => {
-      const badge = r.status === 'DONE_EXAM' ? `<span class="tag t-essay">🟢 Đã thi &amp; luyện</span>`
-        : (r.status === 'PRACTICED' ? `<span class="tag t-TH">🟡 Đã vào luyện tập</span>` : `<span class="tag t-VD">🔴 Chưa vào luyện</span>`);
-      const timeStr = r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
-      return `<tr style="${r.status==='NOT_STARTED' ? 'background:rgba(220,38,38,0.04);' : ''}">
-        <td>${r.idx + 1}</td><td><b>${esc(r.name)}</b></td><td>${badge}</td>
-        <td>${r.status === 'NOT_STARTED' ? '—' : `<b>${r.solvedCount}</b> / ${QUESTIONS.length}`}</td>
-        <td>${r.status === 'NOT_STARTED' ? '—' : `${r.xp} XP • 🔥${r.streak}`}</td>
-        <td>${r.bestExam !== null ? `<b>${r.attempts || 1} lượt</b> • <b style="color:var(--primary);">${r.bestExam.toFixed(2)}đ</b>` : '—'}</td>
+      const badge = r.status === 'NOT_SUBMITTED'
+        ? `<span class="tag t-VD">🔴 Chưa nộp</span>`
+        : (r.status === 'SUBMITTED_LATE'
+          ? `<span class="tag t-TH">⏰ Đã nộp (Muộn)</span>`
+          : `<span class="tag t-essay">🟢 Đã nộp</span>`);
+      const essayTag = r.hasPendingEssay ? ` <span class="tag status-chip-pending">⏳ Chờ chấm TL</span>` : '';
+      const timeStr = r.submittedAt ? new Date(r.submittedAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
+      const icls = r.integrityScore === null ? '' : (r.integrityScore >= 90 ? 'int-good' : (r.integrityScore >= 60 ? 'int-warn' : 'int-bad'));
+      const rowKey = `${cls}__${slugKey(r.name)}`;
+      const hasRow = !!_lastTeacherRowsMap?.[rowKey];
+      const safeSub = r.bestSub?.subId ? esc(r.bestSub.subId) : '';
+      const safeCk = r.bestSub?.cKey ? esc(r.bestSub.cKey) : esc(cls);
+      const ptsDetail = r.bestSub ? `<div style="font-size:10.8px; color:var(--muted);">P1:${Number(r.bestSub.p1||0).toFixed(2)} • P2:${Number(r.bestSub.p2||0).toFixed(2)} • P3:${Number(r.bestSub.p3||0).toFixed(2)} • P4:${Number(r.bestSub.p4||0).toFixed(2)}</div>` : '';
+      return `<tr style="${r.status==='NOT_SUBMITTED' ? 'background:rgba(220,38,38,0.045);' : ''}">
+        <td>${r.idx + 1}</td>
+        <td><b>${esc(r.name)}</b></td>
+        <td>${badge}${essayTag}</td>
+        <td>${r.attempts ? `<b>${r.attempts} lượt</b>${r.codes.length ? `<div style="font-size:11px; color:var(--indigo); font-weight:700;">🔐 ${esc(r.codes.join(', '))}</div>` : ''}` : '—'}</td>
+        <td>${r.bestScore !== null ? `<b style="color:var(--primary); font-size:14px;">${r.bestScore.toFixed(2)}đ</b>${ptsDetail}` : '—'}</td>
+        <td>${r.integrityScore !== null ? `<span class="int-pill ${icls}" ${hasRow ? `onclick="openIntegrityModal('${esc(rowKey)}')" title="Bấm xem biên bản trung thực"` : ''}>${r.integrityScore >= 90 ? '🟢' : (r.integrityScore >= 60 ? '🟡' : '🔴')} ${r.integrityScore}%</span>` : '—'}</td>
         <td style="font-size:12px; color:var(--muted);">${timeStr}</td>
-        <td><button class="btn btn-ghost btn-sm" onclick="removeRosterStudentAt(${r.idx})" title="Xóa khỏi danh sách lớp">✕</button></td>
+        <td>
+          <div class="btn-row" style="gap:4px;">
+            ${safeSub ? `<button class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:11.5px;" onclick="openTeacherEssayModal('${safeCk}','${safeSub}')">${r.hasPendingEssay ? '📝 Chấm TL' : '👁️ Bài làm'}</button>` : ''}
+            <button class="btn btn-ghost btn-sm" style="padding:3px 7px; font-size:11.5px;" onclick="removeRosterStudentAt(${r.idx})" title="Xóa khỏi danh sách lớp">✕</button>
+          </div>
+        </td>
       </tr>`;
     }).join('');
   }
+
   const unBox = document.getElementById('tRosterUnmatchedBox');
-  if (unmatched.length) {
-    const missingNames = records.filter(r => r.status === 'NOT_STARTED').map(r => r.name);
+  if (total && unmatched.length) {
+    const missingNames = records.filter(r => r.status === 'NOT_SUBMITTED').map(r => r.name);
     unBox.style.display = 'block';
-    unBox.innerHTML = `<div style="font-weight:800; color:var(--amber); margin-bottom:6px;">⚠️ Phát hiện ${unmatched.length} học sinh đã vào học lớp ${esc(cls)} nhưng tên chưa khớp Sổ danh sách:</div>
+    unBox.innerHTML = `<div style="font-weight:800; color:var(--amber); margin-bottom:6px;">⚠️ Phát hiện ${unmatched.length} học sinh đã nộp đề "${esc(meta.title)}" ở lớp ${esc(cls)} nhưng tên gõ chưa khớp Sổ danh sách:</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">${unmatched.map(u => {
         const sug = findBestRosterSuggestion(u.actualName, missingNames);
         const safeWrong = esc(u.actualName).replace(/'/g, "\\'"), safeSug = sug ? esc(sug).replace(/'/g, "\\'") : '', safeCls = esc(cls).replace(/'/g, "\\'");
         return `<span style="background:var(--surface); border:1px solid var(--border); padding:5px 10px; border-radius:9px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <b>${esc(u.actualName)}</b> (${u.xp} XP${u.subs.length ? `, ${u.bestExam.toFixed(2)}đ` : ''})
+          <b>${esc(u.actualName)}</b> (${u.bestScore.toFixed(2)}đ • ${u.attempts} lượt)
           ${sug ? `<button class="btn btn-emerald btn-sm" style="padding:2px 8px; font-size:11px;" onclick="repairStudentTypoToRoster('${safeCls}','${safeWrong}','${safeSug}')">🔗 Ghép về: ${esc(sug)}</button>` : ''}
           <button class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:11px;" onclick="quickAddRosterStudent('${safeWrong}')">+ Thêm vào sổ</button>
         </span>`;
       }).join('')}</div>`;
-  } else unBox.style.display = 'none';
+  } else {
+    unBox.style.display = 'none';
+  }
 }
+
 function copyRosterReminder(mode) {
-  const cls = getActiveRosterClass(), { records } = computeRosterAttendance(cls);
+  const cls = getActiveRosterClass();
+  const targetVal = document.getElementById('tRosterAssignSelect')?.value || 'GENERAL';
+  if (mode === 'GRADE_SUMMARY' || mode === 'GRADE_MISSING') {
+    const classes = getGradeWideRosterClasses();
+    if (!classes.length) { toast('⚠️ Chưa có lớp nào nạp danh sách sĩ số!'); return; }
+    const isAs = targetVal !== 'GENERAL';
+    const meta = getRosterTargetMeta(targetVal);
+    if (mode === 'GRADE_SUMMARY') {
+      const lines = [`📊 BÁO CÁO TIẾN ĐỘ TOÀN KHỐI – VẬT LÍ 10`, `📝 Mục điểm danh: ${meta.title}${meta.due ? ` (Hạn: ${meta.due})` : ''}`];
+      let tAll = 0, tDone = 0;
+      classes.forEach(c => {
+        if (isAs) {
+          const { records } = computeAssignmentAttendance(c, targetVal);
+          const done = records.filter(r => r.status !== 'NOT_SUBMITTED').length;
+          tAll += records.length; tDone += done;
+          lines.push(`• Lớp ${c}: ${done}/${records.length} HS đã nộp (${records.length ? Math.round(done*100/records.length) : 0}%) — Còn thiếu ${records.length - done} HS`);
+        } else {
+          const { records } = computeRosterAttendance(c);
+          const act = records.filter(r => r.status !== 'NOT_STARTED').length;
+          tAll += records.length; tDone += act;
+          lines.push(`• Lớp ${c}: ${act}/${records.length} HS đã tham gia (${records.length ? Math.round(act*100/records.length) : 0}%)`);
+        }
+      });
+      lines.push(`👉 TỔNG TOÀN KHỐI: ${tDone}/${tAll} HS (${tAll ? Math.round(tDone*100/tAll) : 0}%)`);
+      copyText(lines.join('\n'));
+      return;
+    }
+    const blocks = [`📌 DANH SÁCH CHƯA HOÀN THÀNH TOÀN KHỐI – VẬT LÍ 10\n📝 ${meta.title}${meta.due ? ` (Hạn: ${meta.due})` : ''}`];
+    let totMiss = 0;
+    classes.forEach(c => {
+      const recs = isAs ? computeAssignmentAttendance(c, targetVal).records : computeRosterAttendance(c).records;
+      const miss = isAs ? recs.filter(r => r.status === 'NOT_SUBMITTED') : recs.filter(r => r.status === 'NOT_STARTED');
+      if (miss.length) {
+        totMiss += miss.length;
+        blocks.push(`\n🏫 Lớp ${c} (${miss.length}/${recs.length} HS):\n` + miss.map((r, i) => `  ${i + 1}. ${r.name}`).join('\n'));
+      }
+    });
+    if (!totMiss) { toast('🎉 Tuyệt vời! 100% toàn khối đã hoàn thành!'); return; }
+    if (meta.link && isAs) blocks.push(`\n🔗 Link làm bài: ${meta.link}`);
+    copyText(blocks.join('\n'));
+    return;
+  }
+
+  if (mode === 'ASSIGN_MISSING' || mode === 'ASSIGN_DONE') {
+    const { meta, records } = computeAssignmentAttendance(cls, targetVal);
+    if (!records.length) { toast(`⚠️ Lớp ${cls} chưa có danh sách học sinh trong sổ lớp!`); return; }
+    if (mode === 'ASSIGN_MISSING') {
+      const missing = records.filter(r => r.status === 'NOT_SUBMITTED');
+      if (!missing.length) { toast(`🎉 Xuất sắc! 100% học sinh lớp ${cls} đã nộp bài "${meta.title}"!`); return; }
+      const header = `📌 ĐIỂM DANH NỘP BÀI VẬT LÍ 10 – LỚP ${cls}\n📝 Đề/Nhiệm vụ: ${meta.title}` +
+        (meta.due ? `\n⏰ Hạn hoàn thành: ${meta.due}` : '') +
+        `\n📊 Đã nộp: ${records.length - missing.length}/${records.length} HS • Hiện còn ${missing.length} bạn CHƯA NỘP bài:`;
+      const body = missing.map((r, i) => `${i + 1}. ${r.name}`).join('\n');
+      const footer = meta.link ? `\n🔗 Link làm bài trực tiếp: ${meta.link}\nCác em tranh thủ hoàn thành và nộp bài sớm để cô chấm nhé! 🌻` : `\nCác em tranh thủ vào Web App hoàn thành và nộp bài sớm nhé! 🌻`;
+      copyText(`${header}\n${body}${footer}`);
+      return;
+    }
+    const done = records.filter(r => r.status !== 'NOT_SUBMITTED');
+    if (!done.length) { toast(`ℹ️ Chưa có học sinh nào lớp ${cls} nộp bài này.`); return; }
+    const header = `✅ DANH SÁCH ĐÃ NỘP BÀI VẬT LÍ 10 – LỚP ${cls} (${done.length}/${records.length} HS)\n📝 Đề/Nhiệm vụ: ${meta.title}`;
+    const body = done.map((r, i) => `${i + 1}. ${r.name} — ${r.bestScore.toFixed(2)}đ${r.late ? ' (Nộp muộn)' : ''}${r.hasPendingEssay ? ' (Chờ GV chấm TL)' : ''}`).join('\n');
+    copyText(`${header}\n${body}`);
+    return;
+  }
+
+  const { records } = computeRosterAttendance(cls);
   if (!records.length) { toast('⚠️ Lớp này chưa có danh sách học sinh!'); return; }
   const target = mode === 'NOT_STARTED' ? records.filter(r => r.status === 'NOT_STARTED') : records.filter(r => r.status !== 'DONE_EXAM');
   if (!target.length) { toast(`🎉 Tuyệt vời! 100% học sinh lớp ${cls} đã hoàn thành!`); return; }
@@ -8601,8 +9849,75 @@ function copyRosterReminder(mode) {
     : `📌 NHẮC NHỞ THI THỬ VẬT LÍ 10 – LỚP ${cls}\nHiện còn ${target.length}/${records.length} bạn CHƯA hoàn thành bài Thi thử 45 phút:`;
   copyText(`${title}\n${target.map((r, i) => `${i + 1}. ${r.name}`).join('\n')}\nCác em tranh thủ vào ôn tập, làm bài và bấm "Đồng bộ GV" để cô ghi nhận tiến độ nhé! 🌻`);
 }
+
 function exportRosterAttendanceCSV() {
-  const cls = getActiveRosterClass(), { records } = computeRosterAttendance(cls);
+  const cls = getActiveRosterClass();
+  const targetVal = document.getElementById('tRosterAssignSelect')?.value || 'GENERAL';
+  if (cls === 'ALL_CLASSES') {
+    const classes = getGradeWideRosterClasses();
+    if (!classes.length) { toast('⚠️ Chưa có lớp nào nạp Sổ danh sách để xuất Excel!'); return; }
+    const isAs = targetVal !== 'GENERAL';
+    const meta = getRosterTargetMeta(targetVal);
+    const lines = isAs
+      ? [['Lop','STT','Ho va ten','De / Nhiem vu','Trang thai nop','So luot','Ma de','Diem cao nhat','Trung thuc (%)','Gio nop'].join(',')]
+      : [['Lop','STT','Ho va ten','Trang thai','So cau chinh phuc','Tong XP','So luot thi','Diem cao nhat','Cap nhat gan nhat'].join(',')];
+    const stMapAs = { SUBMITTED_ONTIME: 'Da nop dung han', SUBMITTED_LATE: 'Nop muon', NOT_SUBMITTED: 'Chua nop bai' };
+    const stMapGen = { DONE_EXAM: 'Da thi thu & luyen tap', PRACTICED: 'Da vao luyen tap', NOT_STARTED: 'Chua vao luyen tap' };
+    classes.forEach(c => {
+      if (isAs) {
+        computeAssignmentAttendance(c, targetVal).records.forEach(r => {
+          lines.push([`"${c}"`, r.idx+1, `"${r.name.replace(/"/g,'""')}"`, `"${meta.title.replace(/"/g,'""')}"`, `"${stMapAs[r.status]}"`, r.attempts, `"${r.codes.join('; ')}"`, r.bestScore!==null?r.bestScore.toFixed(2):'', r.integrityScore!==null?r.integrityScore:'', `"${r.submittedAt?new Date(r.submittedAt).toLocaleString('vi-VN'):''}"`].join(','));
+        });
+      } else {
+        computeRosterAttendance(c).records.forEach(r => {
+          lines.push([`"${c}"`, r.idx+1, `"${r.name.replace(/"/g,'""')}"`, `"${stMapGen[r.status]}"`, r.solvedCount, r.xp, r.attempts, r.bestExam!==null?r.bestExam.toFixed(2):'', `"${r.updatedAt?new Date(r.updatedAt).toLocaleString('vi-VN'):''}"`].join(','));
+        });
+      }
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `Diem_Danh_Toan_Khoi_${slugKey(meta.title).slice(0,24) || 'VL10'}_${todayStr()}.csv`;
+    a.click();
+    toast(`📥 Đã xuất Excel điểm danh Toàn Khối (${classes.length} lớp)!`);
+    return;
+  }
+
+  if (targetVal !== 'GENERAL') {
+    const { meta, records } = computeAssignmentAttendance(cls, targetVal);
+    if (!records.length) { toast(`⚠️ Lớp ${cls} chưa có danh sách học sinh để xuất Excel!`); return; }
+    const stMap = { SUBMITTED_ONTIME: 'Da nop dung han', SUBMITTED_LATE: 'Nop muon (sau han)', NOT_SUBMITTED: 'Chua nop bai' };
+    const lines = [['STT','Ho va ten','Lop','De / Nhiem vu','Trang thai nop','So luot','Ma de','Diem cao nhat','P1','P2','P3','P4','Trang thai Tu luan','Trung thuc (%)','Gio nop gan nhat'].join(',')];
+    records.forEach(r => {
+      const b = r.bestSub;
+      const esSt = r.status === 'NOT_SUBMITTED' ? '' : (r.hasPendingEssay ? 'Cho GV cham TL' : 'Da hoan tat');
+      lines.push([
+        r.idx + 1,
+        `"${r.name.replace(/"/g,'""')}"`,
+        `"${cls}"`,
+        `"${meta.title.replace(/"/g,'""')}"`,
+        `"${stMap[r.status]}"`,
+        r.attempts,
+        `"${r.codes.join('; ')}"`,
+        r.bestScore !== null ? r.bestScore.toFixed(2) : '',
+        b ? Number(b.p1 || 0).toFixed(2) : '',
+        b ? Number(b.p2 || 0).toFixed(2) : '',
+        b ? Number(b.p3 || 0).toFixed(2) : '',
+        b ? Number(b.p4 || 0).toFixed(2) : '',
+        `"${esSt}"`,
+        r.integrityScore !== null ? r.integrityScore : '',
+        `"${r.submittedAt ? new Date(r.submittedAt).toLocaleString('vi-VN') : ''}"`
+      ].join(','));
+    });
+    const safeFileTitle = slugKey(meta.title).slice(0, 32) || 'De_Giao';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `Diem_Danh_Nop_Bai_${cls}_${safeFileTitle}_${todayStr()}.csv`;
+    a.click();
+    toast(`📥 Đã xuất bảng điểm danh nộp bài "${meta.title}" lớp ${cls} (.CSV)!`);
+    return;
+  }
+
+  const { records } = computeRosterAttendance(cls);
   if (!records.length) { toast('⚠️ Lớp này chưa có danh sách để xuất Excel!'); return; }
   const statusMap = { DONE_EXAM: 'Da thi thu & luyen tap', PRACTICED: 'Da vao luyen tap (chua thi)', NOT_STARTED: 'Chua vao luyen tap' };
   const lines = [['STT','Ho va ten','Lop','Trang thai','So cau chinh phuc','Tong XP','Chuoi ngay','So luot thi','Diem cao nhat','Cap nhat gan nhat'].join(',')];
@@ -8632,6 +9947,7 @@ function exportTeacherCSV() {
 window.addEventListener('DOMContentLoaded', () => {
   loadLocalCmsCache();
   rebuildActiveData();
+  hydrateCmsCacheFromIDB();
   loadStu();
   updateMistakeBadges();
   updateOutboxBadge();
@@ -9772,9 +11088,9 @@ function updateRpStrokeCount() {
   if (el) el.textContent = String(RP.strokes.length);
 }
 
-function rotateRedPenBase() {
+async function rotateRedPenBase() {
   if (!RP.baseImg) return;
-  if (RP.strokes.length && !confirm('Xoay ảnh nền sẽ xóa các nét vẽ tạm hiện tại (để không lệch vị trí). Tiếp tục xoay?')) return;
+  if (RP.strokes.length && !(await uiConfirm('Xoay ảnh nền sẽ xóa các nét vẽ tạm hiện tại (để không lệch vị trí). Tiếp tục xoay?', { okText: 'Xoay ảnh' }))) return;
   RP.strokes = [];
   RP.rotDeg = (RP.rotDeg + 90) % 360;
   setupRedPenCanvasSize();
@@ -9789,11 +11105,11 @@ function undoRedPen() {
   renderRedPenCanvas();
 }
 
-function clearRedPen() {
+async function clearRedPen() {
   if (!RP.strokes.length) {
     // Also offer resetting back to original un-annotated student image if opened on an already annotated image
     const origSrc = _teActiveSub?.essayData?.[RP.essayIdx]?.photos?.[RP.photoIdx];
-    if (origSrc && RP.baseImg && RP.baseImg.src !== origSrc && confirm('Khôi phục lại ảnh bài làm GỐC chưa có nét chấm đỏ trước đó?')) {
+    if (origSrc && RP.baseImg && RP.baseImg.src !== origSrc && await uiConfirm('Khôi phục lại ảnh bài làm GỐC chưa có nét chấm đỏ trước đó?', { okText: 'Khôi phục ảnh gốc' })) {
       const img = new Image();
       img.onload = () => { RP.baseImg = img; RP.rotDeg = 0; setupRedPenCanvasSize(); renderRedPenCanvas(); };
       img.src = origSrc;
@@ -10691,7 +12007,7 @@ async function aiGenerateMissingMatrixQuestions() {
   const batches = [];
   for (let i = 0; i < toGen.length; i += 2) batches.push(toGen.slice(i, i + 2));
 
-  if (!confirm(`AI sẽ biên soạn bổ sung câu hỏi Vật lí 10 chuẩn GDPT 2018 & CV 7991 cho ${toGen.length} ô Ma trận còn thiếu (chia ${batches.length} lượt nhỏ để đảm bảo JSON sắc nét & an toàn qua Netlify Proxy) rồi nạp thẳng vào Kho CMS.\n\nTiếp tục?`)) return;
+  if (!(await uiConfirm(`AI sẽ biên soạn bổ sung câu hỏi Vật lí 10 chuẩn GDPT 2018 & CV 7991 cho ${toGen.length} ô Ma trận còn thiếu (chia ${batches.length} lượt nhỏ để đảm bảo JSON sắc nét & an toàn qua Netlify Proxy) rồi nạp thẳng vào Kho CMS.\n\nTiếp tục?`, { title: '✨ AI Sinh câu bổ sung theo Ma trận', okText: 'Sinh câu ngay' }))) return;
 
   const logEl = document.getElementById('mxAiGenLog');
   if (logEl) { logEl.style.display = 'block'; logEl.innerHTML = `⏳ <b>Đang biên soạn đợt 1 / ${batches.length}...</b>`; }
@@ -11010,18 +12326,21 @@ function renderMatrixPublishedList() {
   box.innerHTML = items.map(a => {
     const link = `${baseUrl}?assign=${encodeURIComponent(a.id)}`;
     const sm = a.summary || {};
+    const subCnt = countUniqueStudentsForTarget('ASSIGN:' + a.id);
+    const safeCls = esc(a.cls || '').replace(/'/g, "\\'");
     return `<div style="padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; margin-bottom:9px; background:var(--surface-alt);">
       <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
         <b style="color:var(--indigo);">${esc(a.title)}</b>
-        <span class="tag t-comp">${esc(a.cls)} • ${a.matrixConfig?.durationMin||45}p</span>
+        <span class="tag t-comp">${esc(a.cls)} • ${a.matrixConfig?.durationMin||45}p • ✅ ${subCnt} HS nộp</span>
       </div>
       <div style="font-size:11.6px; color:var(--muted); margin:4px 0;">
         ${sm.totalQ||'?'} câu (TN:${sm.cP1||0} • ĐS:${sm.cP2||0} • TLN:${sm.cP3||0} • TL:${sm.cP4||0}) &bull; NB ${sm.pctNB||0}% – TH ${sm.pctTH||0}% – VD ${sm.pctVD||0}% &bull; ${a.matrixConfig?.uniqueMode==='REROLL'?'🎲 Sinh mã mới mỗi lượt':'🔐 1 HS = 1 Mã đề cố định'}
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(link)}')">📋 Copy Link Zalo</button>
+        <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${esc(a.id)}','${safeCls}')">📋 Điểm danh nộp bài</button>
+        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(link)}')">🔗 Copy Link Zalo</button>
         <button class="btn btn-outline btn-sm" onclick="loadPublishedMatrixIntoEditor('${esc(a.id)}')">✏️ Nạp lại vào bảng</button>
-        <button class="btn btn-amber btn-sm" onclick="previewMatrixClassCodes('${esc(a.id)}')">📋 Mã đề lớp</button>
+        <button class="btn btn-amber btn-sm" onclick="previewMatrixClassCodes('${esc(a.id)}')">🔐 Mã đề lớp</button>
         <button class="btn btn-danger btn-sm" onclick="deleteMatrixBlueprintExam('${esc(a.id)}')">🗑️</button>
       </div>
     </div>`;
