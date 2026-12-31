@@ -409,6 +409,7 @@ body.dark .opt-btn.is-wrong { color: #FCA5A5; }
   .guide-card .guide-body { display: block !important; }
   textarea { display: none !important; }
   .print-textarea-mirror { display: block !important; }
+  body.print-hide-integrity .t-col-integrity { display: none !important; }
 }
 
 /* === V3 UPGRADES: MOBILE 5-TAB NAV, MODALS, CMS & INTEGRITY === */
@@ -1418,6 +1419,10 @@ body.dark .resub-badge { background: #2E1065; color: #DDD6FE; border-color: #7C3
           <button class="btn btn-primary btn-sm" onclick="loadTeacherData()">🔄 Tải dữ liệu mới nhất</button>
           <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal()">🖨️ In PDF Sổ điểm lớp</button>
           <button class="btn btn-emerald btn-sm" onclick="exportTeacherCSV()">📥 Xuất Excel (.CSV)</button>
+          <label id="tPdfIntegrityPill" class="resub-toggle-pill is-on" style="padding:5px 10px; font-size:12px;" title="Tick để in hoặc bỏ tick để ẩn chỉ số Trung thực (%) trên tất cả các bản in PDF">
+            <input type="checkbox" id="tPdfShowIntegrity" checked onchange="setPdfShowIntegrityPref(this.checked)">
+            🛡️ In trung thực (PDF)
+          </label>
           <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('teacher')">🖨️ In Báo cáo</button>
           <button class="btn btn-danger btn-sm" onclick="teacherSignOut()">🚪 Đăng xuất</button>
         </div>
@@ -1485,7 +1490,7 @@ body.dark .resub-badge { background: #2E1065; color: #DDD6FE; border-color: #7C3
             <thead>
               <tr>
                 <th>#</th><th>Họ và tên</th><th>Lớp</th><th>Lượt thi</th><th>Lần 1</th>
-                <th>Cao nhất</th><th>Tiến bộ (Δ)</th><th>🛡️ Trung thực</th><th>XP / Streak</th><th>Mã xác thực</th><th>Thao tác</th>
+                <th>Cao nhất</th><th>Tiến bộ (Δ)</th><th class="t-col-integrity">🛡️ Trung thực</th><th>XP / Streak</th><th>Mã xác thực</th><th>Thao tác</th>
               </tr>
             </thead>
             <tbody id="tStudentTableBody"></tbody>
@@ -2249,6 +2254,10 @@ body.dark .resub-badge { background: #2E1065; color: #DDD6FE; border-color: #7C3
       <div id="teModalLiveTotal" style="font-size:15px; font-weight:900; color:var(--primary);"></div>
       <div class="btn-row">
         <button class="btn btn-ghost" onclick="closeModal('teacherEssayModal')">Đóng</button>
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--primary); cursor:pointer; background:var(--primary-soft); padding:6px 10px; border-radius:9px; border:1px solid var(--primary);" title="Tick để in hoặc bỏ tick để ẩn chỉ số Trung thực trên phiếu PDF trả học sinh">
+          <input type="checkbox" id="tePdfShowIntegrity" style="width:auto;" checked onchange="setPdfShowIntegrityPref(this.checked)">
+          🛡️ In trung thực
+        </label>
         <button type="button" class="btn btn-indigo" onclick="printTeacherEssaySinglePDF()">🖨️ In PDF trả HS</button>
         <button type="button" id="btnTeSaveReturn" class="btn btn-primary" onclick="saveTeacherEssayReview(false)">💾 Lưu &amp; Trả bài</button>
         <button type="button" id="btnTeSaveNext" class="btn btn-emerald" onclick="saveTeacherEssayReview(true)">💾 Lưu &amp; Chấm em kế tiếp ⏭️</button>
@@ -2488,6 +2497,7 @@ body.dark .resub-badge { background: #2E1065; color: #DDD6FE; border-color: #7C3
       <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptAvg" style="width:auto;" checked onchange="renderGradebookPreview()"> 📊 Hiện cột Đã nộp &amp; ĐTB</label>
       <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptNote" style="width:auto;" checked onchange="renderGradebookPreview()"> 🏷️ Hiện ghi chú (Muộn / Chờ chấm TL)</label>
       <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptSummary" style="width:auto;" checked onchange="renderGradebookPreview()"> 📈 Hiện thống kê cuối trang &amp; chữ ký GV</label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--indigo);"><input type="checkbox" id="gbOptIntegrity" style="width:auto;" checked onchange="setPdfShowIntegrityPref(this.checked)"> 🛡️ In cột chỉ số Trung thực (%)</label>
     </div>
 
     <div id="gbPreviewMeta" style="font-size:12.4px; color:var(--muted); font-weight:700;"></div>
@@ -3445,6 +3455,8 @@ function goTab(id) {
 /* ==================== PRINT A4 SAFE DOM-SWAP ==================== */
 function chuanBiBanIn(mode) {
   if (mode === 'guide') toggleAllGuides(true);
+  const hideInt = (mode === 'teacher') && !getPdfShowIntegrityPref();
+  document.body.classList.toggle('print-hide-integrity', hideInt);
   document.querySelectorAll('.print-textarea-mirror').forEach(e => e.remove());
   document.querySelectorAll('textarea').forEach(ta => {
     const mir = document.createElement('div');
@@ -3452,7 +3464,9 @@ function chuanBiBanIn(mode) {
     mir.textContent = ta.value.trim() || '(Học sinh làm trên giấy nháp)';
     ta.insertAdjacentElement('afterend', mir);
   });
-  setTimeout(() => { window.print(); }, 180);
+  const cleanupPrintCls = () => { document.body.classList.remove('print-hide-integrity'); };
+  window.addEventListener('afterprint', cleanupPrintCls, { once: true });
+  setTimeout(() => { window.print(); setTimeout(cleanupPrintCls, 1500); }, 180);
 }
 
 /* ==================== CMS HYBRID OVERLAY & MERGE ENGINE ==================== */
@@ -7354,7 +7368,7 @@ function renderTeacherOverview() {
     <div class="kpi"><div class="k-lbl">Học sinh tham gia</div><div class="k-val">${rows.length}</div><div class="k-sub">${teacherCache.submissions.length} tổng lượt thi</div></div>
     <div class="kpi" style="border-top-color:var(--emerald)"><div class="k-lbl">Điểm TB (cao nhất)</div><div class="k-val" style="color:var(--emerald)">${avg}</div><div class="k-sub">Tỉ lệ Giỏi (≥8,0đ): ${goodPct}%</div></div>
     <div class="kpi" style="border-top-color:var(--amber)"><div class="k-lbl">HS tiến bộ (Δ &gt; 0)</div><div class="k-val" style="color:var(--amber)">${rows.filter(r=>r.delta>0).length}</div><div class="k-sub">So với lần thi đầu tiên</div></div>
-    <div class="kpi" style="border-top-color:var(--danger)"><div class="k-lbl">🛡️ Cảnh báo trung thực</div><div class="k-val" style="color:var(--danger)">${redWarn} <span style="font-size:14px; color:var(--amber);">(${yelWarn} lưu ý)</span></div><div class="k-sub">Bấm vào huy hiệu % để xem bằng chứng</div></div>
+    <div class="kpi t-col-integrity" style="border-top-color:var(--danger)"><div class="k-lbl">🛡️ Cảnh báo trung thực</div><div class="k-val" style="color:var(--danger)">${redWarn} <span style="font-size:14px; color:var(--amber);">(${yelWarn} lưu ý)</span></div><div class="k-sub">Bấm vào huy hiệu % để xem bằng chứng</div></div>
   `;
 
   const tbody = document.getElementById('tStudentTableBody');
@@ -7373,7 +7387,7 @@ function renderTeacherOverview() {
       <td>${r.first !== null ? r.first.toFixed(2) : '—'}</td>
       <td><b style="color:var(--primary);">${r.best !== null ? r.best.toFixed(2) : '—'}</b></td>
       <td>${r.attempts < 2 ? '—' : `<span class="${r.delta>=0?'delta-up':'delta-down'}">${r.delta>=0?'+':''}${r.delta.toFixed(2)}</span>`}</td>
-      <td><button class="int-pill ${icls}" onclick="openIntegrityModal('${esc(r.rowKey)}')" title="Điểm trung thực bài thi gần nhất${r.minExamIntegrity < r.integrityScore ? ' • Thấp nhất các lượt: ' + r.minExamIntegrity + '%' : ''}. Bấm để xem chi tiết từng bài!">${iico} ${r.integrityScore}% ${r.activeWarnCount?`(${r.activeWarnCount})`:''}</button>${r.minExamIntegrity < 90 && r.minExamIntegrity < r.integrityScore ? `<div style="font-size:10.5px; color:var(--amber); font-weight:700;">Min: ${r.minExamIntegrity}%</div>` : ''}${r.practiceEv?.length ? `<div style="font-size:10.5px; color:var(--indigo); font-weight:700;" title="Cảnh báo tốc độ ở tab Luyện tập (không trừ vào điểm phòng thi)">⚡ Luyện: ${r.practiceEv.length}</div>` : ''}</td>
+      <td class="t-col-integrity"><button class="int-pill ${icls}" onclick="openIntegrityModal('${esc(r.rowKey)}')" title="Điểm trung thực bài thi gần nhất${r.minExamIntegrity < r.integrityScore ? ' • Thấp nhất các lượt: ' + r.minExamIntegrity + '%' : ''}. Bấm để xem chi tiết từng bài!">${iico} ${r.integrityScore}% ${r.activeWarnCount?`(${r.activeWarnCount})`:''}</button>${r.minExamIntegrity < 90 && r.minExamIntegrity < r.integrityScore ? `<div style="font-size:10.5px; color:var(--amber); font-weight:700;">Min: ${r.minExamIntegrity}%</div>` : ''}${r.practiceEv?.length ? `<div style="font-size:10.5px; color:var(--indigo); font-weight:700;" title="Cảnh báo tốc độ ở tab Luyện tập (không trừ vào điểm phòng thi)">⚡ Luyện: ${r.practiceEv.length}</div>` : ''}</td>
       <td>${r.xp} XP • 🔥${r.streak}</td>
       <td><code style="font-size:11px;">${esc(r.verifyCode)}</code></td>
       <td><div class="btn-row" style="gap:4px; flex-wrap:nowrap;">
@@ -10995,7 +11009,7 @@ function renderTeacherRoster() {
   if (metaBox) {
     metaBox.innerHTML = `${meta.due ? `⏰ Hạn nộp: <b>${esc(meta.due)}</b> • ` : ''}${meta.link && meta.mode === 'ASSIGN' ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:11.5px;" onclick="copyText('${esc(meta.link)}')">🔗 Copy Link bài giao</button>` : ''}`;
   }
-  if (thead) thead.innerHTML = `<tr><th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái nộp bài</th><th>Lượt / Mã đề</th><th>Điểm cao nhất</th><th>🛡️ Trung thực</th><th>Giờ nộp gần nhất</th><th>Thao tác</th></tr>`;
+  if (thead) thead.innerHTML = `<tr><th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái nộp bài</th><th>Lượt / Mã đề</th><th>Điểm cao nhất</th><th class="t-col-integrity">🛡️ Trung thực</th><th>Giờ nộp gần nhất</th><th>Thao tác</th></tr>`;
   if (actionBar) actionBar.innerHTML = `
     <button class="btn btn-primary btn-sm" style="background:#00695C;" onclick="printTargetFeedbackPDF('${escJsAttr(targetVal)}','${escJsAttr(cls)}')">🖨️ In PDF kèm nhận xét GV</button>
     <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal('${escJsAttr(cls)}')">🖨️ In PDF Sổ điểm nhiều cột</button>
@@ -11040,7 +11054,7 @@ function renderTeacherRoster() {
           <td><span class="tag ${u.late ? 't-TH' : 't-essay'}">${u.late ? '⏰ Đã nộp (Muộn)' : '🟢 Đã nộp'}</span>${u.hasPendingEssay ? ' <span class="tag status-chip-pending">⏳ Chờ chấm TL</span>' : ''}</td>
           <td><b>${u.attempts} lượt</b>${u.codes.length ? `<div style="font-size:11px; color:var(--indigo);">${esc(u.codes.join(', '))}</div>` : ''}</td>
           <td><b style="color:var(--primary);">${u.bestScore.toFixed(2)}đ</b></td>
-          <td><span class="int-pill ${icls}">${u.integrityScore}%</span></td>
+          <td class="t-col-integrity"><span class="int-pill ${icls}">${u.integrityScore}%</span></td>
           <td style="font-size:12px; color:var(--muted);">${dtStr}</td>
           <td>${safeSub ? `<button class="btn btn-outline btn-sm" onclick="openTeacherEssayModal('${safeCk}','${safeSub}')">📝 Xem bài</button>` : '—'}</td>
         </tr>`;
@@ -11071,7 +11085,7 @@ function renderTeacherRoster() {
         <td>${badge}${essayTag}${r.misfiledFrom ? ` <span class="tag t-TH" title="HS quên đổi lớp nên bài nộp đang nằm ở lớp ${esc(r.misfiledFrom)}">⚠️ Nộp nhầm ${esc(r.misfiledFrom)}</span>` : ''}${r.bestSub?.pinVerified ? ' <span class="tag t-NB" title="Đã xác thực Mã PIN 4 số cá nhân">🔐 PIN✓</span>' : ''}</td>
         <td>${r.attempts ? `<b>${r.attempts} lượt</b>${r.codes.length ? `<div style="font-size:11px; color:var(--indigo); font-weight:700;">🔐 ${esc(r.codes.join(', '))}</div>` : ''}` : '—'}</td>
         <td>${r.bestScore !== null ? `<b style="color:var(--primary); font-size:14px;">${r.bestScore.toFixed(2)}đ</b>${ptsDetail}` : '—'}</td>
-        <td>${r.integrityScore !== null ? `<span class="int-pill ${icls}" ${hasRow ? `onclick="openIntegrityModal('${esc(rowKey)}')" title="Bấm xem biên bản trung thực"` : ''}>${r.integrityScore >= 90 ? '🟢' : (r.integrityScore >= 60 ? '🟡' : '🔴')} ${r.integrityScore}%</span>` : '—'}</td>
+        <td class="t-col-integrity">${r.integrityScore !== null ? `<span class="int-pill ${icls}" ${hasRow ? `onclick="openIntegrityModal('${esc(rowKey)}')" title="Bấm xem biên bản trung thực"` : ''}>${r.integrityScore >= 90 ? '🟢' : (r.integrityScore >= 60 ? '🟡' : '🔴')} ${r.integrityScore}%</span>` : '—'}</td>
         <td style="font-size:12px; color:var(--muted);">${timeStr}</td>
         <td>
           <div class="btn-row" style="gap:4px;">
@@ -12195,6 +12209,8 @@ async function openTeacherEssayModal(cKey, subId) {
       </div>
     </div>
   `;
+  const teIntChk = document.getElementById('tePdfShowIntegrity');
+  if (teIntChk) teIntChk.checked = getPdfShowIntegrityPref();
   updateTeacherEssayLiveTotal();
   document.getElementById('teacherEssayModal').classList.add('open');
   typeset(body);
@@ -14676,6 +14692,8 @@ function openGradebookPdfModal(preferredCls = '') {
   }).join('');
   sel.value = pick;
 
+  const gbIntEl = document.getElementById('gbOptIntegrity');
+  if (gbIntEl) gbIntEl.checked = getPdfShowIntegrityPref();
   populateGradebookColumnsUI();
   modal.classList.add('open');
   renderGradebookPreview();
@@ -14797,7 +14815,7 @@ function buildGradebookMatrixData() {
           misfiledFrom = normClassKey(mis[0].studentClass || mis[0].cKey);
         }
       }
-      if (!matched.length) return { submitted: false, score: null, attempts: 0, late: false, pendingEssay: false, code: '', misfiledFrom: '' };
+      if (!matched.length) return { submitted: false, score: null, integrity: null, attempts: 0, late: false, pendingEssay: false, code: '', misfiledFrom: '' };
       const picked = pickSubByRule(matched, scoreRule);
       const firstSub = matched.slice().sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0))[0];
       const sc = Number(picked?.score || 0);
@@ -14811,9 +14829,13 @@ function buildGradebookMatrixData() {
       if (pendingEssay) colStats[ci].pendingEssay++;
       if (sc >= 8) colStats[ci].ge8++;
       if (sc < 5) colStats[ci].lt5++;
+      const intVal = picked?.integrityScore !== undefined && picked?.integrityScore !== null
+        ? Math.max(0, Math.min(100, Math.round(Number(picked.integrityScore))))
+        : 100;
       return {
         submitted: true,
         score: sc,
+        integrity: intVal,
         attempts: matched.length,
         late,
         pendingEssay,
@@ -14827,7 +14849,10 @@ function buildGradebookMatrixData() {
       if (avgRule === 'ALL_ZERO') avg = sumSubmitted / cols.length;
       else if (doneCnt > 0) avg = sumSubmitted / doneCnt;
     }
-    return { ...st, cells, doneCnt, avg };
+    const intVals = cells.filter(c => c.submitted && c.integrity !== null).map(c => c.integrity);
+    const avgIntegrity = intVals.length ? Math.round(intVals.reduce((a, b) => a + b, 0) / intVals.length) : null;
+    const minIntegrity = intVals.length ? Math.min(...intVals) : null;
+    return { ...st, cells, doneCnt, avg, avgIntegrity, minIntegrity };
   });
 
   // Overall grade distribution based on row averages
@@ -14843,13 +14868,28 @@ function buildGradebookMatrixData() {
   const totalExpected = rows.length * cols.length;
   const totalDone = rows.reduce((s, r) => s + r.doneCnt, 0);
 
+  const validInts = rows.filter(r => r.avgIntegrity !== null).map(r => r.avgIntegrity);
+  const overallIntegrity = validInts.length ? Math.round(validInts.reduce((a, b) => a + b, 0) / validInts.length) : null;
   return {
     cls, scoreRule, avgRule, hasRoster,
     cols, rows, colStats,
-    overallAvg, dist,
+    overallAvg, overallIntegrity, dist,
     totalExpected, totalDone,
     completionPct: totalExpected ? Math.round(totalDone * 100 / totalExpected) : 0
   };
+}
+
+function gbIntegrityCssClass(val, useColor) {
+  if (!useColor || val === null || !Number.isFinite(val)) return '';
+  if (val >= 90) return 'gb-sc-hi';
+  if (val >= 60) return 'gb-sc-mid';
+  return 'gb-sc-low';
+}
+function gbIntegrityInlineBg(val, useColor) {
+  if (!useColor || val === null || !Number.isFinite(val)) return '';
+  if (val >= 90) return 'background:#D1FAE5;color:#065F46;font-weight:800;';
+  if (val >= 60) return 'background:#FEF3C7;color:#92400E;font-weight:800;';
+  return 'background:#FEE2E2;color:#991B1B;font-weight:800;';
 }
 
 function gbScoreCssClass(sc, useColor) {
@@ -14882,6 +14922,7 @@ function renderGradebookPreview() {
   const useColor = !!document.getElementById('gbOptColor')?.checked;
   const showAvg = !!document.getElementById('gbOptAvg')?.checked;
   const showNote = !!document.getElementById('gbOptNote')?.checked;
+  const showIntegrity = !!document.getElementById('gbOptIntegrity')?.checked;
 
   if (!data.cols.length) {
     if (metaEl) metaEl.textContent = `⚠️ Cô hãy tick chọn ít nhất 1 cột điểm bài giao ở mục 5 để xem trước và in PDF.`;
@@ -14925,6 +14966,7 @@ function renderGradebookPreview() {
       ${scoreCells}
       ${showAvg ? `<td><b style="color:${r.doneCnt===data.cols.length?'var(--emerald)':'var(--amber)'};">${doneRatio}</b></td>` : ''}
       ${showAvg ? `<td class="${avgCls}">${r.avg !== null ? r.avg.toFixed(2) : '—'}</td>` : ''}
+      ${showIntegrity ? `<td class="${gbIntegrityCssClass(r.avgIntegrity, useColor)}">${r.avgIntegrity !== null ? `${r.avgIntegrity}%${r.minIntegrity !== null && r.minIntegrity < r.avgIntegrity && r.minIntegrity < 90 ? `<div style="font-size:9.5px; opacity:0.85;">Min ${r.minIntegrity}%</div>` : ''}` : '—'}</td>` : ''}
     </tr>`;
   }).join('');
 
@@ -14942,6 +14984,7 @@ function renderGradebookPreview() {
         ${headCols}
         ${showAvg ? '<th style="width:68px;">Đã nộp</th>' : ''}
         ${showAvg ? '<th style="width:68px;">ĐTB</th>' : ''}
+        ${showIntegrity ? '<th style="width:74px;">🛡️ Trung thực</th>' : ''}
       </tr>
     </thead>
     <tbody>${bodyRows}</tbody>
@@ -14951,14 +14994,15 @@ function renderGradebookPreview() {
         ${footCols}
         ${showAvg ? `<td style="background:var(--primary-soft); font-weight:800; color:var(--primary);">${data.completionPct}%</td>` : ''}
         ${showAvg ? `<td style="background:var(--primary-soft); font-weight:900; color:var(--primary);">${data.overallAvg !== null ? data.overallAvg.toFixed(2) : '—'}</td>` : ''}
+        ${showIntegrity ? `<td style="background:var(--primary-soft); font-weight:800; color:var(--primary);">${data.overallIntegrity !== null ? data.overallIntegrity + '%' : '—'}</td>` : ''}
       </tr>
     </tfoot>
   </table>`;
 }
 
 function buildGradebookPrintableDocument(data, opts) {
-  const { useColor, showAvg, showNote, showSummary, orient } = opts;
-  const isLand = orient === 'LANDSCAPE' || (orient === 'AUTO' && data.cols.length >= 4);
+  const { useColor, showAvg, showNote, showSummary, showIntegrity = true, orient } = opts;
+  const isLand = orient === 'LANDSCAPE' || (orient === 'AUTO' && (data.cols.length + (showIntegrity ? 1 : 0)) >= 4);
   const pageSizeCss = isLand ? 'A4 landscape' : 'A4 portrait';
   const compactFont = data.cols.length >= 7 ? '10px' : (data.cols.length >= 5 ? '11px' : '12px');
   const ruleLblMap = { BEST: 'Điểm cao nhất', LATEST: 'Lần nộp gần nhất', FIRST: 'Lần nộp đầu tiên' };
@@ -14991,6 +15035,7 @@ function buildGradebookPrintableDocument(data, opts) {
       ${cellsHtml}
       ${showAvg ? `<td><b>${r.doneCnt}/${data.cols.length}</b></td>` : ''}
       ${showAvg ? `<td style="${avgSt}">${r.avg !== null ? r.avg.toFixed(2) : '—'}</td>` : ''}
+      <td class="col-integrity" style="${gbIntegrityInlineBg(r.avgIntegrity, useColor)}">${r.avgIntegrity !== null ? `${r.avgIntegrity}%${r.minIntegrity !== null && r.minIntegrity < r.avgIntegrity && r.minIntegrity < 90 ? `<div class="cell-note">Min ${r.minIntegrity}%</div>` : ''}` : '—'}</td>
     </tr>`;
   }).join('');
 
@@ -15081,18 +15126,23 @@ function buildGradebookPrintableDocument(data, opts) {
       .ck-low { background: #FEE2E2; color: #991B1B; }
       .ck-ms { background: #FEF2F2; color: #B91C1C; }
       .sign-box { width: 220px; text-align: center; font-size: 11.5px; flex-shrink: 0; }
+      body.hide-integrity .col-integrity { display: none !important; }
       @media print {
         .toolbar { display: none !important; }
         .sheet { padding: 0; max-width: none; }
       }
     </style>
-  </head><body>
+  </head><body class="${showIntegrity ? '' : 'hide-integrity'}">
     <div class="toolbar">
       <div>
         <b style="color:#004D40; font-size:13.5px;">📄 BẢN XEM IN PDF A4 – SỔ ĐIỂM LỚP ${esc(data.cls)} (${data.rows.length} HS × ${data.cols.length} cột bài giao)</b>
         <div style="font-size:11.5px; color:#334155;">Mẹo lưu PDF đẹp: Bấm <b>In / Lưu PDF</b> → Đích: <b>Lưu dưới dạng PDF</b> → Tùy chọn khác: tick <b>Đồ họa nền (Background graphics)</b>.</div>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#004D40; cursor:pointer; background:#fff; padding:5px 9px; border-radius:7px; border:1px solid #99F6E4;">
+          <input type="checkbox" style="width:auto;" ${showIntegrity ? 'checked' : ''} onchange="document.body.classList.toggle('hide-integrity', !this.checked)">
+          🛡️ In chỉ số trung thực
+        </label>
         <button class="tbtn tbtn-p" onclick="window.print()">🖨️ In / Lưu thành PDF ngay</button>
       </div>
     </div>
@@ -15121,6 +15171,7 @@ function buildGradebookPrintableDocument(data, opts) {
             ${headCols}
             ${showAvg ? '<th style="width:52px;">Đã nộp</th>' : ''}
             ${showAvg ? '<th style="width:52px;">ĐTB</th>' : ''}
+            <th class="col-integrity" style="width:56px;">Trung thực</th>
           </tr>
         </thead>
         <tbody>${bodyRows}</tbody>
@@ -15130,6 +15181,7 @@ function buildGradebookPrintableDocument(data, opts) {
             ${footCols}
             ${showAvg ? `<td>${data.completionPct}%</td>` : ''}
             ${showAvg ? `<td>${data.overallAvg !== null ? data.overallAvg.toFixed(2) : '—'}</td>` : ''}
+            <td class="col-integrity">${data.overallIntegrity !== null ? data.overallIntegrity + '%' : '—'}</td>
           </tr>
         </tfoot>
       </table>
@@ -15149,6 +15201,7 @@ function printGradebookPDF() {
     showAvg: !!document.getElementById('gbOptAvg')?.checked,
     showNote: !!document.getElementById('gbOptNote')?.checked,
     showSummary: !!document.getElementById('gbOptSummary')?.checked,
+    showIntegrity: !!document.getElementById('gbOptIntegrity')?.checked,
     orient: document.getElementById('gbPaperOrient')?.value || 'AUTO'
   };
   const docHtml = buildGradebookPrintableDocument(data, opts);
@@ -15171,7 +15224,8 @@ function exportGradebookStyledExcel() {
 
   const useColor = !!document.getElementById('gbOptColor')?.checked;
   const showAvg = !!document.getElementById('gbOptAvg')?.checked;
-  const totalCols = 2 + data.cols.length + (showAvg ? 2 : 0);
+  const showIntegrity = !!document.getElementById('gbOptIntegrity')?.checked;
+  const totalCols = 2 + data.cols.length + (showAvg ? 2 : 0) + (showIntegrity ? 1 : 0);
 
   const headCols = data.cols.map((c, idx) =>
     `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;text-align:center;mso-number-format:'\\@';">B${idx + 1}: ${esc(c.title)}</th>`
@@ -15193,6 +15247,7 @@ function exportGradebookStyledExcel() {
       ${cells}
       ${showAvg ? `<td style="border:1px solid #CBD5E1;text-align:center;background:${zBg};font-weight:bold;mso-number-format:'\\@';">${r.doneCnt}/${data.cols.length}</td>` : ''}
       ${showAvg ? `<td style="border:1px solid #CBD5E1;text-align:center;mso-number-format:'0.00';${avgSt}">${r.avg !== null ? r.avg.toFixed(2) : ''}</td>` : ''}
+      ${showIntegrity ? `<td style="border:1px solid #CBD5E1;text-align:center;${gbIntegrityInlineBg(r.avgIntegrity, useColor) || `background:${zBg};`}">${r.avgIntegrity !== null ? r.avgIntegrity + '%' : ''}</td>` : ''}
     </tr>`;
   }).join('');
 
@@ -15213,6 +15268,7 @@ function exportGradebookStyledExcel() {
           ${headCols}
           ${showAvg ? `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;">Đã nộp</th>` : ''}
           ${showAvg ? `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;">ĐTB</th>` : ''}
+          ${showIntegrity ? `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;">Trung thực</th>` : ''}
         </tr>
         ${bodyRows}
         <tr>
@@ -15220,6 +15276,7 @@ function exportGradebookStyledExcel() {
           ${footCols}
           ${showAvg ? `<td style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:center;">${data.completionPct}%</td>` : ''}
           ${showAvg ? `<td style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:center;mso-number-format:'0.00';">${data.overallAvg !== null ? data.overallAvg.toFixed(2) : ''}</td>` : ''}
+          ${showIntegrity ? `<td style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:center;">${data.overallIntegrity !== null ? data.overallIntegrity + '%' : ''}</td>` : ''}
         </tr>
       </table>
     </body></html>`;
@@ -15244,17 +15301,25 @@ function _getFeedbackTeacherSign() {
     : (teacherAuth?.email || 'Giáo viên bộ môn');
 }
 
-function _buildFeedbackPdfShell({ title, subtitle, metaRight, isLand = false, bodyHtml, toolbarLabel, showMissingToggle = false }) {
+function _buildFeedbackPdfShell({ title, subtitle, metaRight, isLand = false, bodyHtml, toolbarLabel, showMissingToggle = false, showIntegrityToggle = false, defaultShowIntegrity = true }) {
   const mjSrc = document.querySelector('script[src*="mathjax" i]')?.src || '';
   const mjTag = mjSrc
     ? `<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']]}};<\/script><script src="${esc(mjSrc)}" defer><\/script>`
     : '';
-  const toggleHtml = showMissingToggle
-    ? `<label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#004D40; cursor:pointer; background:#fff; padding:5px 9px; border-radius:7px; border:1px solid #99F6E4;">
+  const toggleParts = [];
+  if (showIntegrityToggle) {
+    toggleParts.push(`<label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#004D40; cursor:pointer; background:#fff; padding:5px 9px; border-radius:7px; border:1px solid #99F6E4;">
+         <input type="checkbox" id="toggleShowIntegrity" style="width:auto;" ${defaultShowIntegrity ? 'checked' : ''} onchange="document.body.classList.toggle('hide-integrity', !this.checked)">
+         🛡️ In chỉ số trung thực
+       </label>`);
+  }
+  if (showMissingToggle) {
+    toggleParts.push(`<label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#004D40; cursor:pointer; background:#fff; padding:5px 9px; border-radius:7px; border:1px solid #99F6E4;">
          <input type="checkbox" id="toggleHideMissing" style="width:auto;" onchange="document.querySelectorAll('tr.row-missing').forEach(tr => tr.style.display = this.checked ? 'none' : '')">
          Ẩn HS chưa nộp
-       </label>`
-    : '';
+       </label>`);
+  }
+  const toggleHtml = toggleParts.join('');
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${esc(title)}</title>
@@ -15294,12 +15359,14 @@ function _buildFeedbackPdfShell({ title, subtitle, metaRight, isLand = false, bo
       .ann-note { font-size:9.4px; color:#991B1B; font-weight:700; margin-top:2px; }
       .sign-row { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; margin-top:16px; break-inside:avoid; font-size:11px; }
       .foot { margin-top:11px; border-top:1px solid #CBD5E1; padding-top:5px; text-align:center; font-size:9.8px; color:#64748B; }
+      body.hide-integrity .col-integrity { display:none !important; }
+      body.hide-integrity .kpi-row.has-integrity-kpi { grid-template-columns:repeat(3,1fr); }
       @media print {
         .toolbar { display:none !important; }
         .sheet { padding:0; max-width:none; }
       }
     </style>
-  </head><body>
+  </head><body class="${(showIntegrityToggle && !defaultShowIntegrity) ? 'hide-integrity' : ''}">
     <div class="toolbar">
       <div>
         <b style="color:#004D40; font-size:13px;">${esc(toolbarLabel)}</b>
@@ -15538,7 +15605,7 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
         <td>${idx + 1}</td>
         <td class="left"><b>${esc(r.name)}</b>${clsBadge}</td>
         <td>—</td><td><span class="tag-miss">Chưa nộp</span></td>
-        <td>—</td><td>—</td><td>—</td><td class="left" style="color:#94A3B8;">(Chưa có bài nộp)</td>
+        <td>—</td><td>—</td><td>—</td><td class="col-integrity">—</td><td class="left" style="color:#94A3B8;">(Chưa có bài nộp)</td>
       </tr>`;
     }
     const p13 = (Number(sb.p1||0) + Number(sb.p2||0) + Number(sb.p3||0)).toFixed(2);
@@ -15575,6 +15642,7 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
       <td>${p13}</td>
       <td>${hasEs ? `${Number(sb.p4||0).toFixed(2)}${isRev ? '' : '<div style="font-size:8.5px; color:#64748B;">(tạm)</div>'}` : '—'}</td>
       <td><b style="color:#004D40; font-size:12.5px;">${Number(sb.score||0).toFixed(2)}</b></td>
+      <td class="col-integrity" style="${gbIntegrityInlineBg(Number(sb.integrityScore ?? 100), true)}">${Number(sb.integrityScore ?? 100)}%</td>
       <td class="left" style="font-size:10.4px; line-height:1.38;">${cmtHtml}</td>
     </tr>`;
   }).join('');
@@ -15599,6 +15667,7 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
         <th style="width:52px;">P1–P3</th>
         <th style="width:60px;">P4 (TL)</th>
         <th style="width:54px;">Tổng</th>
+        <th class="col-integrity" style="width:60px;">Trung thực</th>
         <th class="left">Lời nhận xét &amp; phản hồi của Giáo viên</th>
       </tr></thead>
       <tbody>${rowsHtml}</tbody>
@@ -15623,7 +15692,9 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
     isLand: true,
     bodyHtml,
     toolbarLabel: `📄 BẢN IN PDF ĐỀ GIAO KÈM NHẬN XÉT GV – ${meta.title}`,
-    showMissingToggle: true
+    showMissingToggle: true,
+    showIntegrityToggle: true,
+    defaultShowIntegrity: getPdfShowIntegrityPref()
   });
   _openFeedbackPdfWindow(
     docHtml,
@@ -15737,11 +15808,11 @@ function printTeacherEssaySinglePDF() {
       <span>Họ và tên: <b>${esc(sb.studentName)}</b> &bull; Lớp: <b>${esc(sb.studentClass)}</b> &bull; Mã đề: <b>${esc(sb.examCode || '—')}</b></span>
       <span>Nộp lúc: <b>${sb.submittedAt ? new Date(sb.submittedAt).toLocaleString('vi-VN') : '—'}</b></span>
     </div>
-    <div class="kpi-row">
+    <div class="kpi-row has-integrity-kpi">
       <div class="kpi-box"><span>Tổng điểm chính thức</span><b style="color:#059669;">${total.toFixed(2)} / 10</b></div>
       <div class="kpi-box"><span>Trắc nghiệm (P1–P3)</span><b>${p13.toFixed(2)}</b></div>
       <div class="kpi-box"><span>Tự luận (P4 – GV)</span><b style="color:#D97706;">${p4.toFixed(2)}</b></div>
-      <div class="kpi-box"><span>Trung thực</span><b>${sb.integrityScore ?? 100}%</b></div>
+      <div class="kpi-box col-integrity"><span>Trung thực</span><b>${sb.integrityScore ?? 100}%</b></div>
     </div>
     ${overallCmt ? `<div class="cmt-box"><b>🌟 Lời nhận xét chung của Giáo viên:</b>\n${esc(overallCmt)}</div>` : ''}
     ${essaysHtml || '<div class="es-card" style="color:#475569;">Đề này không có bài tự luận. Điểm số giữ nguyên từ kết quả Trắc nghiệm (P1–P3).</div>'}
@@ -15761,7 +15832,9 @@ function printTeacherEssaySinglePDF() {
     metaRight: `Lớp ${sb.studentClass} • Khổ A4 Dọc`,
     isLand: false,
     bodyHtml,
-    toolbarLabel: `📄 PHIẾU CHẤM PDF – ${sb.studentName} (${sb.studentClass})`
+    toolbarLabel: `📄 PHIẾU CHẤM PDF – ${sb.studentName} (${sb.studentClass})`,
+    showIntegrityToggle: true,
+    defaultShowIntegrity: getPdfShowIntegrityPref()
   });
   _openFeedbackPdfWindow(
     docHtml,
@@ -16414,6 +16487,36 @@ async function commitTeacherRenameStudent() {
     if (btn) { btn.disabled = false; btn.textContent = '💾 Lưu & Cập nhật Firebase'; }
   }
 }
+
+
+/* ==================== V7.9.1: UNIFIED PDF INTEGRITY PRINT TOGGLE ==================== */
+function getPdfShowIntegrityPref() {
+  try {
+    const v = localStorage.getItem('vl10_pdf_show_integrity');
+    return v === null ? true : v === '1';
+  } catch { return true; }
+}
+function syncPdfShowIntegrityControls(show) {
+  const flag = !!show;
+  ['tPdfShowIntegrity', 'gbOptIntegrity', 'tePdfShowIntegrity'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.checked = flag;
+  });
+  const pill = document.getElementById('tPdfIntegrityPill');
+  if (pill) pill.classList.toggle('is-on', flag);
+}
+function setPdfShowIntegrityPref(show) {
+  const flag = !!show;
+  try { localStorage.setItem('vl10_pdf_show_integrity', flag ? '1' : '0'); } catch {}
+  syncPdfShowIntegrityControls(flag);
+  if (document.getElementById('gradebookPdfModal')?.classList.contains('open')) {
+    renderGradebookPreview();
+  }
+  toast(flag ? '🛡️ Bản in PDF sẽ HIỂN THỊ chỉ số Trung thực (%).' : '📄 Bản in PDF sẽ ẨN chỉ số Trung thực.');
+}
+window.addEventListener('DOMContentLoaded', () => {
+  syncPdfShowIntegrityControls(getPdfShowIntegrityPref());
+});
 
 </script>
 </body>
