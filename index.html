@@ -3639,26 +3639,84 @@ async function syncCmsFromFirebase(forceNotify = false) {
   }
 }
 
-/* ==================== FIREBASE SYNC & OFFLINE OUTBOX ==================== */
+/* ==================== FIREBASE SYNC & OFFLINE OUTBOX (V7.7 IDB-SAFE) ==================== */
+const IDB_PHOTO_OUTBOX_KEY = 'vl10_idb_photo_outbox_v1';
+const IDB_SUB_FALLBACK_KEY = 'vl10_idb_sub_outbox_v1';
+let _idbPhotoOutboxCnt = 0;
+let _idbSubFallbackCnt = 0;
+
+function normClassKey(c) {
+  return String(c || '').trim().replace(/\s+/g, '').toUpperCase();
+}
+function isSingleConcreteClass(raw) {
+  const s = String(raw || '').trim().toUpperCase();
+  if (!s) return false;
+  if (/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA|ALL_CLASSES)/.test(s)) return false;
+  if (/[,;/\s]/.test(s)) return false;
+  return /^[0-9]{2}[A-Z][0-9A-Z]{0,4}$/.test(s);
+}
+async function getIdbOutbox(key) {
+  try {
+    const v = await VL10_IDB.get(key);
+    return Array.isArray(v) ? v : [];
+  } catch { return []; }
+}
+async function setIdbOutbox(key, arr) {
+  const list = Array.isArray(arr) ? arr : [];
+  try { await VL10_IDB.set(key, list); } catch {}
+  if (key === IDB_PHOTO_OUTBOX_KEY) _idbPhotoOutboxCnt = list.length;
+  if (key === IDB_SUB_FALLBACK_KEY) _idbSubFallbackCnt = list.length;
+  updateOutboxBadge();
+}
+async function refreshIdbOutboxCounts() {
+  try {
+    const [pArr, sArr] = await Promise.all([getIdbOutbox(IDB_PHOTO_OUTBOX_KEY), getIdbOutbox(IDB_SUB_FALLBACK_KEY)]);
+    _idbPhotoOutboxCnt = pArr.length;
+    _idbSubFallbackCnt = sArr.length;
+    updateOutboxBadge();
+  } catch {}
+}
+async function pushUniqueIdbOutbox(key, path, method, payload, maxItems = 25) {
+  let q = (await getIdbOutbox(key)).filter(it => !(it.path === path && it.method === method));
+  q.push({ path, method, payload, priority: 1, ts: Date.now() });
+  if (q.length > maxItems) q = q.slice(-maxItems);
+  await setIdbOutbox(key, q);
+}
 function getOutbox() {
   try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); } catch { return []; }
 }
 function setOutbox(arr) {
-  try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(arr)); } catch {}
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(arr));
+  } catch {
+    // Chống tràn localStorage (~5MB): bỏ log phụ trước; nếu vẫn tràn đẩy submissions/ sang IndexedDB để TUYỆT ĐỐI không mất bài!
+    const critOnly = (arr || []).filter(it => String(it.path || '').startsWith('submissions/'));
+    try {
+      localStorage.setItem(OUTBOX_KEY, JSON.stringify(critOnly));
+    } catch {
+      critOnly.forEach(it => { pushUniqueIdbOutbox(IDB_SUB_FALLBACK_KEY, it.path, it.method, it.payload, 35); });
+      try { localStorage.setItem(OUTBOX_KEY, '[]'); } catch {}
+    }
+  }
   updateOutboxBadge();
 }
 function updateOutboxBadge() {
   const q = getOutbox();
-  const subCnt = q.filter(it => it.priority === 1 || String(it.path || '').startsWith('submissions/')).length;
+  const lsSubCnt = q.filter(it => it.priority === 1 || String(it.path || '').startsWith('submissions/')).length;
+  const subCnt = lsSubCnt + _idbSubFallbackCnt;
+  const totalCnt = q.length + _idbSubFallbackCnt + _idbPhotoOutboxCnt;
   const dot = document.getElementById('syncDot');
   const lbl = document.getElementById('syncLbl');
   if (!dot || !lbl) return;
   if (!navigator.onLine) {
-    dot.className = 'sync-dot offline'; lbl.textContent = subCnt ? `Offline (${subCnt} bài thi)` : `Offline (${q.length})`;
+    dot.className = 'sync-dot offline';
+    lbl.textContent = subCnt ? `Offline (${subCnt} bài thi)` : (totalCnt ? `Offline (${totalCnt})` : 'Offline');
   } else if (subCnt > 0) {
     dot.className = 'sync-dot pending'; lbl.textContent = `Chờ gửi bài (${subCnt})`;
-  } else if (q.length > 0) {
-    dot.className = 'sync-dot pending'; lbl.textContent = `Chờ gửi (${q.length})`;
+  } else if (_idbPhotoOutboxCnt > 0) {
+    dot.className = 'sync-dot pending'; lbl.textContent = `Chờ gửi ảnh (${_idbPhotoOutboxCnt})`;
+  } else if (totalCnt > 0) {
+    dot.className = 'sync-dot pending'; lbl.textContent = `Chờ gửi (${totalCnt})`;
   } else {
     dot.className = 'sync-dot'; lbl.textContent = 'Đã đồng bộ';
   }
@@ -3740,28 +3798,45 @@ function getOutboxPriority(path) {
   if (p.startsWith('submissions/') || p.startsWith('essay_photos/')) return 1; // Ưu tiên tuyệt đối – không bao giờ bị đẩy trôi
   return 2; // Hồ sơ & log phụ
 }
-function pushUniqueOutbox(path, method, payload) {
-  const priority = getOutboxPriority(path);
-  let q = getOutbox().filter(it => !(it.path === path && it.method === method));
-  q.push({ path, method, payload, priority, ts: Date.now() });
-  // Tách 2 tầng: giữ tối đa 30 bài nộp quan trọng (priority 1) + tối đa 10 log/hồ sơ thường (priority 2)
-  const critical = q.filter(it => (it.priority || getOutboxPriority(it.path)) === 1).slice(-30);
+async function pushUniqueOutbox(path, method, payload) {
+  const pStr = String(path || '');
+  // Toàn bộ ảnh Base64 (essay_photos/) chuyển sang IndexedDB để không bao giờ làm tràn localStorage (~5MB)
+  if (pStr.startsWith('essay_photos/')) {
+    await pushUniqueIdbOutbox(IDB_PHOTO_OUTBOX_KEY, pStr, method, payload, 25);
+    return;
+  }
+  const priority = getOutboxPriority(pStr);
+  let q = getOutbox().filter(it => !(it.path === pStr && it.method === method));
+  q.push({ path: pStr, method, payload, priority, ts: Date.now() });
+  const critical = q.filter(it => (it.priority || getOutboxPriority(it.path)) === 1 && !String(it.path || '').startsWith('essay_photos/')).slice(-30);
   const normalLogs = q.filter(it => (it.priority || getOutboxPriority(it.path)) !== 1 && String(it.path||'').startsWith('integrity_logs/')).slice(-8);
   const normalOther = q.filter(it => (it.priority || getOutboxPriority(it.path)) !== 1 && !String(it.path||'').startsWith('integrity_logs/')).slice(-5);
   setOutbox([...critical, ...normalOther, ...normalLogs]);
 }
+function markHistorySyncedByPath(path) {
+  const m = String(path || '').match(/^submissions\/[^/]+\/([^/]+)$/);
+  if (!m) return;
+  const subId = decodeURIComponent(m[1]);
+  const h = (stu.examHistory || []).find(x => x && x.id === subId);
+  if (h && !h.cloudSynced) {
+    h.cloudSynced = true;
+    saveStu(false);
+    if (activeExam && activeExam.historyId === subId) activeExam.cloudSynced = true;
+  }
+}
 async function enqueueOrSend(path, method, payload, silent = true) {
   if (!navigator.onLine) {
-    pushUniqueOutbox(path, method, payload);
-    if (!silent) toast('📦 Đang ngoại tuyến – Đã bảo vệ bài nộp trong hàng chờ ưu tiên!');
+    await pushUniqueOutbox(path, method, payload);
+    if (!silent) toast('📦 Đang ngoại tuyến – Đã bảo vệ bài nộp trong hàng chờ ưu tiên (IndexedDB/Local)!');
     return false;
   }
   try {
     await fbRequest(path, method, payload, false);
+    markHistorySyncedByPath(path);
     updateOutboxBadge();
     return true;
   } catch (e) {
-    pushUniqueOutbox(path, method, payload);
+    await pushUniqueOutbox(path, method, payload);
     if (!silent) toast('⚠️ Chưa gửi được lên Firebase (đã lưu hàng chờ ưu tiên để tự gửi lại)!');
     return false;
   }
@@ -3769,28 +3844,70 @@ async function enqueueOrSend(path, method, payload, silent = true) {
 let _isFlushingOutbox = false;
 async function flushOutbox(showMsg = false) {
   if (_isFlushingOutbox) return;
-  const q = getOutbox();
-  if (!q.length) {
+  const lsRaw = getOutbox();
+  const [idbSubs, idbPhotos] = await Promise.all([
+    getIdbOutbox(IDB_SUB_FALLBACK_KEY),
+    getIdbOutbox(IDB_PHOTO_OUTBOX_KEY)
+  ]);
+  _idbSubFallbackCnt = idbSubs.length;
+  _idbPhotoOutboxCnt = idbPhotos.length;
+
+  // Tách tự động các ảnh cũ (nếu còn nằm trong localStorage từ phiên bản trước) sang IndexedDB
+  const lsPhotos = lsRaw.filter(it => String(it.path || '').startsWith('essay_photos/'));
+  const lsOther = lsRaw.filter(it => !String(it.path || '').startsWith('essay_photos/'));
+  const mergedPhotos = [...idbPhotos];
+  lsPhotos.forEach(it => {
+    if (!mergedPhotos.some(x => x.path === it.path && x.method === it.method)) mergedPhotos.push(it);
+  });
+
+  if (!lsOther.length && !idbSubs.length && !mergedPhotos.length) {
     if (showMsg) toast('☁️ Mọi dữ liệu học tập đã đồng bộ đầy đủ!');
     updateOutboxBadge();
     return;
   }
   if (!navigator.onLine) {
     if (showMsg) toast('📡 Chưa có Internet. Hệ thống sẽ tự gửi ngay khi có mạng!');
+    updateOutboxBadge();
     return;
   }
   _isFlushingOutbox = true;
   try {
-    // Luôn gửi các bài nộp submissions/ trước tiên
-    const ordered = q.slice().sort((a, b) => ((a.priority || getOutboxPriority(a.path)) - (b.priority || getOutboxPriority(b.path))) || ((a.ts || 0) - (b.ts || 0)));
-    const rem = [];
     let okCnt = 0;
-    for (const item of ordered) {
-      try { await fbRequest(item.path, item.method, item.payload, false); okCnt++; }
-      catch { rem.push(item); }
+    // 1) Gửi bài nộp submissions/ (từ cả localStorage & IDB fallback) trước tiên
+    const lsSubs = lsOther.filter(it => String(it.path || '').startsWith('submissions/')).sort((a,b) => (a.ts||0)-(b.ts||0));
+    const lsNorm = lsOther.filter(it => !String(it.path || '').startsWith('submissions/')).sort((a,b) => (a.ts||0)-(b.ts||0));
+    const remLs = [];
+    for (const item of lsSubs) {
+      try { await fbRequest(item.path, item.method, item.payload, false); markHistorySyncedByPath(item.path); okCnt++; }
+      catch { remLs.push(item); }
     }
-    setOutbox(rem);
-    if (showMsg || okCnt > 0) toast(rem.length ? `☁️ Đã gửi ${okCnt} mục, còn ${rem.length} mục chờ.` : `☁️ Đã đồng bộ thành công ${okCnt} mục lên Firebase!`);
+    const remIdbSubs = [];
+    for (const item of idbSubs) {
+      try { await fbRequest(item.path, item.method, item.payload, false); markHistorySyncedByPath(item.path); okCnt++; }
+      catch { remIdbSubs.push(item); }
+    }
+    // 2) Gửi ảnh tự luận essay_photos/ từ IndexedDB
+    const remPhotos = [];
+    for (const item of mergedPhotos) {
+      try { await fbRequest(item.path, item.method, item.payload, false); okCnt++; }
+      catch { remPhotos.push(item); }
+    }
+    // 3) Gửi hồ sơ & log phụ
+    for (const item of lsNorm) {
+      try { await fbRequest(item.path, item.method, item.payload, false); okCnt++; }
+      catch { remLs.push(item); }
+    }
+
+    await setIdbOutbox(IDB_SUB_FALLBACK_KEY, remIdbSubs);
+    await setIdbOutbox(IDB_PHOTO_OUTBOX_KEY, remPhotos);
+    setOutbox(remLs);
+    const left = remLs.length + remIdbSubs.length + remPhotos.length;
+    if (okCnt > 0 && document.getElementById('view-progress')?.classList.contains('active')) {
+      renderProgress();
+    }
+    if (showMsg || okCnt > 0) {
+      toast(left ? `☁️ Đã gửi ${okCnt} mục, còn ${left} mục chờ.` : `☁️ Đã đồng bộ thành công ${okCnt} mục lên Firebase!`);
+    }
   } finally {
     _isFlushingOutbox = false;
   }
@@ -6132,13 +6249,16 @@ async function submitActiveExam(isAutoTimer = false) {
   }
   const intScore = computeIntegrityScoreFromEvents(activeExam.integrityEvents || [], { examOnly: true });
 
-  const entryId = 'EH_' + Date.now();
+  const _randTag = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, 'X');
+  const entryId = `EH_${Date.now()}_${_randTag}`;
   const reviewCode = sha256Hex(`${entryId}|${getDeviceSessionId()}|REV_VL10_2026`).slice(0, 18);
   const hasEssayContent = essay.some((_, i) => (activeExam.ans.essayPhotos?.[i]?.length > 0) || (activeExam.ans.essayDrafts?.[i]||'').trim());
+  const curClsNorm = normClassKey(stu.cls || '10A1') || '10A1';
 
   const entry = {
     id: entryId, reviewCode, title: activeExam.title, assignId: activeExam.assignId || '',
     examCode: activeExam.examCode || '', matrixId: activeExam.matrixId || '',
+    studentClass: curClsNorm,
     score: sc.total, p1: sc.p1, p2: sc.p2, p3: sc.p3, p4: sc.p4,
     reviewStatus: hasEssayContent ? 'PENDING_TEACHER' : 'SELF_CHECKED',
     teacherComment: '', essayReviews: [],
@@ -6155,22 +6275,38 @@ async function submitActiveExam(isAutoTimer = false) {
     integrityScore: intScore, integrityEvents: (activeExam.integrityEvents || []).slice(-45),
     deviceSessionId: activeExam.deviceSessionId || getDeviceSessionId(),
     startedAtIso: serverResult?.startedAtIso || new Date(activeExam.startedAt || Date.now()).toISOString(),
-    date: new Date().toLocaleString('vi-VN'), iso: serverResult?.submittedAtIso || new Date().toISOString()
+    date: new Date().toLocaleString('vi-VN'), iso: serverResult?.submittedAtIso || new Date().toISOString(),
+    cloudSynced: false, photosSynced: true
   };
   activeExam.historyId = entry.id;
   activeExam.reviewCode = reviewCode;
+  activeExam.cloudSynced = false;
+
+  const cKey = slugKey(curClsNorm).toUpperCase();
+  const { payload: subPayload, rawPhotosMap, totalPhotos } = buildSubmissionPayloadFromEntry(entry);
+  entry.maxRaw = subPayload.maxRaw;
+  entry.essayDataMeta = subPayload.essayData || [];
+  entry.totalPhotos = totalPhotos;
   stu.examHistory.push(entry);
   addXP(50, 'Hoàn thành bài Thi thử 45 phút!');
 
-  const cKey = slugKey(stu.cls || '10A1').toUpperCase();
-  const { payload: subPayload, rawPhotosMap, totalPhotos } = buildSubmissionPayloadFromEntry(entry);
-  enqueueOrSend(`submissions/${cKey}/${entry.id}`, 'PUT', subPayload, false).then(ok => {
-    if (ok) toast(entry.serverVerified ? '🛡️ Đã nộp bài xác thực Máy chủ lên Cổng Giáo viên!' : '☁️ Đã nộp bài lên Cổng Giáo viên!');
-  });
+  toast('☁️ Đang gửi bài nộp lên Cổng Giáo viên (vui lòng đợi 1–2 giây)...');
+  const subOk = await enqueueOrSend(`submissions/${cKey}/${entry.id}`, 'PUT', subPayload, false);
+  entry.cloudSynced = !!subOk;
+  activeExam.cloudSynced = !!subOk;
+  let photosOk = true;
   if (totalPhotos > 0) {
-    enqueueOrSend(`essay_photos/${cKey}/${entry.id}/raw`, 'PUT', rawPhotosMap, false).then(ok => {
-      if (ok) toast(`📷 Đã tải riêng ${totalPhotos} ảnh tự luận (tối ưu băng thông Firebase)!`);
-    });
+    photosOk = await enqueueOrSend(`essay_photos/${cKey}/${entry.id}/raw`, 'PUT', rawPhotosMap, false);
+    entry.photosSynced = !!photosOk;
+  }
+  activeExam.photosSynced = photosOk;
+  saveStu(false);
+  if (subOk) {
+    toast(entry.serverVerified
+      ? '🛡️ Đã nộp bài xác thực Máy chủ lên Cổng Giáo viên!'
+      : (totalPhotos > 0 && photosOk ? `☁️ Đã nộp bài & ${totalPhotos} ảnh Tự luận lên Cổng Giáo viên!` : '☁️ Đã nộp bài thành công lên Cổng Giáo viên!'));
+  } else {
+    toast('⚠️ Chưa gửi được lên máy chủ – Đã lưu tạm an toàn trên máy! Vui lòng KHÔNG tắt trang và bấm Gửi lại.');
   }
   _executeStudentProfileSync(false);
 
@@ -6181,6 +6317,85 @@ async function submitActiveExam(isAutoTimer = false) {
   // Trigger AI Quick-Grading for uploaded essay photos/drafts automatically!
   if (hasEssayContent) {
     await gradeExamEssaysWithAI();
+  }
+}
+async function retryActiveExamSubmitSync() {
+  if (!activeExam || !activeExam.historyId) return;
+  toast('🔄 Đang gửi lại bài nộp lên Cổng Giáo viên...');
+  await flushOutbox(false);
+  const ok = await resendExamHistoryToCloud(activeExam.historyId, true);
+  if (ok) {
+    activeExam.cloudSynced = true;
+    renderExamResultBanner(computeExamAnalytics());
+  }
+}
+async function resendExamHistoryToCloud(entryId, silentSuccess = false) {
+  const h = (stu.examHistory || []).find(x => x && x.id === entryId);
+  if (!h) { toast('⚠️ Không tìm thấy dữ liệu bài thi trong lịch sử máy!'); return false; }
+  const nm = formatVietnameseName(stu.name || '');
+  if (!nm || nm.split(/\s+/).length < 2) {
+    toast('⚠️ Em hãy nhập đầy đủ Họ và tên ở Trang chủ trước khi gửi lại bài!');
+    goTab('home');
+    return false;
+  }
+  const clsNorm = normClassKey(stu.cls || h.studentClass || '10A1') || '10A1';
+  const cKey = slugKey(clsNorm).toUpperCase();
+  const payload = {
+    studentName: nm,
+    studentClass: clsNorm,
+    examTitle: h.title || 'Đề thi thử Vật lí 10',
+    assignId: h.assignId || '',
+    examCode: h.examCode || '',
+    matrixId: h.matrixId || '',
+    score: Number(h.score || 0),
+    p1: Number(h.p1 || 0),
+    p2: Number(h.p2 || 0),
+    p3: Number(h.p3 || 0),
+    p4: Number(h.p4 || 0),
+    maxRaw: Number(h.maxRaw || 10),
+    nlPct: h.nlPct || { NL1: 0, NL2: 0, NL3: 0 },
+    errCounts: h.errCounts || {},
+    wrongIds: h.wrongIds || [],
+    examQIds: h.examQIds || [],
+    itemChoices: h.itemChoices || {},
+    durationSec: Number(h.durationSec || 0),
+    elapsedSecServer: h.elapsedSecServer || null,
+    serverVerified: !!h.serverVerified,
+    serverReceipt: h.serverReceipt || '',
+    pinVerified: !!h.pinVerified,
+    tabSwitches: Number(h.tabSwitches || 0),
+    awaySeconds: Number(h.awaySeconds || 0),
+    essayPhaseLocked: !!h.essayPhaseLocked,
+    essayPhaseLockedAt: h.essayPhaseLockedAt || '',
+    integrityScore: h.integrityScore ?? 100,
+    integrityEvents: h.integrityEvents || [],
+    deviceSessionId: h.deviceSessionId || getDeviceSessionId(),
+    startedAtIso: h.startedAtIso || h.iso || new Date().toISOString(),
+    reviewCode: h.reviewCode || '',
+    reviewStatus: h.reviewStatus || 'SELF_CHECKED',
+    essayData: h.essayDataMeta || [],
+    verifyCode: computeVerifyCode(),
+    submittedAt: h.iso || new Date().toISOString(),
+    resentAt: new Date().toISOString()
+  };
+  if (h.teacherComment) payload.teacherComment = h.teacherComment;
+  if (Array.isArray(h.essayReviews) && h.essayReviews.length) payload.essayReviews = h.essayReviews;
+
+  if (!silentSuccess) toast(`☁️ Đang gửi lại bài "${String(h.title || '').slice(0, 32)}" (Lớp ${clsNorm}) lên Cổng Giáo viên...`);
+  try {
+    await fbRequest(`submissions/${encodeURIComponent(cKey)}/${encodeURIComponent(h.id)}`, 'PUT', payload, false);
+    h.cloudSynced = true;
+    h.studentClass = clsNorm;
+    saveStu(false);
+    await flushOutbox(false);
+    _executeStudentProfileSync(false);
+    if (document.getElementById('view-progress')?.classList.contains('active')) renderProgress();
+    toast(`✅ Đã gửi thành công bài "${String(h.title || '').slice(0, 30)}" (Lớp ${clsNorm}) lên Cổng Giáo viên!`);
+    return true;
+  } catch (e) {
+    await pushUniqueOutbox(`submissions/${cKey}/${h.id}`, 'PUT', payload);
+    toast('⚠️ Mạng đang chập chờn – Đã đưa bài vào hàng chờ ưu tiên, em bấm Gửi lại khi có 4G/WiFi ổn định nhé! (' + (e.message || '') + ')');
+    return false;
   }
 }
 function recalcSubmittedExam(pushToCloud = true) {
@@ -6198,11 +6413,15 @@ function recalcSubmittedExam(pushToCloud = true) {
   if (h) {
     h.p4 = sc.p4; h.score = sc.total;
     if (activeExam.ans.essayAiGrades?.some(Boolean)) h.reviewStatus = 'AI_GRADED_PENDING_TEACHER';
+    const { payload: subPayload } = buildSubmissionPayloadFromEntry(h);
+    h.essayDataMeta = subPayload.essayData || [];
+    h.maxRaw = subPayload.maxRaw;
     saveStu(pushToCloud);
     if (pushToCloud) {
-      const cKey = slugKey(stu.cls || '10A1').toUpperCase();
-      const { payload: subPayload } = buildSubmissionPayloadFromEntry(h);
-      enqueueOrSend(`submissions/${cKey}/${h.id}`, 'PUT', subPayload, true);
+      const cKey = slugKey(normClassKey(stu.cls || h.studentClass || '10A1') || '10A1').toUpperCase();
+      enqueueOrSend(`submissions/${cKey}/${h.id}`, 'PUT', subPayload, true).then(ok => {
+        if (ok) { h.cloudSynced = true; if (activeExam) activeExam.cloudSynced = true; saveStu(false); }
+      });
     }
   }
   renderExamResultBanner(sc);
@@ -6219,7 +6438,19 @@ function renderExamResultBanner(sc) {
   const weakJson = JSON.stringify(sc.weakLessons).replace(/"/g, "'");
   const intScore = computeIntegrityScoreFromEvents(activeExam.integrityEvents || [], { examOnly: true });
 
+  const _syncOk = !!activeExam.cloudSynced;
+  const _syncStrip = _syncOk
+    ? `<div style="margin-bottom:9px; padding:7px 11px; border-radius:9px; background:#D1FAE5; border:1.5px solid #10B981; color:#065F46; font-size:12.4px; font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+         <span>🟢 Đã gửi bài thành công lên Cổng Giáo viên (Lớp ${esc(normClassKey(stu.cls || '10A1'))} • Mã bài: <code>${esc(activeExam.historyId || '')}</code>)</span>
+         ${activeExam.photosSynced === false ? `<button class="btn btn-amber btn-sm" style="padding:2px 9px; font-size:11.5px;" onclick="flushOutbox(true)">📷 Gửi tiếp ảnh Tự luận</button>` : ''}
+       </div>`
+    : `<div style="margin-bottom:9px; padding:8px 12px; border-radius:9px; background:#FEF3C7; border:2px solid #F59E0B; color:#92400E; font-size:12.5px; font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+         <span>🟠 Bài làm đang lưu tạm trên máy (chưa xác nhận lên Firebase)! Em KHÔNG đóng trình duyệt và bấm nút gửi lại:</span>
+         <button class="btn btn-amber btn-sm" onclick="retryActiveExamSubmitSync()">☁️ Gửi lại bài lên GV ngay</button>
+       </div>`;
+
   b.innerHTML = `
+    ${_syncStrip}
     <div class="g2" style="align-items:center;">
       <div>
         <h3 style="margin:0; color:var(--primary);">🎉 KẾT QUẢ &amp; CHẨN ĐOÁN NĂNG LỰC</h3>
@@ -6305,21 +6536,28 @@ function renderProgress() {
   }
 
   document.getElementById('examHistoryList').innerHTML = hist.length
-    ? hist.slice().reverse().slice(0, 8).map(h => {
+    ? hist.slice().reverse().slice(0, 12).map(h => {
         const stBadge = h.reviewStatus === 'REVIEWED'
           ? `<span class="tag status-chip-done">✅ GV đã chấm lại</span>`
           : (h.reviewStatus === 'AI_GRADED_PENDING_TEACHER'
             ? `<span class="tag status-chip-ai">🤖 AI chấm tạm • Chờ GV</span>`
             : (h.reviewStatus === 'PENDING_TEACHER' ? `<span class="tag status-chip-pending">⏳ Chờ GV chấm TL</span>` : ''));
+        const syncBadge = h.cloudSynced === true
+          ? `<span class="tag t-essay" title="Đã xác nhận lên Cổng Giáo viên">☁️ Đã gửi GV${h.studentClass ? ' (' + esc(h.studentClass) + ')' : ''}</span>`
+          : (h.cloudSynced === false
+            ? `<span class="tag t-VD" title="Chưa xác nhận lên máy chủ – bấm Gửi lại GV ngay">⚠️ Chưa lên GV</span>`
+            : `<span class="tag t-err" title="Bấm Gửi lại nếu cô chưa thấy bài trên danh sách">☁️ Lưu trên máy</span>`);
+        const resendBtnCls = h.cloudSynced === false ? 'btn-amber' : 'btn-ghost';
         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 0; border-bottom:1px dashed var(--border);">
           <div>
-            <b>${esc(h.title.slice(0,36))}</b> <small style="color:var(--muted);">(${h.date})</small>
-            <div style="margin-top:2px; display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${stBadge} ${h.teacherComment ? `<small style="color:var(--emerald); font-weight:700;">💬 Có nhận xét của cô!</small>` : ''}</div>
+            <b>${esc(String(h.title || '').slice(0, 40))}</b> <small style="color:var(--muted);">(${esc(h.date || '')})</small>
+            <div style="margin-top:3px; display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${syncBadge} ${stBadge} ${h.teacherComment ? `<small style="color:var(--emerald); font-weight:700;">💬 Có nhận xét của cô!</small>` : ''}</div>
           </div>
-          <div style="display:flex; align-items:center; gap:7px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <b style="color:var(--primary); font-size:14.5px;">${Number(h.score||0).toFixed(2)} đ</b>
+            <button class="btn ${resendBtnCls} btn-sm" style="padding:2px 8px; font-size:11px;" onclick="resendExamHistoryToCloud('${escJsAttr(h.id)}')" title="Gửi lại bài thi này lên Cổng Giáo viên theo đúng Lớp hiện tại của em">☁️ Gửi lại GV</button>
             ${(h.reviewStatus === 'REVIEWED' || h.essayReviews?.length || h.teacherComment)
-              ? `<button class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:11px;" onclick="openStudentReviewModal('${esc(h.id)}')">👁️ Xem nhận xét</button>` : ''}
+              ? `<button class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:11px;" onclick="openStudentReviewModal('${escJsAttr(h.id)}')">👁️ Xem nhận xét</button>` : ''}
           </div>
         </div>`;
       }).join('')
@@ -8450,12 +8688,40 @@ async function checkUrlAssignment() {
     const data = await fbRequest(`assignments/${encodeURIComponent(aid)}`, 'GET', null, false);
     if (!data) return;
     activeAssignment = data;
-    document.getElementById('assignBannerText').textContent = `${data.title} (Lớp ${data.cls}${data.due ? ' • Hạn: '+data.due : ''})`;
+    let autoNote = '';
+    if (isSingleConcreteClass(data.cls)) {
+      const targetCls = normClassKey(data.cls);
+      const curCls = normClassKey(stu.cls || '10A1');
+      if (curCls !== targetCls && (!stu.profileLocked || !stu.name || curCls === '10A1')) {
+        stu.cls = targetCls;
+        saveStu(false);
+        syncClassSelectorUI();
+        verifyStudentNameZeroPII(false);
+        autoNote = ` • ✅ Đã tự chọn lớp ${targetCls}`;
+      }
+    }
+    document.getElementById('assignBannerText').textContent = `${data.title} (Lớp ${data.cls}${data.due ? ' • Hạn: '+data.due : ''}${autoNote})`;
     document.getElementById('assignBanner').style.display = 'flex';
   } catch {}
 }
-function launchActiveAssignment() {
+async function launchActiveAssignment() {
   if (!activeAssignment) return;
+  if (isSingleConcreteClass(activeAssignment.cls)) {
+    const targetCls = normClassKey(activeAssignment.cls);
+    const curCls = normClassKey(stu.cls || '10A1');
+    if (curCls !== targetCls) {
+      const okSwitch = await uiConfirm(
+        `📌 Nhiệm vụ "${activeAssignment.title}" giao cho lớp ${targetCls}, nhưng hồ sơ em đang để lớp ${curCls}.\n\nEm có muốn tự động chuyển sang đúng lớp ${targetCls} trước khi làm bài (để tránh nộp nhầm lớp) không?`,
+        { title: '🎯 Xác nhận đúng Lớp nhận bài', okText: `Đổi sang ${targetCls} & Vào thi`, cancelText: `Giữ lớp ${curCls}` }
+      );
+      if (okSwitch) {
+        stu.cls = targetCls;
+        saveStu(true);
+        syncClassSelectorUI();
+        verifyStudentNameZeroPII(false);
+      }
+    }
+  }
   goTab('exam');
   const m = activeAssignment.mode || '';
   if (m === 'MATRIX_BLUEPRINT' && activeAssignment.matrixConfig) {
@@ -9877,6 +10143,74 @@ function normExamTitleKey(title) {
   return stripExamCodeSuffix(title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
 }
 
+function getRosterNamesCI(cls) {
+  const cUp = normClassKey(cls);
+  if (!cUp) return [];
+  const direct = teacherCache.rosters?.[cUp]?.names;
+  if (Array.isArray(direct)) return direct;
+  const hit = Object.entries(teacherCache.rosters || {}).find(([k]) => normClassKey(k) === cUp);
+  return Array.isArray(hit?.[1]?.names) ? hit[1].names : [];
+}
+function isNameInRosterCI(cls, stuNormKey) {
+  if (!stuNormKey) return false;
+  return getRosterNamesCI(cls).some(nm => normStudentName(nm) === stuNormKey);
+}
+function findMisfiledSubsForRosterStudent(targetCls, stuNormKey, candidateSubs, excludeSubIds = null) {
+  const tc = normClassKey(targetCls);
+  if (!stuNormKey || !Array.isArray(candidateSubs) || !candidateSubs.length) return [];
+  const hits = candidateSubs.filter(sb => {
+    if (!sb) return false;
+    if (excludeSubIds && sb.subId && excludeSubIds.has(`${normClassKey(sb.cKey || sb.studentClass)}__${sb.subId}`)) return false;
+    const sCls = normClassKey(sb.studentClass || sb.cKey);
+    if (!sCls || sCls === tc) return false;
+    if (normStudentName(sb.studentName) !== stuNormKey) return false;
+    // Chỉ nhận diện là nộp nhầm lớp nếu tên HS KHÔNG nằm trong sổ lớp chính thức của lớp kia (VD: quên đổi khỏi 10A1)
+    return !isNameInRosterCI(sCls, stuNormKey);
+  });
+  return hits.sort((a, b) => {
+    const aDef = normClassKey(a.studentClass || a.cKey) === '10A1' ? 0 : 1;
+    const bDef = normClassKey(b.studentClass || b.cKey) === '10A1' ? 0 : 1;
+    return aDef - bDef;
+  });
+}
+async function moveStudentSubmissionsToClass(fromCls, toCls, studentName) {
+  const srcCls = normClassKey(fromCls);
+  const dstCls = normClassKey(toCls);
+  const targetNorm = normStudentName(studentName);
+  if (!srcCls || !dstCls || srcCls === dstCls || !targetNorm) return;
+  const ok = await uiConfirm(
+    `Chuyển toàn bộ bài nộp của học sinh "${studentName}" từ lớp ${srcCls} sang đúng lớp ${dstCls} trên Firebase?\n\n(Thao tác giữ nguyên điểm, ảnh Tự luận và nhận xét GV; đồng thời xóa bản trùng ở ${srcCls}.)`,
+    { title: '↪️ Chuyển bài nộp về đúng lớp', okText: `Chuyển về ${dstCls}` }
+  );
+  if (!ok) return;
+  toast(`🔄 Đang chuyển bài nộp của ${studentName}: ${srcCls} → ${dstCls}...`);
+  try {
+    const subsToMove = (teacherCache.submissions || []).filter(sb =>
+      normClassKey(sb.studentClass || sb.cKey) === srcCls && normStudentName(sb.studentName) === targetNorm
+    );
+    const dstKey = slugKey(dstCls).toUpperCase();
+    for (const sb of subsToMove) {
+      const oldCk = sb.cKey || srcCls;
+      const sid = sb.subId || sb.id;
+      if (!sid) continue;
+      const cleanSub = { ...sb, studentClass: dstCls };
+      delete cleanSub.cKey; delete cleanSub.subId; delete cleanSub._photosLoaded; delete cleanSub._annotatedMapCache;
+      await fbRequest(`submissions/${encodeURIComponent(dstKey)}/${encodeURIComponent(sid)}`, 'PUT', cleanSub, true);
+      // Di chuyển ảnh tự luận kèm theo (nếu có)
+      const oldPhotos = await fbRequest(`essay_photos/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'GET', null, true).catch(() => null);
+      if (oldPhotos) {
+        await fbRequest(`essay_photos/${encodeURIComponent(dstKey)}/${encodeURIComponent(sid)}`, 'PUT', oldPhotos, true);
+        await fbRequest(`essay_photos/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'DELETE', null, true).catch(() => {});
+      }
+      await fbRequest(`submissions/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'DELETE', null, true);
+    }
+    toast(`✅ Đã chuyển ${subsToMove.length} bài nộp của ${studentName} sang lớp ${dstCls}!`);
+    await loadTeacherData();
+  } catch (e) {
+    toast('❌ Lỗi chuyển lớp trên Firebase: ' + e.message);
+  }
+}
+
 function matchSubmissionToTarget(sb, targetVal) {
   if (!sb || !targetVal || targetVal === 'GENERAL') return true;
   if (targetVal.startsWith('ASSIGN:')) {
@@ -9894,6 +10228,25 @@ function matchSubmissionToTarget(sb, targetVal) {
       const num = String(a.mode).replace('OFF', '');
       const rawT = String(sb.examTitle || '');
       if (new RegExp(`(SỐ\\s*0?${num}\\b|MÃ\\s*10${num}\\b)`, 'i').test(rawT)) return true;
+    }
+    if (a.mode === 'MATRIX') {
+      if (aTitleNorm && (sbTitleNorm === aTitleNorm || sbTitleNorm.startsWith(aTitleNorm))) return true;
+      if (sbTitleNorm.includes('ngau nhien ma tran')) {
+        const aTs = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const sTs = sb.submittedAt ? new Date(sb.submittedAt).getTime() : 0;
+        if (!aTs || !sTs || sTs >= aTs - 3600000) return true;
+      }
+    }
+    if (a.mode === 'CUSTOM') {
+      if (aTitleNorm && (sbTitleNorm === aTitleNorm || sbTitleNorm.startsWith(aTitleNorm))) return true;
+      if (Array.isArray(a.lessons) && a.lessons.length) {
+        const mL = String(sb.examTitle || '').match(/\((L\d+(?:\s*\+\s*L\d+)*)\)/i);
+        if (mL) {
+          const sbL = mL[1].split('+').map(x => x.trim().toUpperCase()).sort().join('+');
+          const aL = a.lessons.map(x => String(x).trim().toUpperCase()).sort().join('+');
+          if (sbL === aL) return true;
+        }
+      }
     }
     if (aTitleNorm && sbTitleNorm === aTitleNorm) return true;
     return false;
@@ -10032,17 +10385,19 @@ function isSubmissionLate(sb, dueStr) {
 }
 
 function computeAssignmentAttendance(cls, targetVal) {
-  const rosterObj = teacherCache.rosters?.[cls];
+  const clsNorm = normClassKey(cls);
+  const rosterObj = teacherCache.rosters?.[clsNorm] || Object.entries(teacherCache.rosters || {}).find(([k]) => normClassKey(k) === clsNorm)?.[1] || null;
   const names = rosterObj?.names || [];
   const meta = getRosterTargetMeta(targetVal);
 
+  const allTargetSubs = (teacherCache.submissions || []).filter(sb => matchSubmissionToTarget(sb, targetVal));
   const subMap = {};
-  (teacherCache.submissions || [])
-    .filter(sb => (sb.studentClass || '').toUpperCase() === cls && matchSubmissionToTarget(sb, targetVal))
+  allTargetSubs
+    .filter(sb => normClassKey(sb.studentClass || sb.cKey) === clsNorm)
     .forEach(sb => {
       const k = normStudentName(sb.studentName);
       if (!k) return;
-      if (!subMap[k]) subMap[k] = { actualName: sb.studentName, subs: [] };
+      if (!subMap[k]) subMap[k] = { actualName: sb.studentName, subs: [], misfiledFrom: '' };
       subMap[k].subs.push(sb);
     });
 
@@ -10072,18 +10427,27 @@ function computeAssignmentAttendance(cls, targetVal) {
   const matchedKeys = new Set();
   const records = names.map((nm, idx) => {
     const k = normStudentName(nm);
-    const hit = subMap[k] || null;
-    if (hit) matchedKeys.add(k);
+    let hit = subMap[k] || null;
+    let misfiledFrom = '';
+    if (hit) {
+      matchedKeys.add(k);
+    } else {
+      const misSubs = findMisfiledSubsForRosterStudent(clsNorm, k, allTargetSubs);
+      if (misSubs.length) {
+        hit = { actualName: misSubs[0].studentName, subs: misSubs };
+        misfiledFrom = normClassKey(misSubs[0].studentClass || misSubs[0].cKey);
+      }
+    }
     if (!hit) {
       return {
-        idx, name: nm, status: 'NOT_SUBMITTED',
+        idx, name: nm, status: 'NOT_SUBMITTED', misfiledFrom: '',
         attempts: 0, bestScore: null, bestSub: null, latestSub: null,
         late: false, hasPendingEssay: false, codes: [], integrityScore: null, submittedAt: ''
       };
     }
     const sm = summarizeSubs(hit.subs);
     return {
-      idx, name: nm,
+      idx, name: nm, misfiledFrom,
       status: sm.late ? 'SUBMITTED_LATE' : 'SUBMITTED_ONTIME',
       ...sm
     };
@@ -10337,14 +10701,15 @@ function renderTeacherRoster() {
       return `<tr style="${r.status==='NOT_SUBMITTED' ? 'background:rgba(220,38,38,0.045);' : ''}">
         <td>${r.idx + 1}</td>
         <td><b>${esc(r.name)}</b>${renderPinBadgeForRow(r.name, r.idx)}</td>
-        <td>${badge}${essayTag}${r.bestSub?.pinVerified ? ' <span class="tag t-NB" title="Đã xác thực Mã PIN 4 số cá nhân">🔐 PIN✓</span>' : ''}</td>
+        <td>${badge}${essayTag}${r.misfiledFrom ? ` <span class="tag t-TH" title="HS quên đổi lớp nên bài nộp đang nằm ở lớp ${esc(r.misfiledFrom)}">⚠️ Nộp nhầm ${esc(r.misfiledFrom)}</span>` : ''}${r.bestSub?.pinVerified ? ' <span class="tag t-NB" title="Đã xác thực Mã PIN 4 số cá nhân">🔐 PIN✓</span>' : ''}</td>
         <td>${r.attempts ? `<b>${r.attempts} lượt</b>${r.codes.length ? `<div style="font-size:11px; color:var(--indigo); font-weight:700;">🔐 ${esc(r.codes.join(', '))}</div>` : ''}` : '—'}</td>
         <td>${r.bestScore !== null ? `<b style="color:var(--primary); font-size:14px;">${r.bestScore.toFixed(2)}đ</b>${ptsDetail}` : '—'}</td>
         <td>${r.integrityScore !== null ? `<span class="int-pill ${icls}" ${hasRow ? `onclick="openIntegrityModal('${esc(rowKey)}')" title="Bấm xem biên bản trung thực"` : ''}>${r.integrityScore >= 90 ? '🟢' : (r.integrityScore >= 60 ? '🟡' : '🔴')} ${r.integrityScore}%</span>` : '—'}</td>
         <td style="font-size:12px; color:var(--muted);">${timeStr}</td>
         <td>
           <div class="btn-row" style="gap:4px;">
-            ${safeSub ? `<button class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:11.5px;" onclick="openTeacherEssayModal('${safeCk}','${safeSub}')">${r.hasPendingEssay ? '📝 Chấm TL' : '👁️ Bài làm'}</button>` : ''}
+            ${r.misfiledFrom ? `<button class="btn btn-amber btn-sm" style="padding:3px 7px; font-size:11.2px;" onclick="moveStudentSubmissionsToClass('${escJsAttr(r.misfiledFrom)}','${escJsAttr(cls)}','${escJsAttr(r.name)}')" title="Chuyển hẳn bài nộp trên Firebase về đúng lớp ${esc(cls)}">↪️ Về ${esc(cls)}</button>` : ''}
+            ${safeSub ? `<button class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:11.5px;" onclick="openTeacherEssayModal('${escJsAttr(safeCk)}','${escJsAttr(safeSub)}')">${r.hasPendingEssay ? '📝 Chấm TL' : '👁️ Bài làm'}</button>` : ''}
             <button class="btn btn-ghost btn-sm" style="padding:3px 7px; font-size:11.5px;" onclick="removeRosterStudentAt(${r.idx})" title="Xóa khỏi danh sách lớp">✕</button>
           </div>
         </td>
@@ -10548,6 +10913,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadStu();
   updateMistakeBadges();
   updateOutboxBadge();
+  refreshIdbOutboxCounts();
   nextQuote();
   renderHome();
   checkUrlAssignment();
@@ -13227,15 +13593,16 @@ function pickSubByRule(subs, rule) {
 }
 
 function buildGradebookMatrixData() {
-  const cls = (document.getElementById('gbClassSelect')?.value || '10A1').toUpperCase();
+  const cls = normClassKey(document.getElementById('gbClassSelect')?.value || '10A1') || '10A1';
   const scoreRule = document.getElementById('gbScoreRule')?.value || 'BEST';
   const avgRule = document.getElementById('gbAvgRule')?.value || 'SUBMITTED';
   const cols = getSelectedGradebookCols();
 
-  const rosterNames = teacherCache.rosters?.[cls]?.names || [];
+  const rosterNames = getRosterNamesCI(cls);
   const hasRoster = rosterNames.length > 0;
-  const classSubs = (teacherCache.submissions || []).filter(sb => (sb.studentClass || '').toUpperCase() === cls);
-  const classStus = (teacherCache.students || []).filter(s => (s.cls || '').toUpperCase() === cls);
+  const allSubs = teacherCache.submissions || [];
+  const classSubs = allSubs.filter(sb => normClassKey(sb.studentClass || sb.cKey) === cls);
+  const classStus = (teacherCache.students || []).filter(s => normClassKey(s.cls || s.cKey) === cls);
 
   // Build ordered student list: official roster first, then any extra students who submitted/studied under this class
   const stuList = [];
@@ -13272,8 +13639,17 @@ function buildGradebookMatrixData() {
     let doneCnt = 0;
     let sumSubmitted = 0;
     const cells = cols.map((col, ci) => {
-      const matched = stuSubs.filter(sb => matchSubmissionToTarget(sb, col.val));
-      if (!matched.length) return { submitted: false, score: null, attempts: 0, late: false, pendingEssay: false, code: '' };
+      let matched = stuSubs.filter(sb => matchSubmissionToTarget(sb, col.val));
+      let misfiledFrom = '';
+      if (!matched.length && !st.extra) {
+        const colAllSubs = allSubs.filter(sb => matchSubmissionToTarget(sb, col.val));
+        const mis = findMisfiledSubsForRosterStudent(cls, st.key, colAllSubs);
+        if (mis.length) {
+          matched = mis;
+          misfiledFrom = normClassKey(mis[0].studentClass || mis[0].cKey);
+        }
+      }
+      if (!matched.length) return { submitted: false, score: null, attempts: 0, late: false, pendingEssay: false, code: '', misfiledFrom: '' };
       const picked = pickSubByRule(matched, scoreRule);
       const firstSub = matched.slice().sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0))[0];
       const sc = Number(picked?.score || 0);
@@ -13293,7 +13669,8 @@ function buildGradebookMatrixData() {
         attempts: matched.length,
         late,
         pendingEssay,
-        code: picked?.examCode || ''
+        code: picked?.examCode || '',
+        misfiledFrom
       };
     });
 
@@ -13388,6 +13765,7 @@ function renderGradebookPreview() {
       const notes = [];
       if (showNote && cell.late) notes.push('⏰Muộn');
       if (showNote && cell.pendingEssay) notes.push('⏳TL');
+      if (showNote && cell.misfiledFrom) notes.push(`↪${cell.misfiledFrom}`);
       if (showNote && cell.attempts > 1) notes.push(`${cell.attempts}L`);
       return `<td class="${clsSc}">${cell.score.toFixed(2)}${notes.length ? `<div style="font-size:9.5px; font-weight:600; opacity:0.85;">${notes.join(' • ')}</div>` : ''}</td>`;
     }).join('');
@@ -13880,30 +14258,28 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
   const forceAll = rawCls === 'ALL_CLASSES';
   const isAll = forceAll || !rawCls || /^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA)/.test(rawCls) || rawCls.includes(',') || rawCls.includes(' ');
 
-  const getRosterNamesForCls = (c) => {
-    const cUp = String(c || '').trim().toUpperCase();
-    if (!cUp) return [];
-    const direct = teacherCache.rosters?.[cUp]?.names;
-    if (Array.isArray(direct)) return direct;
-    const hit = Object.entries(teacherCache.rosters || {}).find(([k]) => String(k || '').trim().toUpperCase() === cUp);
-    return Array.isArray(hit?.[1]?.names) ? hit[1].names : [];
-  };
+  const getRosterNamesForCls = (c) => getRosterNamesCI(c);
+  const subKeyOf = (sb) => `${normClassKey(sb.cKey || sb.studentClass)}__${sb.subId || sb.id || ''}`;
 
   // Xác định các lớp thực sự có bài nộp khớp với đề giao này
   const matchedSubs = (teacherCache.submissions || []).filter(sb => matchSubmissionToTarget(sb, targetVal));
   const subClassSet = new Set(
-    matchedSubs.map(sb => String(sb.studentClass || '').trim().toUpperCase()).filter(Boolean)
+    matchedSubs.map(sb => normClassKey(sb.studentClass || sb.cKey)).filter(Boolean)
   );
   const explicitMulti = (!forceAll && rawCls.includes(','))
-    ? rawCls.split(/[,;/]+/).map(s => s.trim().toUpperCase()).filter(s => s && !/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA|ALL_CLASSES)/.test(s) && !s.includes(' '))
+    ? rawCls.split(/[,;/]+/).map(s => normClassKey(s)).filter(s => s && !/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA|ALL_CLASSES)/.test(s))
     : [];
+
+  // Phát hiện nếu tiêu đề đề giao có ghi tên lớp cụ thể (VD: "10A6.ÔN TẬP HỌC KỲ I") trong khi meta.cls để "Khối 10"
+  const titleClsMatch = String(meta.title || '').toUpperCase().match(/\b(10[A-Z]\d{1,2})\b/);
+  const hintedClsFromTitle = titleClsMatch ? normClassKey(titleClsMatch[1]) : '';
 
   let classList = [];
   let autoDetectedFallback = false;
   if (!isAll) {
-    classList = [rawCls];
-    // Nếu lớp gắn trên thẻ đề giao chưa có cả sổ lớp lẫn bài nộp, tự động fallback sang lớp thực tế đã nộp
-    if (!getRosterNamesForCls(rawCls).length && !subClassSet.has(rawCls) && subClassSet.size > 0) {
+    const cNorm = normClassKey(rawCls);
+    classList = [cNorm];
+    if (!getRosterNamesForCls(cNorm).length && !subClassSet.has(cNorm) && subClassSet.size > 0) {
       classList = [...subClassSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
       autoDetectedFallback = true;
     }
@@ -13911,14 +14287,28 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
     const mSet = new Set([...explicitMulti, ...subClassSet]);
     classList = [...mSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
   } else if (subClassSet.size > 0) {
-    // Đề giao toàn khối (VD: Khối 10): chỉ lấy đúng những lớp thực sự có bài nộp cho đề này (tránh bị khóa ngầm vào 10A1)
-    classList = [...subClassSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    classList = [...subClassSet];
+    if (hintedClsFromTitle && getRosterNamesForCls(hintedClsFromTitle).length && !classList.includes(hintedClsFromTitle)) {
+      classList.unshift(hintedClsFromTitle);
+    }
+    // Ưu tiên xử lý lớp có sổ lớp chính thức (và lớp ghi trên tiêu đề) trước để gom đúng các bài HS quên đổi khỏi 10A1
+    classList.sort((a, b) => {
+      const aHint = a === hintedClsFromTitle ? 0 : 1;
+      const bHint = b === hintedClsFromTitle ? 0 : 1;
+      if (aHint !== bHint) return aHint - bHint;
+      const aHasR = getRosterNamesForCls(a).length ? 0 : 1;
+      const bHasR = getRosterNamesForCls(b).length ? 0 : 1;
+      if (aHasR !== bHasR) return aHasR - bHasR;
+      const aIsDef = a === '10A1' ? 1 : 0;
+      const bIsDef = b === '10A1' ? 1 : 0;
+      if (aIsDef !== bIsDef) return aIsDef - bIsDef;
+      return a.localeCompare(b, 'vi', { numeric: true });
+    });
   } else {
-    // Chưa có bài nộp nào: lấy các lớp đã nạp sổ lớp để in mẫu theo dõi
     const rSet = new Set(
       Object.entries(teacherCache.rosters || {})
         .filter(([, obj]) => obj && Array.isArray(obj.names) && obj.names.length)
-        .map(([k]) => String(k || '').trim().toUpperCase())
+        .map(([k]) => normClassKey(k))
         .filter(Boolean)
     );
     classList = [...rSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
@@ -13939,31 +14329,51 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
   )[0];
 
   const allRows = [];
-  let doneCnt = 0, revCnt = 0, sumScore = 0;
+  const claimedSubKeys = new Set();
+  const renderedClassSet = new Set();
+  let doneCnt = 0, revCnt = 0, sumScore = 0, misfiledRecoveredCnt = 0;
 
   classList.forEach(cls => {
     const rNames = getRosterNamesForCls(cls);
     const seen = new Set();
-    const clsSubs = matchedSubs.filter(sb => String(sb.studentClass || '').trim().toUpperCase() === cls);
+    const clsSubs = matchedSubs.filter(sb => normClassKey(sb.studentClass || sb.cKey) === cls && !claimedSubKeys.has(subKeyOf(sb)));
+    // Nếu đây là lớp phụ (VD 10A1) phát sinh chỉ do HS lớp khác nộp nhầm, mà toàn bộ bài nộp đã được gom về đúng lớp chính -> bỏ qua lớp rỗng này
+    if (isAll && !explicitMulti.includes(cls) && cls !== hintedClsFromTitle && clsSubs.length === 0) {
+      return;
+    }
+    renderedClassSet.add(cls);
+
     const addStudent = (nm, extra = false) => {
       const k = normStudentName(nm);
       if (!k || seen.has(k)) return;
       seen.add(k);
-      const mine = clsSubs.filter(sb => normStudentName(sb.studentName) === k);
+      let mine = clsSubs.filter(sb => normStudentName(sb.studentName) === k && !claimedSubKeys.has(subKeyOf(sb)));
+      let misfiledFrom = '';
+      if (!mine.length && !extra) {
+        const mis = findMisfiledSubsForRosterStudent(cls, k, matchedSubs, claimedSubKeys);
+        if (mis.length) {
+          mine = mis;
+          misfiledFrom = normClassKey(mis[0].studentClass || mis[0].cKey);
+          misfiledRecoveredCnt++;
+        }
+      }
+      mine.forEach(sb => claimedSubKeys.add(subKeyOf(sb)));
       const best = mine.length ? pickBestSub(mine) : null;
       if (best) {
         doneCnt++;
         sumScore += Number(best.score || 0);
         if (best.reviewStatus === 'REVIEWED' || hasAnyComment(best)) revCnt++;
       }
-      allRows.push({ cls, name: nm, extra, sub: best, attempts: mine.length });
+      allRows.push({ cls, name: nm, extra, misfiledFrom, sub: best, attempts: mine.length });
     };
     rNames.forEach(nm => addStudent(nm, false));
     clsSubs
+      .filter(sb => !claimedSubKeys.has(subKeyOf(sb)))
       .slice()
       .sort((a, b) => String(a.studentName || '').localeCompare(String(b.studentName || ''), 'vi'))
       .forEach(sb => addStudent(sb.studentName, rNames.length > 0));
   });
+  classList = [...renderedClassSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
 
   if (!allRows.length) {
     toast('⚠️ Chưa có danh sách học sinh hoặc bài nộp nào để in PDF!');
@@ -14011,7 +14421,7 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
 
     return `<tr>
       <td>${idx + 1}</td>
-      <td class="left"><b>${esc(r.name)}</b>${clsBadge}${r.extra ? ' <small style="color:#B45309;">(Ngoài sổ)</small>' : ''}${r.attempts > 1 ? `<div style="font-size:9px; color:#64748B;">${r.attempts} lần nộp</div>` : ''}</td>
+      <td class="left"><b>${esc(r.name)}</b>${clsBadge}${r.extra ? ' <small style="color:#B45309;">(Ngoài sổ)</small>' : ''}${r.misfiledFrom ? ` <small style="color:#B45309; font-weight:700;">(Nộp nhầm ${esc(r.misfiledFrom)})</small>` : ''}${r.attempts > 1 ? `<div style="font-size:9px; color:#64748B;">${r.attempts} lần nộp</div>` : ''}</td>
       <td>${esc(sb.examCode || '—')}</td>
       <td>${stHtml}${lateNote}</td>
       <td>${p13}</td>
@@ -14069,7 +14479,7 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
   });
   _openFeedbackPdfWindow(
     docHtml,
-    `🖨️ Đã mở bản in PDF kèm nhận xét GV – Lớp ${classList.join(', ')} (${allRows.length} HS • ${doneCnt} đã nộp • ${revCnt} có nhận xét)${autoDetectedFallback ? ' [Tự nhận diện lớp nộp]' : ''}!`,
+    `🖨️ Đã mở bản in PDF kèm nhận xét GV – Lớp ${classList.join(', ')} (${allRows.length} HS • ${doneCnt} đã nộp • ${revCnt} có nhận xét)${misfiledRecoveredCnt ? ` • Đã tự gộp ${misfiledRecoveredCnt} HS nộp nhầm lớp` : ''}${autoDetectedFallback ? ' [Tự nhận diện lớp nộp]' : ''}!`,
     `PDF_NhanXet_DeGiao_${slugKey(classList.join('_') || 'Lop')}_${todayStr()}.html`
   );
 }
