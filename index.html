@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vật Lí 10 Master PRO v7 – Khảo thí Server Cấp 2, Tối ưu Băng thông &amp; Phòng Lab 3D</title>
+<meta name="theme-color" content="#004D40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chấm VL10">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="manifest" href="./manifest.json">
 <script>
 window.MathJax = {
   tex: {
@@ -386,7 +395,8 @@ body.dark .opt-btn.is-wrong { color: #FCA5A5; }
 .pg-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 700; font-size: 12.5px; }
 .pg-btn.active { background: #004D40; color: #fff; border-color: #004D40; }
 .footer { background: #004D40; color: #E0F2F1; text-align: center; padding: 14px 16px; font-size: 12.8px; font-weight: 600; margin-top: 36px; }
-#toast { position: fixed; bottom: 26px; right: 20px; background: #0F172A; color: #fff; padding: 11px 17px; border-radius: 10px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 26px rgba(0,0,0,0.3); z-index: 2500; display: none; max-width: 360px; }
+#toast { position: fixed; top: 76px; right: 18px; bottom: auto; background: #0F172A; color: #fff; padding: 11px 17px; border-radius: 10px; border-left: 4px solid #FF9800; font-size: 13px; font-weight: 700; box-shadow: 0 10px 26px rgba(0,0,0,0.32); z-index: 3300; display: none; max-width: min(390px, calc(100vw - 28px)); }
+@media (max-width: 820px) { #toast { top: 62px; left: 12px; right: 12px; max-width: none; } }
 #imgLightbox { position:fixed; inset:0; background:rgba(15,23,42,0.9); z-index:3000; display:none; flex-direction:column; align-items:center; justify-content:center; padding:18px; }
 #imgLightbox.open { display:flex; }
 #imgLightbox img { max-width:95vw; max-height:80vh; border-radius:12px; background:#FDFBF7; }
@@ -6395,6 +6405,11 @@ function initTeacherTab() {
     document.getElementById('tAuthedEmail').textContent = teacherAuth.email;
     buildAssignLessonChecks();
     loadTeacherData();
+    if (window._pendingTeacherSub) {
+      const targetSub = window._pendingTeacherSub;
+      window._pendingTeacherSub = null;
+      switchTeacherSub(targetSub);
+    }
   }
 }
 async function teacherSignIn() {
@@ -10536,6 +10551,7 @@ window.addEventListener('DOMContentLoaded', () => {
   nextQuote();
   renderHome();
   checkUrlAssignment();
+  handleStartupTabRoute();
   flushOutbox(false);
   syncCmsFromFirebase(false);
   loadClassroomEssayAiConfig();
@@ -13863,22 +13879,52 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
   const rawCls = String(targetCls || meta.cls || '').trim().toUpperCase();
   const forceAll = rawCls === 'ALL_CLASSES';
   const isAll = forceAll || !rawCls || /^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA)/.test(rawCls) || rawCls.includes(',') || rawCls.includes(' ');
-  const activeRosCls = (typeof getActiveRosterClass === 'function') ? getActiveRosterClass() : '';
+
+  const getRosterNamesForCls = (c) => {
+    const cUp = String(c || '').trim().toUpperCase();
+    if (!cUp) return [];
+    const direct = teacherCache.rosters?.[cUp]?.names;
+    if (Array.isArray(direct)) return direct;
+    const hit = Object.entries(teacherCache.rosters || {}).find(([k]) => String(k || '').trim().toUpperCase() === cUp);
+    return Array.isArray(hit?.[1]?.names) ? hit[1].names : [];
+  };
+
+  // Xác định các lớp thực sự có bài nộp khớp với đề giao này
+  const matchedSubs = (teacherCache.submissions || []).filter(sb => matchSubmissionToTarget(sb, targetVal));
+  const subClassSet = new Set(
+    matchedSubs.map(sb => String(sb.studentClass || '').trim().toUpperCase()).filter(Boolean)
+  );
+  const explicitMulti = (!forceAll && rawCls.includes(','))
+    ? rawCls.split(/[,;/]+/).map(s => s.trim().toUpperCase()).filter(s => s && !/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA|ALL_CLASSES)/.test(s) && !s.includes(' '))
+    : [];
 
   let classList = [];
+  let autoDetectedFallback = false;
   if (!isAll) {
     classList = [rawCls];
-  } else if (!forceAll && activeRosCls && activeRosCls !== 'ALL_CLASSES' && activeRosCls !== 'CUSTOM') {
-    classList = [activeRosCls];
+    // Nếu lớp gắn trên thẻ đề giao chưa có cả sổ lớp lẫn bài nộp, tự động fallback sang lớp thực tế đã nộp
+    if (!getRosterNamesForCls(rawCls).length && !subClassSet.has(rawCls) && subClassSet.size > 0) {
+      classList = [...subClassSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+      autoDetectedFallback = true;
+    }
+  } else if (explicitMulti.length > 0) {
+    const mSet = new Set([...explicitMulti, ...subClassSet]);
+    classList = [...mSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  } else if (subClassSet.size > 0) {
+    // Đề giao toàn khối (VD: Khối 10): chỉ lấy đúng những lớp thực sự có bài nộp cho đề này (tránh bị khóa ngầm vào 10A1)
+    classList = [...subClassSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
   } else {
-    const sSet = new Set(Object.keys(teacherCache.rosters || {}).map(x => x.toUpperCase()));
-    (teacherCache.submissions || [])
-      .filter(sb => matchSubmissionToTarget(sb, targetVal))
-      .forEach(sb => { if (sb.studentClass) sSet.add(sb.studentClass.toUpperCase()); });
-    classList = [...sSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    // Chưa có bài nộp nào: lấy các lớp đã nạp sổ lớp để in mẫu theo dõi
+    const rSet = new Set(
+      Object.entries(teacherCache.rosters || {})
+        .filter(([, obj]) => obj && Array.isArray(obj.names) && obj.names.length)
+        .map(([k]) => String(k || '').trim().toUpperCase())
+        .filter(Boolean)
+    );
+    classList = [...rSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
   }
   if (!classList.length) {
-    toast('⚠️ Chưa có lớp hoặc bài nộp nào cho đề giao này!');
+    toast('⚠️ Chưa có danh sách lớp hoặc bài nộp nào cho đề giao này! (Cô kiểm tra Phạm vi tải Firebase ở góc trên có đang để đúng lớp hoặc "Tất cả các lớp" chưa nhé.)');
     return;
   }
 
@@ -13896,11 +13942,9 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
   let doneCnt = 0, revCnt = 0, sumScore = 0;
 
   classList.forEach(cls => {
-    const rNames = teacherCache.rosters?.[cls]?.names || [];
+    const rNames = getRosterNamesForCls(cls);
     const seen = new Set();
-    const clsSubs = (teacherCache.submissions || []).filter(sb =>
-      (sb.studentClass || '').toUpperCase() === cls && matchSubmissionToTarget(sb, targetVal)
-    );
+    const clsSubs = matchedSubs.filter(sb => String(sb.studentClass || '').trim().toUpperCase() === cls);
     const addStudent = (nm, extra = false) => {
       const k = normStudentName(nm);
       if (!k || seen.has(k)) return;
@@ -14025,7 +14069,7 @@ function printTargetFeedbackPDF(targetVal, targetCls = '') {
   });
   _openFeedbackPdfWindow(
     docHtml,
-    `🖨️ Đã mở bản in PDF kèm nhận xét GV (${allRows.length} HS • ${revCnt} bài đã nhận xét)!`,
+    `🖨️ Đã mở bản in PDF kèm nhận xét GV – Lớp ${classList.join(', ')} (${allRows.length} HS • ${doneCnt} đã nộp • ${revCnt} có nhận xét)${autoDetectedFallback ? ' [Tự nhận diện lớp nộp]' : ''}!`,
     `PDF_NhanXet_DeGiao_${slugKey(classList.join('_') || 'Lop')}_${todayStr()}.html`
   );
 }
@@ -14166,6 +14210,33 @@ function printTeacherEssaySinglePDF() {
     `🖨️ Đã mở bản in PDF bài làm & nhận xét của ${sb.studentName}!`,
     `Phieu_Cham_${slugKey(sb.studentName || 'HS')}_${todayStr()}.html`
   );
+}
+
+
+/* ==================== PWA & DEEP-LINK STARTUP ROUTER (?tab=teacher&sub=essays) ==================== */
+function handleStartupTabRoute() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('assign')) return; // Ưu tiên link giao bài cho học sinh
+    const tab = (params.get('tab') || '').trim().toLowerCase();
+    const sub = (params.get('sub') || '').trim().toLowerCase();
+    const validTabs = ['home', 'guide', 'flash', 'practice', 'exam', 'progress', 'teacher'];
+    const validTeacherSubs = ['overview', 'essays', 'matrix', 'roster', 'cms', 'heatmap', 'assign', 'ai'];
+    if (tab === 'teacher') {
+      if (validTeacherSubs.includes(sub)) {
+        window._pendingTeacherSub = sub;
+      }
+      goTab('teacher');
+      if (!teacherAuth?.idToken) {
+        const passEl = document.getElementById('tPass');
+        if (passEl) setTimeout(() => { try { passEl.focus(); } catch {} }, 250);
+      }
+    } else if (validTabs.includes(tab) && tab !== 'home') {
+      goTab(tab);
+    }
+  } catch (e) {
+    console.warn('handleStartupTabRoute error:', e);
+  }
 }
 
 </script>
