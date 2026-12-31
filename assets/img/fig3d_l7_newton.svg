@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="Segoe UI, system-ui, -apple-system, Roboto, Arial, sans-serif">
+
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="100%" stop-color="#F2FAF8"/>
+  </linearGradient>
+  <linearGradient id="hdrGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#004D40"/>
+    <stop offset="55%" stop-color="#00695C"/>
+    <stop offset="100%" stop-color="#0F766E"/>
+  </linearGradient>
+  <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#F6E5CB"/>
+    <stop offset="100%" stop-color="#E2C397"/>
+  </linearGradient>
+  <linearGradient id="woodLeft" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#C9A270"/>
+    <stop offset="100%" stop-color="#AD8452"/>
+  </linearGradient>
+  <linearGradient id="woodRight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9A7140"/>
+    <stop offset="100%" stop-color="#7D582C"/>
+  </linearGradient>
+  <linearGradient id="tealTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2DD4BF"/>
+    <stop offset="100%" stop-color="#0D9488"/>
+  </linearGradient>
+  <linearGradient id="tealSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0F766E"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </linearGradient>
+  <linearGradient id="blueTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#60A5FA"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="blueSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#1D4ED8"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </linearGradient>
+  <linearGradient id="amberTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FCD34D"/>
+    <stop offset="100%" stop-color="#F59E0B"/>
+  </linearGradient>
+  <linearGradient id="amberSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#D97706"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </linearGradient>
+  <linearGradient id="slateTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#64748B"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+  <linearGradient id="slateSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#334155"/>
+    <stop offset="100%" stop-color="#1E293B"/>
+  </linearGradient>
+  <linearGradient id="emeraldTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#34D399"/>
+    <stop offset="100%" stop-color="#059669"/>
+  </linearGradient>
+  <linearGradient id="emeraldSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#047857"/>
+    <stop offset="100%" stop-color="#064E3B"/>
+  </linearGradient>
+  <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.92"/>
+    <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.65"/>
+    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.88"/>
+  </linearGradient>
+  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.85"/>
+    <stop offset="100%" stop-color="#0284C7" stop-opacity="0.72"/>
+  </linearGradient>
+  <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#E0F2FE"/>
+    <stop offset="50%" stop-color="#BAE6FD"/>
+    <stop offset="100%" stop-color="#7DD3FC"/>
+  </linearGradient>
+  <radialGradient id="ballSteel" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="30%" stop-color="#CBD5E1"/>
+    <stop offset="75%" stop-color="#475569"/>
+    <stop offset="100%" stop-color="#0F172A"/>
+  </radialGradient>
+  <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FECACA"/>
+    <stop offset="35%" stop-color="#EF4444"/>
+    <stop offset="100%" stop-color="#991B1B"/>
+  </radialGradient>
+  <radialGradient id="ballBlue" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#DBEAFE"/>
+    <stop offset="35%" stop-color="#3B82F6"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </radialGradient>
+  <radialGradient id="ballTeal" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#CCFBF1"/>
+    <stop offset="35%" stop-color="#14B8A6"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </radialGradient>
+  <radialGradient id="ballAmber" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FEF3C7"/>
+    <stop offset="35%" stop-color="#F59E0B"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </radialGradient>
+  <filter id="sh" x="-12%" y="-12%" width="128%" height="132%">
+    <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.14"/>
+  </filter>
+  <filter id="shSoft" x="-10%" y="-10%" width="124%" height="128%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#004D40" flood-opacity="0.09"/>
+  </filter>
+  <filter id="glowRed" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="2.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrTeal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#004D40"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#DC2626"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#D97706"/>
+  </marker>
+  <marker id="arrIndigo" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#4338CA"/>
+  </marker>
+  <marker id="arrSlate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0,1.5 L9,5 L0,8.5 L2,5 Z" fill="#334155"/>
+  </marker>
+</defs>
+
+<rect x="0" y="0" width="1120" height="600" rx="16" fill="url(#bgGrad)"/>
+<rect x="1.5" y="1.5" width="1117" height="597" rx="15" fill="none" stroke="#99F6E4" stroke-width="2"/>
+<path d="M0,16 Q0,0 16,0 L1104,0 Q1120,0 1120,16 L1120,62 L0,62 Z" fill="url(#hdrGrad)"/>
+<rect x="0" y="59" width="1120" height="3.5" fill="#F59E0B"/>
+<text x="560" y="29" text-anchor="middle" fill="#FFFFFF" font-size="18.2" font-weight="800" letter-spacing="0.3">MÔ HÌNH 3D: BA ĐỊNH LUẬT NEWTON &amp; THÍ NGHIỆM HAI XE ĐẨY NHAU (BÀI 14–16)</text>
+<text x="560" y="49" text-anchor="middle" fill="#CCFBF1" font-size="12.4" font-weight="600">Cặp lực trực đối F⃗_AB = −F⃗_BA đặt lên hai vật khác nhau nên không triệt tiêu • Gia tốc tỉ lệ nghịch khối lượng</text>
+
+<g>
+  <rect x="22" y="76" width="616" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M22,89 Q22,76 35,76 L625,76 Q638,76 638,89 L638,110 L22,110 Z" fill="#004D40" fill-opacity="0.10"/>
+  <rect x="22" y="109" width="616" height="1.5" fill="#004D40" fill-opacity="0.28"/>
+  <circle cx="38" cy="93" r="4.5" fill="#004D40"/>
+  <text x="50" y="98" fill="#004D40" font-size="13.0" font-weight="800">1. Thí nghiệm Hai xe đẩy nhau qua Lò xo (ĐL II &amp; ĐL III Newton)</text>
+</g>
+
+<g>
+  <rect x="656" y="76" width="442" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M656,89 Q656,76 669,76 L1085,76 Q1098,76 1098,89 L1098,110 L656,110 Z" fill="#B91C1C" fill-opacity="0.10"/>
+  <rect x="656" y="109" width="442" height="1.5" fill="#B91C1C" fill-opacity="0.28"/>
+  <circle cx="672" cy="93" r="4.5" fill="#B91C1C"/>
+  <text x="684" y="98" fill="#B91C1C" font-size="13.0" font-weight="800">2. Tóm tắt 3 Định luật &amp; Soi Bẫy Kinh điển</text>
+</g>
+<rect x="44" y="346" width="572" height="18" rx="4" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+<rect x="44" y="346" width="572" height="5" fill="#F1F5F9"/>
+<line x1="72" y1="364" x2="72" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="104" y1="364" x2="104" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="136" y1="364" x2="136" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="168" y1="364" x2="168" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="200" y1="364" x2="200" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="232" y1="364" x2="232" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="264" y1="364" x2="264" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="296" y1="364" x2="296" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="328" y1="364" x2="328" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="360" y1="364" x2="360" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="392" y1="364" x2="392" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="424" y1="364" x2="424" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="456" y1="364" x2="456" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="488" y1="364" x2="488" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="520" y1="364" x2="520" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="552" y1="364" x2="552" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<line x1="584" y1="364" x2="584" y2="372" stroke="#64748B" stroke-width="1.2"/>
+<rect x="166" y="274" width="88" height="56" rx="9" fill="url(#blueTop)" stroke="#1E3A8A" stroke-width="2" filter="url(#shSoft)"/>
+<text x="210" y="298" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">XE A</text>
+<text x="210" y="318" text-anchor="middle" fill="#DBEAFE" font-size="12.5" font-weight="800">m₁ = 1 kg</text>
+<circle cx="186" cy="336" r="10" fill="url(#ballSteel)" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="234" cy="336" r="10" fill="url(#ballSteel)" stroke="#0F172A" stroke-width="1.5"/>
+<rect x="366" y="256" width="140" height="74" rx="9" fill="url(#amberTop)" stroke="#92400E" stroke-width="2" filter="url(#shSoft)"/>
+<text x="436" y="286" text-anchor="middle" fill="#78350F" font-size="13.5" font-weight="900">XE B (Nặng gấp 3)</text>
+<text x="436" y="310" text-anchor="middle" fill="#92400E" font-size="13" font-weight="800">m₂ = 3 kg</text>
+<circle cx="394" cy="336" r="10" fill="url(#ballSteel)" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="478" cy="336" r="10" fill="url(#ballSteel)" stroke="#0F172A" stroke-width="1.5"/>
+<path d="M 254 302 L 266 302 L 271.5 288 L 282.5 316 L 293.5 288 L 304.5 316 L 315.5 288 L 326.5 316 L 337.5 288 L 348.5 316 L 354 302 L 366 302" fill="none" stroke="#475569" stroke-width="3.2" stroke-linejoin="round"/>
+
+<g>
+  <rect x="268.0" y="240.0" width="84.0" height="24.0" rx="9.0" fill="#F1F5F9" stroke="#475569" stroke-width="1.3"/>
+  <text x="310.0" y="255.8" text-anchor="middle" fill="#334155" font-size="10.8" font-weight="700">Lò xo đẩy</text>
+</g>
+<line x1="166" y1="302" x2="74" y2="302" stroke="#DC2626" stroke-width="4.6" marker-end="url(#arrRed)"/>
+
+<g>
+  <rect x="42.0" y="256.0" width="114.0" height="30.0" rx="9.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+  <text x="99.0" y="274.9" text-anchor="middle" fill="#991B1B" font-size="11.2" font-weight="700">F⃗_BA (B đẩy A)</text>
+</g>
+<line x1="506" y1="302" x2="598" y2="302" stroke="#DC2626" stroke-width="4.6" marker-end="url(#arrRed)"/>
+
+<g>
+  <rect x="512.0" y="256.0" width="112.0" height="30.0" rx="9.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+  <text x="568.0" y="274.9" text-anchor="middle" fill="#991B1B" font-size="11.2" font-weight="700">F⃗_AB (A đẩy B)</text>
+</g>
+<line x1="210" y1="192" x2="62" y2="192" stroke="#1D4ED8" stroke-width="4.4" marker-end="url(#arrBlue)"/>
+
+<g>
+  <rect x="54.0" y="146.0" width="206.0" height="30.0" rx="9.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="157.0" y="164.8" text-anchor="middle" fill="#1E40AF" font-size="10.8" font-weight="700">a⃗₁ = F / m₁ = 3·a (Lớn gấp 3!)</text>
+</g>
+<line x1="436" y1="192" x2="488" y2="192" stroke="#059669" stroke-width="4.4" marker-end="url(#arrGreen)"/>
+
+<g>
+  <rect x="402.0" y="146.0" width="212.0" height="30.0" rx="9.0" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="508.0" y="164.8" text-anchor="middle" fill="#065F46" font-size="10.8" font-weight="700">a⃗₂ = F / m₂ = a (Nhỏ hơn 3 lần)</text>
+</g>
+<rect x="42" y="392" width="576" height="170" rx="11" fill="#F0FDFA" stroke="#00695C" stroke-width="1.4"/>
+<text x="330" y="418" text-anchor="middle" fill="#004D40" font-size="13" font-weight="900">BẢN CHẤT ĐỊNH LUẬT III &amp; ĐỊNH LUẬT II NEWTON TRONG THÍ NGHIỆM</text>
+<text x="58" y="446" fill="#DC2626" font-size="12" font-weight="800">1. Cặp lực trực đối:   F⃗_AB = −F⃗_BA   (F_AB = F_BA luôn BẰNG NHAU dù m₁ ≠ m₂!)</text>
+<text x="58" y="472" fill="#1E293B" font-size="11.5" font-weight="700">2. KHÔNG bao giờ tự triệt tiêu nhau vì đặt vào HAI VẬT KHÁC NHAU (xe A và xe B).</text>
+<text x="58" y="498" fill="#1D4ED8" font-size="11.5" font-weight="800">3. Vì F bằng nhau mà a = F/m → tỉ lệ nghịch khối lượng:  a₁ / a₂ = m₂ / m₁ = 3 / 1.</text>
+<text x="58" y="524" fill="#065F46" font-size="11.5" font-weight="700">4. Cặp lực trực đối luôn cùng giá, cùng bản chất, xuất hiện &amp; mất đi ĐỒNG THỜI.</text>
+<text x="58" y="548" fill="#92400E" font-size="11.2" font-weight="700">→ Khi xe tải va chạm xe con: lực hai xe tác dụng lên nhau BẰNG NHAU, xe con bị văng mạnh hơn vì m nhỏ!</text>
+<rect x="674" y="126" width="406" height="94" rx="11" fill="#F0FDFA" stroke="#00695C" stroke-width="1.5"/>
+<rect x="674" y="126" width="406" height="27" rx="11" fill="#00695C"/>
+<rect x="674" y="140" width="406" height="13" fill="#00695C"/>
+<text x="688" y="144" fill="#FFFFFF" font-size="12" font-weight="800">Định luật I (Quán tính)</text>
+<text x="686" y="176" fill="#0F172A" font-size="11.1" font-weight="700">Nếu ΣF⃗ = 0⃗ → vật giữ nguyên trạng thái đứng yên hoặc CĐ thẳng đều.</text>
+<text x="686" y="200" fill="#475569" font-size="10.8" font-weight="600">Khối lượng m là đại lượng đặc trưng cho mức quán tính của vật.</text>
+<rect x="674" y="232" width="406" height="94" rx="11" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+<rect x="674" y="232" width="406" height="27" rx="11" fill="#1D4ED8"/>
+<rect x="674" y="246" width="406" height="13" fill="#1D4ED8"/>
+<text x="688" y="250" fill="#FFFFFF" font-size="12" font-weight="800">Định luật II Newton</text>
+<text x="686" y="282" fill="#0F172A" font-size="11.1" font-weight="700">Gia tốc cùng hướng với hợp lực:  a⃗ = F⃗ / m   hay   F⃗ = m·a⃗</text>
+<text x="686" y="306" fill="#475569" font-size="10.8" font-weight="600">Đơn vị: 1 N = 1 kg·m/s² (hợp lực gây gia tốc, không duy trì v).</text>
+<rect x="674" y="338" width="406" height="94" rx="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+<rect x="674" y="338" width="406" height="27" rx="11" fill="#D97706"/>
+<rect x="674" y="352" width="406" height="13" fill="#D97706"/>
+<text x="688" y="356" fill="#FFFFFF" font-size="12" font-weight="800">Định luật III (Tương tác)</text>
+<text x="686" y="388" fill="#0F172A" font-size="11.1" font-weight="700">A tác dụng lên B lực F⃗_AB thì B tác dụng lại A lực F⃗_BA = −F⃗_AB.</text>
+<text x="686" y="412" fill="#475569" font-size="10.8" font-weight="600">Hai lực cùng giá, cùng độ lớn, ngược chiều, đặt vào 2 vật khác nhau.</text>
+<rect x="674" y="446" width="406" height="116" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+<text x="877" y="469" text-anchor="middle" fill="#991B1B" font-size="12.2" font-weight="900">⚠️ BẪY KINH ĐIỂN: PHÂN BIỆT CÂN BẰNG vs TRỰC ĐỐI</text>
+<text x="688" y="494" fill="#065F46" font-size="11.2" font-weight="800">✓ Cặp lực CÂN BẰNG (đặt vào CÙNG 1 vật → triệt tiêu):</text>
+<text x="694" y="512" fill="#334155" font-size="10.8" font-weight="600">Trọng lực P⃗ và Phản lực N⃗ cùng đặt vào quyển sách nằm yên trên bàn.</text>
+<text x="688" y="535" fill="#DC2626" font-size="11.2" font-weight="800">✓ Cặp lực TRỰC ĐỐI ĐL III (đặt vào 2 VẬT KHÁC NHAU):</text>
+<text x="694" y="553" fill="#334155" font-size="10.8" font-weight="600">Phản lực N⃗ (bàn đẩy sách) và Áp lực Q⃗ (sách nén xuống mặt bàn).</text>
+</svg>

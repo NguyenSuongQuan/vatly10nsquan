@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="Segoe UI, system-ui, -apple-system, Roboto, Arial, sans-serif">
+
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="100%" stop-color="#F2FAF8"/>
+  </linearGradient>
+  <linearGradient id="hdrGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#004D40"/>
+    <stop offset="55%" stop-color="#00695C"/>
+    <stop offset="100%" stop-color="#0F766E"/>
+  </linearGradient>
+  <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#F6E5CB"/>
+    <stop offset="100%" stop-color="#E2C397"/>
+  </linearGradient>
+  <linearGradient id="woodLeft" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#C9A270"/>
+    <stop offset="100%" stop-color="#AD8452"/>
+  </linearGradient>
+  <linearGradient id="woodRight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9A7140"/>
+    <stop offset="100%" stop-color="#7D582C"/>
+  </linearGradient>
+  <linearGradient id="tealTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2DD4BF"/>
+    <stop offset="100%" stop-color="#0D9488"/>
+  </linearGradient>
+  <linearGradient id="tealSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0F766E"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </linearGradient>
+  <linearGradient id="blueTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#60A5FA"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="blueSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#1D4ED8"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </linearGradient>
+  <linearGradient id="amberTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FCD34D"/>
+    <stop offset="100%" stop-color="#F59E0B"/>
+  </linearGradient>
+  <linearGradient id="amberSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#D97706"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </linearGradient>
+  <linearGradient id="slateTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#64748B"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+  <linearGradient id="slateSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#334155"/>
+    <stop offset="100%" stop-color="#1E293B"/>
+  </linearGradient>
+  <linearGradient id="emeraldTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#34D399"/>
+    <stop offset="100%" stop-color="#059669"/>
+  </linearGradient>
+  <linearGradient id="emeraldSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#047857"/>
+    <stop offset="100%" stop-color="#064E3B"/>
+  </linearGradient>
+  <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.92"/>
+    <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.65"/>
+    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.88"/>
+  </linearGradient>
+  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.85"/>
+    <stop offset="100%" stop-color="#0284C7" stop-opacity="0.72"/>
+  </linearGradient>
+  <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#E0F2FE"/>
+    <stop offset="50%" stop-color="#BAE6FD"/>
+    <stop offset="100%" stop-color="#7DD3FC"/>
+  </linearGradient>
+  <radialGradient id="ballSteel" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="30%" stop-color="#CBD5E1"/>
+    <stop offset="75%" stop-color="#475569"/>
+    <stop offset="100%" stop-color="#0F172A"/>
+  </radialGradient>
+  <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FECACA"/>
+    <stop offset="35%" stop-color="#EF4444"/>
+    <stop offset="100%" stop-color="#991B1B"/>
+  </radialGradient>
+  <radialGradient id="ballBlue" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#DBEAFE"/>
+    <stop offset="35%" stop-color="#3B82F6"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </radialGradient>
+  <radialGradient id="ballTeal" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#CCFBF1"/>
+    <stop offset="35%" stop-color="#14B8A6"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </radialGradient>
+  <radialGradient id="ballAmber" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FEF3C7"/>
+    <stop offset="35%" stop-color="#F59E0B"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </radialGradient>
+  <filter id="sh" x="-12%" y="-12%" width="128%" height="132%">
+    <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.14"/>
+  </filter>
+  <filter id="shSoft" x="-10%" y="-10%" width="124%" height="128%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#004D40" flood-opacity="0.09"/>
+  </filter>
+  <filter id="glowRed" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="2.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrTeal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#004D40"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#DC2626"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#D97706"/>
+  </marker>
+  <marker id="arrIndigo" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#4338CA"/>
+  </marker>
+  <marker id="arrSlate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0,1.5 L9,5 L0,8.5 L2,5 Z" fill="#334155"/>
+  </marker>
+</defs>
+
+<rect x="0" y="0" width="1120" height="600" rx="16" fill="url(#bgGrad)"/>
+<rect x="1.5" y="1.5" width="1117" height="597" rx="15" fill="none" stroke="#99F6E4" stroke-width="2"/>
+<path d="M0,16 Q0,0 16,0 L1104,0 Q1120,0 1120,16 L1120,62 L0,62 Z" fill="url(#hdrGrad)"/>
+<rect x="0" y="59" width="1120" height="3.5" fill="#F59E0B"/>
+<text x="560" y="29" text-anchor="middle" fill="#FFFFFF" font-size="18.2" font-weight="800" letter-spacing="0.3">MÔ HÌNH 3D: CHUYỂN ĐỘNG NÉM NGANG &amp; CHUYỂN ĐỘNG NÉM XIÊN (BÀI 12)</text>
+<text x="560" y="49" text-anchor="middle" fill="#CCFBF1" font-size="12.4" font-weight="600">Quỹ đạo Parabol chuẩn toán học • Phân tích độc lập theo 2 trục Ox, Oy • Quy luật góc ném tối ưu α = 45°</text>
+
+<g>
+  <rect x="22" y="76" width="528" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M22,89 Q22,76 35,76 L537,76 Q550,76 550,89 L550,110 L22,110 Z" fill="#004D40" fill-opacity="0.10"/>
+  <rect x="22" y="109" width="528" height="1.5" fill="#004D40" fill-opacity="0.28"/>
+  <circle cx="38" cy="93" r="4.5" fill="#004D40"/>
+  <text x="50" y="98" fill="#004D40" font-size="13.0" font-weight="800">1. Ném ngang: Tách Ox (Thẳng đều) &amp; Oy (Rơi tự do)</text>
+</g>
+
+<g>
+  <rect x="570" y="76" width="528" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M570,89 Q570,76 583,76 L1085,76 Q1098,76 1098,89 L1098,110 L570,110 Z" fill="#DC2626" fill-opacity="0.10"/>
+  <rect x="570" y="109" width="528" height="1.5" fill="#DC2626" fill-opacity="0.28"/>
+  <circle cx="586" cy="93" r="4.5" fill="#DC2626"/>
+  <text x="598" y="98" fill="#DC2626" font-size="13.0" font-weight="800">2. Ném xiên cùng v₀: So sánh α = 30°, 45°, 60° (L_max tại 45°)</text>
+</g>
+<rect x="38" y="176" width="80" height="264" rx="4" fill="url(#woodLeft)" stroke="#7D582C" stroke-width="1.4"/>
+<rect x="38" y="168" width="86" height="12" rx="3" fill="url(#woodTop)" stroke="#7D582C" stroke-width="1.3"/>
+<rect x="38" y="440" width="494" height="14" rx="3" fill="#94A3B8"/>
+<line x1="38" y1="440" x2="532" y2="440" stroke="#334155" stroke-width="2"/>
+<line x1="118.0" y1="168.0" x2="508" y2="168.0" stroke="#00695C" stroke-width="2" marker-end="url(#arrTeal)"/>
+<line x1="118.0" y1="168.0" x2="118.0" y2="458" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrBlue)"/>
+<text x="514" y="172" fill="#00695C" font-size="13" font-weight="900">x</text>
+<text x="128" y="464" fill="#1D4ED8" font-size="13" font-weight="900">y</text>
+<text x="78" y="314" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">Độ cao H</text>
+<polyline points="118.0,168.0 126.5,168.2 135.0,168.7 143.5,169.5 152.0,170.7 160.5,172.2 169.0,174.1 177.5,176.3 186.0,178.9 194.5,181.8 203.0,185.0 211.5,188.6 220.0,192.5 228.5,196.7 237.0,201.3 245.5,206.2 254.0,211.5 262.5,217.1 271.0,223.1 279.5,229.4 288.0,236.0 296.5,243.0 305.0,250.3 313.5,257.9 322.0,265.9 330.5,274.2 339.0,282.9 347.5,291.9 356.0,301.3 364.5,311.0 373.0,321.0 381.5,331.4 390.0,342.1 398.5,353.1 407.0,364.5 415.5,376.2 424.0,388.3 432.5,400.7 441.0,413.5 449.5,426.6 458.0,440.0" fill="none" stroke="#EA580C" stroke-width="3.4"/>
+<circle cx="118.0" cy="168.0" r="9" fill="url(#ballRed)" filter="url(#shSoft)"/>
+<line x1="118.0" y1="201.3" x2="237.0" y2="201.3" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+<circle cx="118.0" cy="201.3" r="8" fill="url(#ballBlue)"/>
+<circle cx="237.0" cy="201.3" r="9" fill="url(#ballRed)" filter="url(#shSoft)"/>
+<line x1="118.0" y1="282.9" x2="339.0" y2="282.9" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+<circle cx="118.0" cy="282.9" r="8" fill="url(#ballBlue)"/>
+<circle cx="339.0" cy="282.9" r="9" fill="url(#ballRed)" filter="url(#shSoft)"/>
+<line x1="118.0" y1="440.0" x2="458.0" y2="440.0" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+<circle cx="118.0" cy="440.0" r="8" fill="url(#ballBlue)"/>
+<circle cx="458.0" cy="440.0" r="9" fill="url(#ballRed)" filter="url(#shSoft)"/>
+<line x1="118.0" y1="168.0" x2="196.0" y2="168.0" stroke="#DC2626" stroke-width="3.5" marker-end="url(#arrRed)"/>
+<text x="164" y="156" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">v⃗₀ (ngang)</text>
+<line x1="339.0" y1="282.9" x2="413.0" y2="282.9" stroke="#00695C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+<line x1="339.0" y1="282.9" x2="339.0" y2="360.9" stroke="#1D4ED8" stroke-width="2.8" marker-end="url(#arrBlue)"/>
+<line x1="413.0" y1="282.9" x2="413.0" y2="360.9" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3,3"/>
+<line x1="339.0" y1="360.9" x2="413.0" y2="360.9" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3,3"/>
+<line x1="339.0" y1="282.9" x2="411.0" y2="358.9" stroke="#DC2626" stroke-width="3.4" marker-end="url(#arrRed)"/>
+<text x="419.0" y="286.9" fill="#00695C" font-size="11.5" font-weight="900">vₓ = v₀</text>
+<text x="295.0" y="364.9" fill="#1D4ED8" font-size="11.5" font-weight="900">v_y = gt</text>
+<text x="421.0" y="366.9" fill="#DC2626" font-size="12" font-weight="900">v⃗</text>
+
+<g>
+  <rect x="232.0" y="124.0" width="294.0" height="30.0" rx="9.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="379.0" y="142.9" text-anchor="middle" fill="#1E40AF" font-size="11.2" font-weight="700">★ Chạm đất CÙNG LÚC với vật thả rơi tự do!</text>
+</g>
+<line x1="122" y1="472" x2="454" y2="472" stroke="#D97706" stroke-width="2.4" marker-start="url(#arrAmber)" marker-end="url(#arrAmber)"/>
+
+<g>
+  <rect x="200.0" y="458.0" width="178.0" height="26.0" rx="9.0" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+  <text x="289.0" y="474.9" text-anchor="middle" fill="#92400E" font-size="11.2" font-weight="700">Tầm xa L = v₀ · √(2H/g)</text>
+</g>
+<rect x="36" y="494" width="500" height="70" rx="10" fill="#F0FDFA" stroke="#00695C" stroke-width="1.3"/>
+<text x="286" y="518" text-anchor="middle" fill="#004D40" font-size="12" font-weight="900">Ox: x = v₀·t (Thẳng đều)   |   Oy: y = ½g·t² (Rơi tự do)</text>
+<text x="286" y="546" text-anchor="middle" fill="#334155" font-size="11.3" font-weight="700">Thời gian rơi t = √(2H/g) CHỈ phụ thuộc độ cao H (không phụ thuộc v₀)!</text>
+<rect x="592" y="440" width="484" height="14" rx="3" fill="#94A3B8"/>
+<line x1="592" y1="440" x2="1076" y2="440" stroke="#334155" stroke-width="2"/>
+<line x1="620.0" y1="440.0" x2="1074" y2="440.0" stroke="#334155" stroke-width="2" marker-end="url(#arrSlate)"/>
+<line x1="620.0" y1="440.0" x2="620.0" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arrSlate)"/>
+<text x="606" y="148" fill="#0F172A" font-size="12.5" font-weight="900">y</text>
+<text x="1068" y="430" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="900">x</text>
+<polyline points="620.0,440.0 627.3,433.6 634.5,427.5 641.8,421.6 649.1,416.0 656.4,410.7 663.6,405.6 670.9,400.8 678.2,396.3 685.5,392.0 692.7,387.9 700.0,384.1 707.3,380.6 714.6,377.4 721.8,374.4 729.1,371.6 736.4,369.2 743.7,367.0 750.9,365.0 758.2,363.3 765.5,361.9 772.8,360.7 780.0,359.8 787.3,359.1 794.6,358.8 801.9,358.6 809.1,358.8 816.4,359.1 823.7,359.8 831.0,360.7 838.2,361.9 845.5,363.3 852.8,365.0 860.1,367.0 867.3,369.2 874.6,371.6 881.9,374.4 889.2,377.4 896.4,380.6 903.7,384.1 911.0,387.9 918.3,392.0 925.5,396.3 932.8,400.8 940.1,405.6 947.4,410.7 954.6,416.0 961.9,421.6 969.2,427.5 976.5,433.6 983.7,440.0" fill="none" stroke="#2563EB" stroke-width="2.8" stroke-dasharray="7,4"/>
+<circle cx="983.7" cy="440.0" r="5.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+<polyline points="620.0,440.0 627.3,420.9 634.5,402.5 641.8,384.9 649.1,368.1 656.4,352.1 663.6,336.9 670.9,322.4 678.2,308.8 685.5,295.9 692.7,283.8 700.0,272.4 707.3,261.9 714.6,252.1 721.8,243.1 729.1,234.9 736.4,227.5 743.7,220.9 750.9,215.0 758.2,209.9 765.5,205.6 772.8,202.1 780.0,199.4 787.3,197.4 794.6,196.3 801.9,195.9 809.1,196.3 816.4,197.4 823.7,199.4 831.0,202.1 838.2,205.6 845.5,209.9 852.8,215.0 860.1,220.9 867.3,227.5 874.6,234.9 881.9,243.1 889.2,252.1 896.4,261.9 903.7,272.4 911.0,283.8 918.3,295.9 925.5,308.8 932.8,322.4 940.1,336.9 947.4,352.1 954.6,368.1 961.9,384.9 969.2,402.5 976.5,420.9 983.7,440.0" fill="none" stroke="#7C3AED" stroke-width="2.8" stroke-dasharray="7,4"/>
+<circle cx="983.7" cy="440.0" r="5.5" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.5"/>
+<polyline points="620.0,440.0 628.4,427.2 636.8,415.0 645.2,403.3 653.6,392.1 662.0,381.4 670.4,371.3 678.8,361.6 687.2,352.5 695.6,343.9 704.0,335.8 712.4,328.3 720.8,321.3 729.2,314.7 737.6,308.8 746.0,303.3 754.4,298.3 762.8,293.9 771.2,290.0 779.6,286.6 788.0,283.8 796.4,281.4 804.8,279.6 813.2,278.3 821.6,277.5 830.0,277.2 838.4,277.5 846.8,278.3 855.2,279.6 863.6,281.4 872.0,283.8 880.4,286.6 888.8,290.0 897.2,293.9 905.6,298.3 914.0,303.3 922.4,308.8 930.8,314.7 939.2,321.3 947.6,328.3 956.0,335.8 964.4,343.9 972.8,352.5 981.2,361.6 989.6,371.3 998.0,381.4 1006.4,392.1 1014.8,403.3 1023.2,415.0 1031.6,427.2 1040.0,440.0" fill="none" stroke="#DC2626" stroke-width="3.8"/>
+<circle cx="1040.0" cy="440.0" r="5.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="830.0" cy="277.2" r="8" fill="url(#ballRed)" filter="url(#shSoft)"/>
+<line x1="830.0" y1="277.2" x2="898.0" y2="277.2" stroke="#DC2626" stroke-width="3" marker-end="url(#arrRed)"/>
+<text x="902.0" y="281.2" fill="#DC2626" font-size="11.2" font-weight="900">Đỉnh: v = v₀cosα, v_y = 0</text>
+
+<g>
+  <rect x="732.0" y="148.0" width="144.0" height="26.0" rx="9.0" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3"/>
+  <text x="804.0" y="164.9" text-anchor="middle" fill="#5B21B6" font-size="11.2" font-weight="700">α = 60° (Cao nhất)</text>
+</g>
+
+<g>
+  <rect x="918.0" y="226.0" width="152.0" height="28.0" rx="9.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+  <text x="994.0" y="244.0" text-anchor="middle" fill="#991B1B" font-size="11.4" font-weight="700">α = 45° → L_max!</text>
+</g>
+<line x1="946" y1="254" x2="928" y2="306" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="3,3"/>
+
+<g>
+  <rect x="716.0" y="368.0" width="140.0" height="26.0" rx="9.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="786.0" y="384.9" text-anchor="middle" fill="#1E40AF" font-size="11.0" font-weight="700">α = 30° (Thấp nhất)</text>
+</g>
+
+<g>
+  <rect x="868.0" y="458.0" width="198.0" height="26.0" rx="9.0" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3"/>
+  <text x="967.0" y="474.7" text-anchor="middle" fill="#5B21B6" font-size="10.6" font-weight="700">L(30°) = L(60°) vì 30°+60°=90°</text>
+</g>
+<rect x="586" y="494" width="496" height="70" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+<text x="834" y="518" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="900">NÉM XIÊN:  H = (v₀²·sin²α)/(2g)   |   L = (v₀²·sin2α)/g   |   t_bay = 2v₀sinα/g</text>
+<text x="834" y="546" text-anchor="middle" fill="#334155" font-size="11.2" font-weight="700">★ Cùng tốc độ v₀: Tầm xa lớn nhất L_max = v₀²/g tại α = 45° • Góc phụ nhau cho cùng L!</text>
+</svg>

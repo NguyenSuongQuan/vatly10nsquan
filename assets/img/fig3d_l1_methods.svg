@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="Segoe UI, system-ui, -apple-system, Roboto, Arial, sans-serif">
+
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="100%" stop-color="#F2FAF8"/>
+  </linearGradient>
+  <linearGradient id="hdrGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#004D40"/>
+    <stop offset="55%" stop-color="#00695C"/>
+    <stop offset="100%" stop-color="#0F766E"/>
+  </linearGradient>
+  <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#F6E5CB"/>
+    <stop offset="100%" stop-color="#E2C397"/>
+  </linearGradient>
+  <linearGradient id="woodLeft" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#C9A270"/>
+    <stop offset="100%" stop-color="#AD8452"/>
+  </linearGradient>
+  <linearGradient id="woodRight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9A7140"/>
+    <stop offset="100%" stop-color="#7D582C"/>
+  </linearGradient>
+  <linearGradient id="tealTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2DD4BF"/>
+    <stop offset="100%" stop-color="#0D9488"/>
+  </linearGradient>
+  <linearGradient id="tealSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0F766E"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </linearGradient>
+  <linearGradient id="blueTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#60A5FA"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="blueSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#1D4ED8"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </linearGradient>
+  <linearGradient id="amberTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FCD34D"/>
+    <stop offset="100%" stop-color="#F59E0B"/>
+  </linearGradient>
+  <linearGradient id="amberSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#D97706"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </linearGradient>
+  <linearGradient id="slateTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#64748B"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+  <linearGradient id="slateSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#334155"/>
+    <stop offset="100%" stop-color="#1E293B"/>
+  </linearGradient>
+  <linearGradient id="emeraldTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#34D399"/>
+    <stop offset="100%" stop-color="#059669"/>
+  </linearGradient>
+  <linearGradient id="emeraldSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#047857"/>
+    <stop offset="100%" stop-color="#064E3B"/>
+  </linearGradient>
+  <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.92"/>
+    <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.65"/>
+    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.88"/>
+  </linearGradient>
+  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.85"/>
+    <stop offset="100%" stop-color="#0284C7" stop-opacity="0.72"/>
+  </linearGradient>
+  <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#E0F2FE"/>
+    <stop offset="50%" stop-color="#BAE6FD"/>
+    <stop offset="100%" stop-color="#7DD3FC"/>
+  </linearGradient>
+  <radialGradient id="ballSteel" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="30%" stop-color="#CBD5E1"/>
+    <stop offset="75%" stop-color="#475569"/>
+    <stop offset="100%" stop-color="#0F172A"/>
+  </radialGradient>
+  <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FECACA"/>
+    <stop offset="35%" stop-color="#EF4444"/>
+    <stop offset="100%" stop-color="#991B1B"/>
+  </radialGradient>
+  <radialGradient id="ballBlue" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#DBEAFE"/>
+    <stop offset="35%" stop-color="#3B82F6"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </radialGradient>
+  <radialGradient id="ballTeal" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#CCFBF1"/>
+    <stop offset="35%" stop-color="#14B8A6"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </radialGradient>
+  <radialGradient id="ballAmber" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FEF3C7"/>
+    <stop offset="35%" stop-color="#F59E0B"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </radialGradient>
+  <filter id="sh" x="-12%" y="-12%" width="128%" height="132%">
+    <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.14"/>
+  </filter>
+  <filter id="shSoft" x="-10%" y="-10%" width="124%" height="128%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#004D40" flood-opacity="0.09"/>
+  </filter>
+  <filter id="glowRed" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="2.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrTeal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#004D40"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#DC2626"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#D97706"/>
+  </marker>
+  <marker id="arrIndigo" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#4338CA"/>
+  </marker>
+  <marker id="arrSlate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0,1.5 L9,5 L0,8.5 L2,5 Z" fill="#334155"/>
+  </marker>
+</defs>
+
+<rect x="0" y="0" width="1120" height="600" rx="16" fill="url(#bgGrad)"/>
+<rect x="1.5" y="1.5" width="1117" height="597" rx="15" fill="none" stroke="#99F6E4" stroke-width="2"/>
+<path d="M0,16 Q0,0 16,0 L1104,0 Q1120,0 1120,16 L1120,62 L0,62 Z" fill="url(#hdrGrad)"/>
+<rect x="0" y="59" width="1120" height="3.5" fill="#F59E0B"/>
+<text x="560" y="29" text-anchor="middle" fill="#FFFFFF" font-size="18.2" font-weight="800" letter-spacing="0.3">MÔ HÌNH 3D: TIẾN TRÌNH TÌM HIỂU TỰ NHIÊN &amp; PHƯƠNG PHÁP NGHIÊN CỨU VẬT LÍ (BÀI 1)</text>
+<text x="560" y="49" text-anchor="middle" fill="#CCFBF1" font-size="12.4" font-weight="600">Vòng lặp 5 bước tìm hiểu thế giới tự nhiên • Phân biệt Thực nghiệm, Lí thuyết &amp; 3 loại Mô hình Vật lí</text>
+
+<g>
+  <rect x="22" y="76" width="528" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M22,89 Q22,76 35,76 L537,76 Q550,76 550,89 L550,110 L22,110 Z" fill="#004D40" fill-opacity="0.10"/>
+  <rect x="22" y="109" width="528" height="1.5" fill="#004D40" fill-opacity="0.28"/>
+  <circle cx="38" cy="93" r="4.5" fill="#004D40"/>
+  <text x="50" y="98" fill="#004D40" font-size="13.0" font-weight="800">1. Tiến trình Tìm hiểu Thế giới Tự nhiên (5 bước có phản hồi)</text>
+</g>
+
+<g>
+  <rect x="570" y="76" width="528" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M570,89 Q570,76 583,76 L1085,76 Q1098,76 1098,89 L1098,110 L570,110 Z" fill="#1D4ED8" fill-opacity="0.10"/>
+  <rect x="570" y="109" width="528" height="1.5" fill="#1D4ED8" fill-opacity="0.28"/>
+  <circle cx="586" cy="93" r="4.5" fill="#1D4ED8"/>
+  <text x="598" y="98" fill="#1D4ED8" font-size="13.0" font-weight="800">2. Phương pháp Nghiên cứu &amp; 3 loại Mô hình Vật lí</text>
+</g>
+<circle cx="286" cy="332" r="142" fill="none" stroke="#99F6E4" stroke-width="6" stroke-dasharray="10,7"/>
+<circle cx="286" cy="337" r="52" fill="#0F172A" fill-opacity="0.10"/>
+<circle cx="286" cy="332" r="50" fill="url(#ballTeal)" filter="url(#sh)"/>
+<text x="286" y="328" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">TÌM HIỂU</text>
+<text x="286" y="346" text-anchor="middle" fill="#FEF3C7" font-size="12.5" font-weight="800">TỰ NHIÊN</text>
+<path d="M 372 162 Q 440 182 456 232" fill="none" stroke="#00695C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+<path d="M 464 312 Q 466 370 444 404" fill="none" stroke="#00695C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+<path d="M 332 454 Q 286 468 240 454" fill="none" stroke="#00695C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+<path d="M 128 404 Q 106 370 108 312" fill="none" stroke="#00695C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+<path d="M 116 232 Q 132 182 200 162" fill="none" stroke="#00695C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+<path d="M 218 486 Q 286 520 354 486" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrAmber)"/>
+
+<g>
+  <rect x="144.0" y="526.0" width="284.0" height="30.0" rx="9.0" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="286.0" y="544.9" text-anchor="middle" fill="#92400E" font-size="11.2" font-weight="700">Nếu TN bác bỏ → Quay lại Bước 3 sửa giả thuyết</text>
+</g>
+<rect x="203.0" y="118.0" width="166" height="72" rx="11" fill="#F0FDFA" stroke="#00695C" stroke-width="1.8" filter="url(#shSoft)"/>
+<rect x="213.0" y="125.0" width="60" height="17" rx="8.5" fill="#00695C"/>
+<text x="243.0" y="137.0" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">BƯỚC 1</text>
+<text x="286.0" y="159.0" text-anchor="middle" fill="#0F172A" font-size="12.0" font-weight="800">Quan sát hiện tượng</text>
+<text x="286.0" y="177.0" text-anchor="middle" fill="#475569" font-size="10.8" font-weight="600">Đặt câu hỏi khoa học</text>
+<rect x="373.0" y="236.0" width="166" height="72" rx="11" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8" filter="url(#shSoft)"/>
+<rect x="383.0" y="243.0" width="60" height="17" rx="8.5" fill="#1D4ED8"/>
+<text x="413.0" y="255.0" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">BƯỚC 2</text>
+<text x="456.0" y="277.0" text-anchor="middle" fill="#0F172A" font-size="12.0" font-weight="800">Đề xuất vấn đề</text>
+<text x="456.0" y="295.0" text-anchor="middle" fill="#475569" font-size="10.8" font-weight="600">Xác định biến nghiên cứu</text>
+<rect x="339.0" y="408.0" width="166" height="72" rx="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" filter="url(#shSoft)"/>
+<rect x="349.0" y="415.0" width="60" height="17" rx="8.5" fill="#D97706"/>
+<text x="379.0" y="427.0" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">BƯỚC 3</text>
+<text x="422.0" y="449.0" text-anchor="middle" fill="#0F172A" font-size="12.0" font-weight="800">Hình thành giả thuyết</text>
+<text x="422.0" y="467.0" text-anchor="middle" fill="#475569" font-size="10.8" font-weight="600">Dự đoán quy luật</text>
+<rect x="67.0" y="408.0" width="166" height="72" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8" filter="url(#shSoft)"/>
+<rect x="77.0" y="415.0" width="60" height="17" rx="8.5" fill="#DC2626"/>
+<text x="107.0" y="427.0" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">BƯỚC 4</text>
+<text x="150.0" y="449.0" text-anchor="middle" fill="#0F172A" font-size="12.0" font-weight="800">Kiểm tra giả thuyết</text>
+<text x="150.0" y="467.0" text-anchor="middle" fill="#475569" font-size="10.8" font-weight="600">Thiết kế &amp; làm thí nghiệm</text>
+<rect x="33.0" y="236.0" width="166" height="72" rx="11" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" filter="url(#shSoft)"/>
+<rect x="43.0" y="243.0" width="60" height="17" rx="8.5" fill="#059669"/>
+<text x="73.0" y="255.0" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">BƯỚC 5</text>
+<text x="116.0" y="277.0" text-anchor="middle" fill="#0F172A" font-size="12.0" font-weight="800">Rút ra kết luận</text>
+<text x="116.0" y="295.0" text-anchor="middle" fill="#475569" font-size="10.8" font-weight="600">Khái quát thành định luật</text>
+<rect x="590" y="126" width="236" height="206" rx="12" fill="#F0FDFA" stroke="#00695C" stroke-width="1.5"/>
+<rect x="590" y="126" width="236" height="32" rx="12" fill="#00695C"/>
+<rect x="590" y="142" width="236" height="16" fill="#00695C"/>
+<text x="708.0" y="147" text-anchor="middle" fill="#FFFFFF" font-size="12.0" font-weight="800">A. Đối tượng &amp; Mục tiêu</text>
+<text x="708.0" y="268" text-anchor="middle" fill="#00695C" font-size="11.4" font-weight="800">Vật chất, Năng lượng, Tương tác</text>
+<text x="602" y="292" fill="#1E293B" font-size="10.8" font-weight="600">• Tìm quy luật tổng quát tự nhiên</text>
+<text x="602" y="312" fill="#1E293B" font-size="10.8" font-weight="600">• Nền tảng kĩ thuật &amp; công nghệ</text>
+<rect x="842" y="126" width="236" height="206" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+<rect x="842" y="126" width="236" height="32" rx="12" fill="#1D4ED8"/>
+<rect x="842" y="142" width="236" height="16" fill="#1D4ED8"/>
+<text x="960.0" y="147" text-anchor="middle" fill="#FFFFFF" font-size="12.0" font-weight="800">B. Phương pháp Thực nghiệm</text>
+<text x="960.0" y="268" text-anchor="middle" fill="#1D4ED8" font-size="11.4" font-weight="800">Galileo Galilei (Thế kỉ XVII)</text>
+<text x="854" y="292" fill="#1E293B" font-size="10.8" font-weight="600">• Chủ động tạo hiện tượng &amp; đo</text>
+<text x="854" y="312" fill="#1E293B" font-size="10.8" font-weight="600">• Kiểm chứng định lượng giả thuyết</text>
+<rect x="590" y="348" width="236" height="212" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+<rect x="590" y="348" width="236" height="32" rx="12" fill="#D97706"/>
+<rect x="590" y="364" width="236" height="16" fill="#D97706"/>
+<text x="708.0" y="369" text-anchor="middle" fill="#FFFFFF" font-size="12.0" font-weight="800">C. Phương pháp Lí thuyết</text>
+<text x="708.0" y="490" text-anchor="middle" fill="#D97706" font-size="11.4" font-weight="800">Isaac Newton (Định luật &amp; Toán)</text>
+<text x="602" y="514" fill="#1E293B" font-size="10.8" font-weight="600">• Suy luận bằng ngôn ngữ Toán học</text>
+<text x="602" y="534" fill="#1E293B" font-size="10.8" font-weight="600">• Tiên đoán hiện tượng mới lạ</text>
+<rect x="842" y="348" width="236" height="212" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+<rect x="842" y="348" width="236" height="32" rx="12" fill="#7C3AED"/>
+<rect x="842" y="364" width="236" height="16" fill="#7C3AED"/>
+<text x="960.0" y="369" text-anchor="middle" fill="#FFFFFF" font-size="12.0" font-weight="800">D. 3 Loại Mô hình Vật lí</text>
+<text x="960.0" y="490" text-anchor="middle" fill="#7C3AED" font-size="11.4" font-weight="800">Đơn giản hóa bản chất vật lí</text>
+<text x="854" y="514" fill="#1E293B" font-size="10.8" font-weight="600">• Vật chất: Quả địa cầu, nguyên tử</text>
+<text x="854" y="534" fill="#1E293B" font-size="10.8" font-weight="600">• Lí thuyết &amp; Toán: Chất điểm, F=ma</text>
+<ellipse cx="708" cy="206" rx="38" ry="14" fill="none" stroke="#0D9488" stroke-width="2" transform="rotate(-25 708 206)"/>
+<ellipse cx="708" cy="206" rx="38" ry="14" fill="none" stroke="#0D9488" stroke-width="2" transform="rotate(25 708 206)"/>
+<ellipse cx="708" cy="206" rx="38" ry="14" fill="none" stroke="#F59E0B" stroke-width="1.8" transform="rotate(90 708 206)"/>
+<circle cx="708" cy="206" r="10" fill="url(#ballTeal)"/>
+<circle cx="741" cy="194" r="4.5" fill="url(#ballAmber)"/>
+<circle cx="676" cy="217" r="4.5" fill="url(#ballBlue)"/>
+<polygon points="885,236 1035,236 1035,182" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="1.6"/>
+<line x1="885" y1="236" x2="1035" y2="182" stroke="#1E3A8A" stroke-width="3"/>
+<circle cx="988" cy="189" r="10" fill="url(#ballRed)" filter="url(#shSoft)"/>
+<line x1="974" y1="194" x2="932" y2="209" stroke="#DC2626" stroke-width="2.5" marker-end="url(#arrRed)"/>
+<rect x="640" y="392" width="136" height="68" rx="10" fill="#1E293B" stroke="#F59E0B" stroke-width="2" filter="url(#shSoft)"/>
+<text x="708" y="422" text-anchor="middle" fill="#FEF3C7" font-size="18" font-weight="800">F = m · a</text>
+<text x="708" y="444" text-anchor="middle" fill="#94A3B8" font-size="10.8" font-weight="700">Suy luận Định lượng</text>
+<circle cx="892" cy="426" r="22" fill="url(#ballBlue)" filter="url(#shSoft)"/>
+<ellipse cx="892" cy="426" rx="22" ry="7" fill="none" stroke="#DBEAFE" stroke-width="1.3"/>
+<line x1="935" y1="426" x2="985" y2="426" stroke="#DC2626" stroke-width="2.6" marker-end="url(#arrRed)"/>
+<circle cx="940" cy="426" r="4" fill="#F59E0B"/>
+<path d="M1006,446 L1006,400 M1006,446 L1056,446" stroke="#475569" stroke-width="2"/>
+<path d="M1008,444 Q1028,438 1052,404" fill="none" stroke="#7C3AED" stroke-width="2.6"/>
+</svg>

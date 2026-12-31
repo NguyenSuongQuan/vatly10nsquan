@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="Segoe UI, system-ui, -apple-system, Roboto, Arial, sans-serif">
+
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="100%" stop-color="#F2FAF8"/>
+  </linearGradient>
+  <linearGradient id="hdrGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#004D40"/>
+    <stop offset="55%" stop-color="#00695C"/>
+    <stop offset="100%" stop-color="#0F766E"/>
+  </linearGradient>
+  <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#F6E5CB"/>
+    <stop offset="100%" stop-color="#E2C397"/>
+  </linearGradient>
+  <linearGradient id="woodLeft" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#C9A270"/>
+    <stop offset="100%" stop-color="#AD8452"/>
+  </linearGradient>
+  <linearGradient id="woodRight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9A7140"/>
+    <stop offset="100%" stop-color="#7D582C"/>
+  </linearGradient>
+  <linearGradient id="tealTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2DD4BF"/>
+    <stop offset="100%" stop-color="#0D9488"/>
+  </linearGradient>
+  <linearGradient id="tealSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0F766E"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </linearGradient>
+  <linearGradient id="blueTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#60A5FA"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="blueSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#1D4ED8"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </linearGradient>
+  <linearGradient id="amberTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FCD34D"/>
+    <stop offset="100%" stop-color="#F59E0B"/>
+  </linearGradient>
+  <linearGradient id="amberSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#D97706"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </linearGradient>
+  <linearGradient id="slateTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#64748B"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+  <linearGradient id="slateSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#334155"/>
+    <stop offset="100%" stop-color="#1E293B"/>
+  </linearGradient>
+  <linearGradient id="emeraldTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#34D399"/>
+    <stop offset="100%" stop-color="#059669"/>
+  </linearGradient>
+  <linearGradient id="emeraldSide" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#047857"/>
+    <stop offset="100%" stop-color="#064E3B"/>
+  </linearGradient>
+  <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.92"/>
+    <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.65"/>
+    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.88"/>
+  </linearGradient>
+  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.85"/>
+    <stop offset="100%" stop-color="#0284C7" stop-opacity="0.72"/>
+  </linearGradient>
+  <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#E0F2FE"/>
+    <stop offset="50%" stop-color="#BAE6FD"/>
+    <stop offset="100%" stop-color="#7DD3FC"/>
+  </linearGradient>
+  <radialGradient id="ballSteel" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="30%" stop-color="#CBD5E1"/>
+    <stop offset="75%" stop-color="#475569"/>
+    <stop offset="100%" stop-color="#0F172A"/>
+  </radialGradient>
+  <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FECACA"/>
+    <stop offset="35%" stop-color="#EF4444"/>
+    <stop offset="100%" stop-color="#991B1B"/>
+  </radialGradient>
+  <radialGradient id="ballBlue" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#DBEAFE"/>
+    <stop offset="35%" stop-color="#3B82F6"/>
+    <stop offset="100%" stop-color="#1E3A8A"/>
+  </radialGradient>
+  <radialGradient id="ballTeal" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#CCFBF1"/>
+    <stop offset="35%" stop-color="#14B8A6"/>
+    <stop offset="100%" stop-color="#004D40"/>
+  </radialGradient>
+  <radialGradient id="ballAmber" cx="35%" cy="30%" r="65%">
+    <stop offset="0%" stop-color="#FEF3C7"/>
+    <stop offset="35%" stop-color="#F59E0B"/>
+    <stop offset="100%" stop-color="#92400E"/>
+  </radialGradient>
+  <filter id="sh" x="-12%" y="-12%" width="128%" height="132%">
+    <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.14"/>
+  </filter>
+  <filter id="shSoft" x="-10%" y="-10%" width="124%" height="128%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#004D40" flood-opacity="0.09"/>
+  </filter>
+  <filter id="glowRed" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="2.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrTeal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#004D40"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#DC2626"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#D97706"/>
+  </marker>
+  <marker id="arrIndigo" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1.2 L9,5 L0,8.8 L2.2,5 Z" fill="#4338CA"/>
+  </marker>
+  <marker id="arrSlate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0,1.5 L9,5 L0,8.5 L2,5 Z" fill="#334155"/>
+  </marker>
+</defs>
+
+<rect x="0" y="0" width="1120" height="600" rx="16" fill="url(#bgGrad)"/>
+<rect x="1.5" y="1.5" width="1117" height="597" rx="15" fill="none" stroke="#99F6E4" stroke-width="2"/>
+<path d="M0,16 Q0,0 16,0 L1104,0 Q1120,0 1120,16 L1120,62 L0,62 Z" fill="url(#hdrGrad)"/>
+<rect x="0" y="59" width="1120" height="3.5" fill="#F59E0B"/>
+<text x="560" y="29" text-anchor="middle" fill="#FFFFFF" font-size="18.2" font-weight="800" letter-spacing="0.3">MÔ HÌNH 3D: LỰC CẢN, LỰC NÂNG KHÍ ĐỘNG HỌC, ARCHIMEDES &amp; ÁP SUẤT CHẤT LỎNG (BÀI 19)</text>
+<text x="560" y="49" text-anchor="middle" fill="#CCFBF1" font-size="12.4" font-weight="600">Ba giai đoạn rơi đạt tốc độ giới hạn v_gh • 4 lực trên máy bay • Lực đẩy Archimedes &amp; tia nước theo độ sâu h</text>
+
+<g>
+  <rect x="22" y="76" width="340" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M22,89 Q22,76 35,76 L349,76 Q362,76 362,89 L362,110 L22,110 Z" fill="#004D40" fill-opacity="0.10"/>
+  <rect x="22" y="109" width="340" height="1.5" fill="#004D40" fill-opacity="0.28"/>
+  <circle cx="38" cy="93" r="4.5" fill="#004D40"/>
+  <text x="50" y="98" fill="#004D40" font-size="13.0" font-weight="800">1. Rơi trong Chất lưu (3 GĐ)</text>
+</g>
+
+<g>
+  <rect x="378" y="76" width="364" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M378,89 Q378,76 391,76 L729,76 Q742,76 742,89 L742,110 L378,110 Z" fill="#1D4ED8" fill-opacity="0.10"/>
+  <rect x="378" y="109" width="364" height="1.5" fill="#1D4ED8" fill-opacity="0.28"/>
+  <circle cx="394" cy="93" r="4.5" fill="#1D4ED8"/>
+  <text x="406" y="98" fill="#1D4ED8" font-size="13.0" font-weight="800">2. 4 Lực Khí động học (Máy bay)</text>
+</g>
+
+<g>
+  <rect x="758" y="76" width="340" height="502" rx="13" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shSoft)"/>
+  <path d="M758,89 Q758,76 771,76 L1085,76 Q1098,76 1098,89 L1098,110 L758,110 Z" fill="#0284C7" fill-opacity="0.10"/>
+  <rect x="758" y="109" width="340" height="1.5" fill="#0284C7" fill-opacity="0.28"/>
+  <circle cx="774" cy="93" r="4.5" fill="#0284C7"/>
+  <text x="786" y="98" fill="#0284C7" font-size="13.0" font-weight="800">3. Archimedes &amp; Áp suất p(h)</text>
+</g>
+<line x1="68" y1="354" x2="344" y2="354" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrSlate)"/>
+<line x1="68" y1="354" x2="68" y2="136" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrSlate)"/>
+<text x="52" y="142" fill="#0F172A" font-size="12" font-weight="900">v</text>
+<text x="342" y="372" text-anchor="end" fill="#0F172A" font-size="12" font-weight="900">t</text>
+<line x1="68" y1="184" x2="338" y2="184" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="62" y="188" text-anchor="end" fill="#DC2626" font-size="11.5" font-weight="900">v_gh</text>
+<line x1="138" y1="164" x2="138" y2="354" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+<line x1="234" y1="164" x2="234" y2="354" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+<polyline points="68.0,354.0 72.9,340.1 77.9,327.4 82.8,315.7 87.7,304.9 92.6,295.0 97.6,286.0 102.5,277.6 107.4,270.0 112.3,263.0 117.3,256.5 122.2,250.6 127.1,245.2 132.0,240.2 137.0,235.6 141.9,231.4 146.8,227.5 151.7,224.0 156.7,220.7 161.6,217.7 166.5,214.9 171.4,212.4 176.4,210.1 181.3,208.0 186.2,206.0 191.1,204.2 196.1,202.6 201.0,201.0 205.9,199.7 210.9,198.4 215.8,197.2 220.7,196.1 225.6,195.1 230.6,194.2 235.5,193.4 240.4,192.6 245.3,191.9 250.3,191.3 255.2,190.7 260.1,190.1 265.0,189.6 270.0,189.2 274.9,188.7 279.8,188.4 284.7,188.0 289.7,187.7 294.6,187.4 299.5,187.1 304.4,186.8 309.4,186.6 314.3,186.4 319.2,186.2 324.1,186.0 329.1,185.9 334.0,185.7" fill="none" stroke="#00695C" stroke-width="3.8" stroke-linecap="round"/>
+
+<g>
+  <rect x="74.0" y="132.0" width="60.0" height="24.0" rx="9.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="104.0" y="147.8" text-anchor="middle" fill="#1E40AF" font-size="10.8" font-weight="700">GĐ 1</text>
+</g>
+
+<g>
+  <rect x="156.0" y="132.0" width="64.0" height="24.0" rx="9.0" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+  <text x="188.0" y="147.8" text-anchor="middle" fill="#92400E" font-size="10.8" font-weight="700">GĐ 2</text>
+</g>
+
+<g>
+  <rect x="256.0" y="132.0" width="76.0" height="24.0" rx="9.0" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="294.0" y="147.7" text-anchor="middle" fill="#065F46" font-size="10.6" font-weight="700">GĐ 3 (v_gh)</text>
+</g>
+<rect x="38" y="388" width="308" height="174" rx="10" fill="#F0FDFA" stroke="#00695C" stroke-width="1.3"/>
+<text x="50" y="410" fill="#1E40AF" font-size="11.3" font-weight="800">• GĐ 1 (Bắt đầu rơi):</text>
+<text x="56" y="428" fill="#334155" font-size="10.7" font-weight="600">v nhỏ → F_c ≈ 0, nhanh dần gần rơi tự do.</text>
+<text x="50" y="452" fill="#B45309" font-size="11.3" font-weight="800">• GĐ 2 (Tăng tốc chậm dần):</text>
+<text x="56" y="470" fill="#334155" font-size="10.7" font-weight="600">v tăng → F_c tăng dần nên gia tốc a giảm.</text>
+<text x="50" y="494" fill="#065F46" font-size="11.3" font-weight="800">• GĐ 3 (Tốc độ giới hạn v_gh):</text>
+<text x="56" y="512" fill="#065F46" font-size="10.8" font-weight="700">F_c + F_A = P ⇒ a = 0 → CĐ THẲNG ĐỀU!</text>
+<text x="50" y="542" fill="#DC2626" font-size="10.8" font-weight="800">★ F_c phụ thuộc: Hình dạng, S cản &amp; tốc độ v</text>
+<rect x="394" y="124" width="332" height="270" rx="11" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+<ellipse cx="448" cy="162" rx="30" ry="11" fill="#FFFFFF" fill-opacity="0.8"/>
+<ellipse cx="668" cy="172" rx="34" ry="12" fill="#FFFFFF" fill-opacity="0.8"/>
+<polygon points="548,252 522,226 544,226 576,252" fill="#93C5FD" stroke="#1E40AF" stroke-width="1.2"/>
+<polygon points="486,256 468,220 486,220 510,256" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.4"/>
+<path d="M 476 260 Q 480 248 506 248 L 610 248 Q 644 250 648 262 Q 642 272 608 272 L 502 272 Q 478 270 476 260 Z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" filter="url(#shSoft)"/>
+<path d="M 612 251 Q 630 252 636 259 L 612 259 Z" fill="#0284C7"/>
+<circle cx="524" cy="258" r="3" fill="#38BDF8"/>
+<circle cx="540" cy="258" r="3" fill="#38BDF8"/>
+<circle cx="556" cy="258" r="3" fill="#38BDF8"/>
+<circle cx="572" cy="258" r="3" fill="#38BDF8"/>
+<circle cx="588" cy="258" r="3" fill="#38BDF8"/>
+<polygon points="550,264 514,296 542,296 584,264" fill="#3B82F6" stroke="#1E3A8A" stroke-width="1.4"/>
+<line x1="560" y1="248" x2="560" y2="162" stroke="#059669" stroke-width="4.2" marker-end="url(#arrGreen)"/>
+
+<g>
+  <rect x="496.0" y="130.0" width="128.0" height="26.0" rx="9.0" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="560.0" y="146.9" text-anchor="middle" fill="#065F46" font-size="11.2" font-weight="700">Lực nâng F⃗_nâng</text>
+</g>
+<line x1="560" y1="272" x2="560" y2="354" stroke="#DC2626" stroke-width="4.2" marker-end="url(#arrRed)"/>
+
+<g>
+  <rect x="502.0" y="360.0" width="116.0" height="26.0" rx="9.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+  <text x="560.0" y="376.9" text-anchor="middle" fill="#991B1B" font-size="11.2" font-weight="700">Trọng lực P⃗</text>
+</g>
+<line x1="648" y1="260" x2="716" y2="260" stroke="#1D4ED8" stroke-width="4.2" marker-end="url(#arrBlue)"/>
+
+<g>
+  <rect x="626.0" y="214.0" width="94.0" height="26.0" rx="9.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="673.0" y="230.8" text-anchor="middle" fill="#1E40AF" font-size="11.0" font-weight="700">Lực đẩy F⃗_đ</text>
+</g>
+<line x1="476" y1="260" x2="406" y2="260" stroke="#D97706" stroke-width="4.2" marker-end="url(#arrAmber)"/>
+
+<g>
+  <rect x="400.0" y="294.0" width="100.0" height="26.0" rx="9.0" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+  <text x="450.0" y="310.9" text-anchor="middle" fill="#92400E" font-size="11.0" font-weight="700">Lực cản F⃗_c</text>
+</g>
+<rect x="394" y="408" width="332" height="154" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+<text x="560" y="432" text-anchor="middle" fill="#1E3A8A" font-size="12.2" font-weight="900">ĐIỀU KIỆN BAY NGANG ỔN ĐỊNH</text>
+<text x="410" y="458" fill="#065F46" font-size="11.5" font-weight="800">• Theo phương thẳng đứng:  F_nâng = P</text>
+<text x="410" y="482" fill="#1E40AF" font-size="11.5" font-weight="800">• Theo phương ngang:  F_đẩy = F_cản</text>
+<text x="410" y="508" fill="#334155" font-size="10.9" font-weight="600">• Cánh thiết kế khí động học (mặt trên cong)</text>
+<text x="410" y="527" fill="#334155" font-size="10.9" font-weight="600">  tạo chênh lệch áp suất sinh ra Lực nâng.</text>
+<text x="410" y="548" fill="#B45309" font-size="10.9" font-weight="700">• Mũi thuôn nhọn để giảm tối đa Lực cản F_c.</text>
+<rect x="786" y="186" width="132" height="202" fill="url(#waterGrad)"/>
+<ellipse cx="852" cy="186" rx="66" ry="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+<path d="M 786 156 L 786 388 A 66 12 0 0 0 918 388 L 918 156" fill="none" stroke="#0369A1" stroke-width="2.2"/>
+<ellipse cx="852" cy="156" rx="66" ry="11" fill="none" stroke="#0369A1" stroke-width="1.8"/>
+
+<g>
+  <polygon points="848.0,288.0 874.0,276.3 852.0,266.4 826.0,278.1" fill="url(#amberTop)" stroke="#78350F" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="848.0,288.0 826.0,278.1 826.0,304.1 848.0,314.0" fill="url(#amberSide)" stroke="#78350F" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="848.0,288.0 874.0,276.3 874.0,302.3 848.0,314.0" fill="#B45309" stroke="#78350F" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+<line x1="848" y1="274" x2="848" y2="206" stroke="#059669" stroke-width="3.8" marker-end="url(#arrGreen)"/>
+<text x="860" y="232" fill="#065F46" font-size="12.5" font-weight="900">F⃗_A</text>
+<line x1="848" y1="312" x2="848" y2="374" stroke="#DC2626" stroke-width="3.8" marker-end="url(#arrRed)"/>
+<text x="860" y="362" fill="#991B1B" font-size="12.5" font-weight="900">P⃗</text>
+<circle cx="918" cy="228" r="3.5" fill="#0F172A"/>
+<path d="M 918 228 Q 963.0 234 976 392" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="918" cy="286" r="3.5" fill="#0F172A"/>
+<path d="M 918 286 Q 987.0 292 1024 392" fill="none" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="918" cy="344" r="3.5" fill="#0F172A"/>
+<path d="M 918 344 Q 1011.0 350 1072 392" fill="none" stroke="#0369A1" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="774" y1="394" x2="1084" y2="394" stroke="#334155" stroke-width="2.2"/>
+
+<g>
+  <rect x="942.0" y="198.0" width="138.0" height="24.0" rx="9.0" fill="#F0F9FF" stroke="#38BDF8" stroke-width="1.3"/>
+  <text x="1011.0" y="213.7" text-anchor="middle" fill="#0369A1" font-size="10.6" font-weight="700">h nhỏ → tia yếu</text>
+</g>
+
+<g>
+  <rect x="946.0" y="258.0" width="136.0" height="24.0" rx="9.0" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.3"/>
+  <text x="1014.0" y="273.7" text-anchor="middle" fill="#075985" font-size="10.6" font-weight="700">h sâu → p lớn,</text>
+</g>
+<text x="1014" y="302" text-anchor="middle" fill="#0369A1" font-size="10.6" font-weight="800">tia phun CÀNG XA!</text>
+<rect x="774" y="408" width="308" height="154" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.3"/>
+<text x="928" y="432" text-anchor="middle" fill="#075985" font-size="12" font-weight="900">ARCHIMEDES &amp; ÁP SUẤT CHẤT LỎNG</text>
+<text x="786" y="458" fill="#065F46" font-size="11.5" font-weight="800">• Lực đẩy Archimedes:  F_A = ρ · g · V_chìm</text>
+<text x="786" y="482" fill="#1E293B" font-size="10.8" font-weight="700">  P &gt; F_A: chìm | P = F_A: lơ lửng | P &lt; F_A: nổi</text>
+<text x="786" y="508" fill="#0369A1" font-size="11.5" font-weight="800">• Áp suất ở độ sâu h:  p = p_a + ρ · g · h</text>
+<text x="786" y="532" fill="#DC2626" font-size="11.4" font-weight="800">• Chênh lệch áp suất:  Δp = ρ · g · Δh</text>
+<text x="786" y="551" fill="#475569" font-size="10.5" font-weight="600">(Khối lượng riêng ρ = m/V, đơn vị kg/m³)</text>
+</svg>
