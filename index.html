@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vật Lí 10🏠THPT số 2 Quang Trung👩‍🏫Nguyễn Sương Quân🌻</title>
+<title>Vật Lí 10🏠THPTsố2QuangTrung👩‍🏫NSQ🌻</title>
 <meta name="theme-color" content="#004D40">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -786,6 +786,26 @@ body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #F
   line-height: 1.55; margin-top: 8px;
 }
 
+/* === V7.9 PROMAX: ESSAY RESUBMISSION TOGGLE & TEACHER RENAME MODAL === */
+.resub-toggle-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+  font-size: 11.4px; font-weight: 800; cursor: pointer; user-select: none;
+  background: var(--amber-soft); color: #92400E; border: 1.5px solid var(--amber);
+  transition: all 0.15s;
+}
+.resub-toggle-pill.is-on {
+  background: var(--emerald-soft); color: #065F46; border-color: var(--emerald);
+}
+body.dark .resub-toggle-pill { color: #FCD34D; }
+body.dark .resub-toggle-pill.is-on { color: #6EE7B7; }
+.resub-toggle-pill input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--emerald); cursor: pointer; }
+.resub-badge {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+  font-size: 10.6px; font-weight: 800; background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD;
+}
+body.dark .resub-badge { background: #2E1065; color: #DDD6FE; border-color: #7C3AED; }
+#studentEssayResubmitModal, #teacherRenameModal { z-index: 3100; }
+
 </style>
 </head>
 <body>
@@ -833,7 +853,10 @@ body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #F
     <div style="font-size:12px; font-weight:800; text-transform:uppercase;">📌 NHIỆM VỤ DO GIÁO VIÊN GIAO</div>
     <div id="assignBannerText" style="font-size:15px; font-weight:800;"></div>
   </div>
-  <button class="btn btn-amber" onclick="launchActiveAssignment()">🚀 Vào làm bài giao ngay</button>
+  <div class="btn-row">
+    <button type="button" id="btnAssignEssayResub" class="btn btn-emerald" style="display:none;" onclick="openResubmitForActiveAssignment()">📷 Nộp lại / Bổ sung Tự luận</button>
+    <button class="btn btn-amber" onclick="launchActiveAssignment()">🚀 Vào làm bài giao ngay</button>
+  </div>
 </div>
 
 <!-- ==================== 1. TRANG CHỦ ==================== -->
@@ -1299,7 +1322,7 @@ body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #F
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">📈 Hành trình Điểm số &amp; Phản hồi Giáo viên</h3>
-        <button class="btn btn-emerald btn-sm" onclick="syncStudentEssayReviews(true)">🔄 Kiểm tra điểm GV chấm lại</button>
+        <button class="btn btn-emerald btn-sm" onclick="syncStudentEssayReviews(true)">🔄 Kiểm tra điểm &amp; Mở nộp lại TL</button>
       </div>
       <canvas id="progLineChart" height="200"></canvas>
       <div id="examHistoryList" style="margin-top:12px; font-size:13px;"></div>
@@ -1684,6 +1707,7 @@ body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #F
                 <label style="display:flex; align-items:center; gap:7px; cursor:pointer;"><input type="checkbox" id="mxShuffleQ" checked> Trộn thứ tự câu hỏi trong từng phần cho mỗi mã đề</label>
                 <label style="display:flex; align-items:center; gap:7px; cursor:pointer;"><input type="checkbox" id="mxShuffleOpts" checked> Trộn đáp án A/B/C/D (Phần I) &amp; ý a/b/c/d (Phần II)</label>
                 <label style="display:flex; align-items:center; gap:7px; cursor:pointer;"><input type="checkbox" id="mxShowLobby" checked> Hiện công khai ngay ở Phòng Thi thử 45p của HS (ngoài Link Zalo)</label>
+                <label style="display:flex; align-items:center; gap:7px; cursor:pointer; color:var(--primary);"><input type="checkbox" id="mxAllowEssayResubmit"> 📷 Cho phép HS nộp lại / bổ sung ảnh Tự luận (giữ nguyên điểm Trắc nghiệm P1–P3)</label>
               </div>
               <div class="btn-row">
                 <button type="button" class="btn btn-outline btn-sm" onclick="previewMatrixSampleVariants()">👁️ Xem thử 3 Mã đề khác nhau</button>
@@ -1962,6 +1986,10 @@ body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #F
                 <label class="lbl">Chọn các chuyên đề cần ghép:</label>
                 <div id="asLessonChecks" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
               </div>
+              <label style="display:flex; align-items:center; gap:7px; font-size:12.4px; font-weight:700; color:var(--primary); background:var(--surface); padding:8px 10px; border-radius:9px; border:1px dashed var(--primary); cursor:pointer;">
+                <input type="checkbox" id="asAllowEssayResubmit" style="width:auto;">
+                📷 Cho phép HS nộp lại / bổ sung ảnh Tự luận (trường hợp hết giờ hệ thống tự nộp bài)
+              </label>
               <button class="btn btn-primary" onclick="createFirebaseAssignment()">☁️ Lưu &amp; Tạo Link Giao bài</button>
             </div>
           </div>
@@ -2472,6 +2500,68 @@ body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #F
         <button type="button" class="btn btn-emerald" onclick="exportGradebookStyledExcel()">📊 Tải Excel Định dạng Đẹp (.XLS)</button>
         <button type="button" class="btn btn-primary" onclick="printGradebookPDF()">🖨️ In / Lưu thành PDF (A4)</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 14: STUDENT ESSAY RESUBMISSION (LOCKS P1–P3, ONLY UPDATES PART IV) -->
+<div class="modal-backdrop" id="studentEssayResubmitModal" role="dialog" aria-modal="true" aria-labelledby="serModalTitle">
+  <div class="modal-card" style="max-width:920px;">
+    <div class="modal-head">
+      <h3 id="serModalTitle">📷 Nộp lại / Bổ sung Bài Tự luận (Phần IV)</h3>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('studentEssayResubmitModal')">✕ Đóng</button>
+    </div>
+    <div id="serModalBody"></div>
+    <div class="btn-row" style="justify-content:space-between; margin-top:14px; border-top:1.5px solid var(--border); padding-top:12px;">
+      <span style="font-size:12px; color:var(--muted);">🔒 Điểm Phần I–III, Mã đề &amp; xác thực phòng thi của bài gốc được giữ nguyên tuyệt đối.</span>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('studentEssayResubmitModal')">Hủy</button>
+        <button type="button" id="btnSerSubmit" class="btn btn-emerald" onclick="submitStudentEssayResubmit()">☁️ Gửi bài Tự luận mới lên GV</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 15: TEACHER RENAME / FIX STUDENT NAME & CLASS -->
+<div class="modal-backdrop" id="teacherRenameModal" role="dialog" aria-modal="true" aria-labelledby="trModalTitle" onclick="if(event.target===this) closeModal('teacherRenameModal')">
+  <div class="modal-card" style="max-width:560px;">
+    <div class="modal-head">
+      <h3 id="trModalTitle">✏️ Sửa tên / Lớp học sinh (Cập nhật đồng bộ Firebase)</h3>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('teacherRenameModal')">✕ Đóng</button>
+    </div>
+    <div id="trOldInfoBox" style="background:var(--amber-soft); border:1.5px solid var(--amber); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12.8px;"></div>
+    <div style="display:flex; flex-direction:column; gap:11px;">
+      <div class="g2">
+        <div>
+          <label class="lbl">1. Lớp chính xác của học sinh</label>
+          <select id="trNewClass" onchange="onTeacherRenameClassChange()"></select>
+          <input type="text" id="trNewClassCustom" placeholder="VD: 10A13" style="display:none; margin-top:5px;" oninput="populateTeacherRenameRosterPick()">
+        </div>
+        <div>
+          <label class="lbl">2. Chọn nhanh tên chuẩn từ Sổ lớp</label>
+          <select id="trRosterQuickPick" onchange="onTeacherRenameRosterPick()">
+            <option value="">-- Chọn từ Sổ lớp hoặc gõ tay bên dưới --</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">3. Họ và tên chính xác (Sẽ cập nhật lên Firebase)</label>
+        <input type="text" id="trNewName" placeholder="Nhập đầy đủ Họ và tên chuẩn (có dấu tiếng Việt)...">
+      </div>
+      <div id="trScopeWrap">
+        <label class="lbl">4. Phạm vi cập nhật</label>
+        <select id="trRenameScope">
+          <option value="ALL" selected>🔄 Sửa toàn bộ hồ sơ + tất cả bài nộp có tên cũ ở lớp cũ (Khuyên dùng)</option>
+          <option value="SINGLE_SUB">📝 Chỉ sửa riêng bài nộp này (VD: HS mượn máy bạn nộp bài)</option>
+        </select>
+      </div>
+      <div style="font-size:11.8px; color:var(--muted); background:var(--surface-alt); border:1px solid var(--border); border-radius:9px; padding:8px 10px;">
+        💡 Nếu tên chuẩn đã có hồ sơ trên Firebase, hệ thống tự động <b>gộp an toàn</b> (giữ XP, điểm cao nhất, toàn bộ bài nộp &amp; ảnh Tự luận — không mất dữ liệu!).
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px; border-top:1.5px solid var(--border); padding-top:12px;">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('teacherRenameModal')">Hủy</button>
+      <button type="button" id="btnTrCommit" class="btn btn-primary" onclick="commitTeacherRenameStudent()">💾 Lưu &amp; Cập nhật Firebase</button>
     </div>
   </div>
 </div>
@@ -6586,6 +6676,8 @@ function renderExamResultBanner(sc) {
           ${activeExam.serverVerified ? `<span class="tag t-comp">🔐 Xác thực Máy chủ Cấp 2</span>` : ''}
         </div>
         <div class="btn-row" style="margin-top:8px;">
+          ${(activeExam.historyId && (activeExam.qsets?.essay?.length > 0) && isExamEntryEssayResubmitAllowed(activeExam.historyId, activeExam.assignId))
+            ? `<button class="btn btn-emerald btn-sm" onclick="openStudentEssayResubmitModal('${escJsAttr(activeExam.historyId)}')">📷 Nộp lại / Bổ sung Tự luận</button>` : ''}
           ${sc.weakLessons.length ? `<button class="btn btn-amber btn-sm" onclick="launchGapFixer(${weakJson})">🎯 Luyện ngay 10 câu vá lỗ hổng</button>` : ''}
           <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('exam')">🖨️ In / Lưu PDF A4</button>
         </div>
@@ -6673,13 +6765,16 @@ function renderProgress() {
             ? `<span class="tag t-VD" title="Chưa xác nhận lên máy chủ – bấm Gửi lại GV ngay">⚠️ Chưa lên GV</span>`
             : `<span class="tag t-err" title="Bấm Gửi lại nếu cô chưa thấy bài trên danh sách">☁️ Lưu trên máy</span>`);
         const resendBtnCls = h.cloudSynced === false ? 'btn-amber' : 'btn-ghost';
+        const canResubEs = isHistoryEssayResubmitAllowed(h);
+        const resubChip = h.essayResubmitCount > 0 ? `<span class="resub-badge">🔁 Đã nộp lại TL (lần ${h.essayResubmitCount})</span>` : '';
         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 0; border-bottom:1px dashed var(--border);">
           <div>
             <b>${esc(String(h.title || '').slice(0, 40))}</b> <small style="color:var(--muted);">(${esc(h.date || '')})</small>
-            <div style="margin-top:3px; display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${syncBadge} ${stBadge} ${h.teacherComment ? `<small style="color:var(--emerald); font-weight:700;">💬 Có nhận xét của cô!</small>` : ''}</div>
+            <div style="margin-top:3px; display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${syncBadge} ${stBadge} ${resubChip} ${canResubEs ? `<span class="tag t-essay">🔓 GV mở nộp lại TL</span>` : ''} ${h.teacherComment ? `<small style="color:var(--emerald); font-weight:700;">💬 Có nhận xét của cô!</small>` : ''}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <b style="color:var(--primary); font-size:14.5px;">${Number(h.score||0).toFixed(2)} đ</b>
+            ${canResubEs ? `<button class="btn btn-amber btn-sm" style="padding:2px 9px; font-size:11.2px;" onclick="openStudentEssayResubmitModal('${escJsAttr(h.id)}')" title="Cô giáo cho phép chụp/gửi bổ sung Phần IV Tự luận (giữ nguyên điểm P1–P3)">📷 Nộp lại TL</button>` : ''}
             <button class="btn ${resendBtnCls} btn-sm" style="padding:2px 8px; font-size:11px;" onclick="resendExamHistoryToCloud('${escJsAttr(h.id)}')" title="Gửi lại bài thi này lên Cổng Giáo viên theo đúng Lớp hiện tại của em">☁️ Gửi lại GV</button>
             ${(h.reviewStatus === 'REVIEWED' || h.essayReviews?.length || h.teacherComment)
               ? `<button class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:11px;" onclick="openStudentReviewModal('${escJsAttr(h.id)}')">👁️ Xem nhận xét</button>` : ''}
@@ -7281,7 +7376,10 @@ function renderTeacherOverview() {
       <td><button class="int-pill ${icls}" onclick="openIntegrityModal('${esc(r.rowKey)}')" title="Điểm trung thực bài thi gần nhất${r.minExamIntegrity < r.integrityScore ? ' • Thấp nhất các lượt: ' + r.minExamIntegrity + '%' : ''}. Bấm để xem chi tiết từng bài!">${iico} ${r.integrityScore}% ${r.activeWarnCount?`(${r.activeWarnCount})`:''}</button>${r.minExamIntegrity < 90 && r.minExamIntegrity < r.integrityScore ? `<div style="font-size:10.5px; color:var(--amber); font-weight:700;">Min: ${r.minExamIntegrity}%</div>` : ''}${r.practiceEv?.length ? `<div style="font-size:10.5px; color:var(--indigo); font-weight:700;" title="Cảnh báo tốc độ ở tab Luyện tập (không trừ vào điểm phòng thi)">⚡ Luyện: ${r.practiceEv.length}</div>` : ''}</td>
       <td>${r.xp} XP • 🔥${r.streak}</td>
       <td><code style="font-size:11px;">${esc(r.verifyCode)}</code></td>
-      <td><button class="btn btn-danger btn-sm" onclick="deleteTeacherStudentRecord('${esc(r.cKey)}','${esc(r.sKey)}','${esc(r.name)}')">🗑️ Xóa</button></td>
+      <td><div class="btn-row" style="gap:4px; flex-wrap:nowrap;">
+        <button class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="openTeacherRenameModal({ oldName:'${escJsAttr(r.name)}', oldCls:'${escJsAttr(r.cls)}', cKey:'${escJsAttr(r.cKey)}', sKey:'${escJsAttr(r.sKey)}' })" title="Sửa tên hoặc chuyển lớp cho học sinh nhập sai">✏️ Sửa tên</button>
+        <button class="btn btn-danger btn-sm" style="padding:4px 8px;" onclick="deleteTeacherStudentRecord('${escJsAttr(r.cKey)}','${escJsAttr(r.sKey)}','${escJsAttr(r.name)}')">🗑️ Xóa</button>
+      </div></td>
     </tr>`;
   }).join('');
 }
@@ -8871,7 +8969,8 @@ async function createFirebaseAssignment() {
   if (mode === 'CUSTOM' && !lessons.length) { toast('⚠️ Chọn ít nhất 1 chuyên đề để ghép đề!'); return; }
 
   const id = 'AS_' + Date.now().toString(36).toUpperCase();
-  const payload = { id, title, cls, due, mode, lessons, createdAt: new Date().toISOString() };
+  const allowEssayResubmit = !!document.getElementById('asAllowEssayResubmit')?.checked;
+  const payload = { id, title, cls, due, mode, lessons, allowEssayResubmit, createdAt: new Date().toISOString() };
   try {
     await fbRequest(`assignments/${id}`, 'PUT', payload, true);
     teacherCache.assignments[id] = payload;
@@ -8895,6 +8994,12 @@ function renderTeacherAssignments() {
         <span class="tag ${a.mode==='MATRIX_BLUEPRINT'?'t-comp':'t-mcq'}">${esc(a.cls)} • ${a.mode==='MATRIX_BLUEPRINT'?'📐 MA TRẬN (Mỗi HS 1 mã đề)':esc(a.mode)}${a.lessons?.length?' ('+a.lessons.join('+')+')':''}</span>
       </div>
       <div style="font-size:11.5px; color:var(--muted); margin:4px 0;">Hạn: ${a.due||'Không giới hạn'} &bull; Mã: <code>${esc(a.id)}</code> &bull; <b style="color:var(--emerald);">✅ ${subCnt} HS đã nộp</b></div>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <label class="resub-toggle-pill ${a.allowEssayResubmit ? 'is-on' : ''}" title="Tick để cho phép học sinh đã nộp bài đề này được chụp/tải lại bài Tự luận (giữ nguyên điểm Trắc nghiệm P1–P3)">
+          <input type="checkbox" ${a.allowEssayResubmit ? 'checked' : ''} onchange="toggleAssignmentEssayResubmit('${escJsAttr(a.id)}', this.checked)">
+          ${a.allowEssayResubmit ? '🔓 Đang cho phép HS nộp lại Tự luận' : '📷 Cho phép HS nộp lại Tự luận'}
+        </label>
+      </div>
       <div class="btn-row">
         <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">📋 Điểm danh nộp bài</button>
         <button class="btn btn-indigo btn-sm" onclick="printAssignmentFeedbackPDF('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">🖨️ In PDF kèm nhận xét</button>
@@ -8937,8 +9042,11 @@ async function checkUrlAssignment() {
         autoNote = ` • ✅ Đã tự chọn lớp ${targetCls}`;
       }
     }
-    document.getElementById('assignBannerText').textContent = `${data.title} (Lớp ${data.cls}${data.due ? ' • Hạn: '+data.due : ''}${autoNote})`;
+    if (data.id) ASSIGN_RESUBMIT_MAP[data.id] = !!data.allowEssayResubmit;
+    const resubNote = data.allowEssayResubmit ? ' • 📷 GV cho phép nộp lại Tự luận' : '';
+    document.getElementById('assignBannerText').textContent = `${data.title} (Lớp ${data.cls}${data.due ? ' • Hạn: '+data.due : ''}${autoNote}${resubNote})`;
     document.getElementById('assignBanner').style.display = 'flex';
+    refreshAssignBannerResubmitBtn();
   } catch {}
 }
 async function launchActiveAssignment() {
@@ -10863,6 +10971,7 @@ function renderTeacherRoster() {
           return `<span style="background:var(--surface); border:1px solid var(--border); padding:5px 10px; border-radius:9px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <b>${esc(u.actualName)}</b> (${u.xp} XP${u.subs.length ? `, ${u.bestExam.toFixed(2)}đ` : ''})
             ${sug ? `<button class="btn btn-emerald btn-sm" style="padding:2px 8px; font-size:11px;" onclick="repairStudentTypoToRoster('${safeCls}','${safeWrong}','${safeSug}')">🔗 Ghép về: ${esc(sug)}</button>` : ''}
+            <button class="btn btn-primary btn-sm" style="padding:2px 7px; font-size:11px;" onclick="openTeacherRenameModal({ oldName:'${safeWrong}', oldCls:'${safeCls}' })">✏️ Sửa tên</button>
             <button class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:11px;" onclick="quickAddRosterStudent('${safeWrong}')">+ Thêm vào sổ</button>
           </span>`;
         }).join('')}</div>`;
@@ -10986,6 +11095,7 @@ function renderTeacherRoster() {
         return `<span style="background:var(--surface); border:1px solid var(--border); padding:5px 10px; border-radius:9px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <b>${esc(u.actualName)}</b> (${u.bestScore.toFixed(2)}đ • ${u.attempts} lượt)
           ${sug ? `<button class="btn btn-emerald btn-sm" style="padding:2px 8px; font-size:11px;" onclick="repairStudentTypoToRoster('${safeCls}','${safeWrong}','${safeSug}')">🔗 Ghép về: ${esc(sug)}</button>` : ''}
+          <button class="btn btn-primary btn-sm" style="padding:2px 7px; font-size:11px;" onclick="openTeacherRenameModal({ oldName:'${safeWrong}', oldCls:'${safeCls}' })">✏️ Sửa tên</button>
           <button class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:11px;" onclick="quickAddRosterStudent('${safeWrong}')">+ Thêm vào sổ</button>
         </span>`;
       }).join('')}</div>`;
@@ -11737,9 +11847,19 @@ function renderTeacherEssays() {
     const stTag = isRev
       ? `<span class="tag status-chip-done">✅ Đã chấm &amp; trả</span>`
       : (hasAi ? `<span class="tag status-chip-ai">🤖 AI chấm • Chờ duyệt</span>` : `<span class="tag status-chip-pending">⏳ Chờ GV chấm</span>`);
+    const assignResubOn = !!(sb.assignId && teacherCache.assignments?.[sb.assignId]?.allowEssayResubmit);
+    const resubBadge = sb.essayResubmitCount > 0
+      ? `<div style="margin-top:3px;"><span class="resub-badge" title="Nộp lại lúc: ${sb.essayResubmittedAt ? new Date(sb.essayResubmittedAt).toLocaleString('vi-VN') : ''}">🔁 Nộp lại TL (lần ${sb.essayResubmitCount})</span></div>`
+      : '';
+    const resubTick = `<div style="margin-top:4px;">
+      <label class="resub-toggle-pill ${sb.allowEssayResubmit ? 'is-on' : ''}" style="padding:1px 6px; font-size:10.5px;" title="Tick để mở riêng cho em này nộp lại/bổ sung ảnh Tự luận (không ảnh hưởng P1–P3)">
+        <input type="checkbox" ${sb.allowEssayResubmit ? 'checked' : ''} onchange="toggleSubmissionEssayResubmit('${escJsAttr(sb.cKey)}','${escJsAttr(sb.subId)}', this.checked)">
+        ${sb.allowEssayResubmit ? '🔓 Đã mở nộp lại' : '📷 Mở nộp lại'}
+      </label>${assignResubOn && !sb.allowEssayResubmit ? ' <span style="font-size:10px; color:var(--emerald); font-weight:700;" title="Đề giao đang bật cho nộp lại TL chung">(Đề mở)</span>' : ''}
+    </div>`;
     return `<tr>
       <td>${idx + 1}</td>
-      <td><b>${esc(sb.studentName)}</b><div style="font-size:11px; color:var(--muted);">${sb.submittedAt ? new Date(sb.submittedAt).toLocaleString('vi-VN') : ''}</div></td>
+      <td><b>${esc(sb.studentName)}</b><div style="font-size:11px; color:var(--muted);">${sb.submittedAt ? new Date(sb.submittedAt).toLocaleString('vi-VN') : ''}</div>${resubBadge}</td>
       <td><span class="tag t-mcq">${esc(sb.studentClass)}</span></td>
       <td style="max-width:210px; font-size:12.2px;">${esc(sb.examTitle)}</td>
       <td>📷 <b>${photoCnt}</b> ảnh • 📝 ${draftCnt} nháp</td>
@@ -11747,8 +11867,11 @@ function renderTeacherEssays() {
       <td>${hasAi ? `<b>${aiSum.toFixed(2)}</b>` : `${Number(sb.p4||0).toFixed(2)} (HS)`}</td>
       <td>${isRev ? `<b style="color:var(--emerald);">${Number(sb.p4||0).toFixed(2)}</b>` : '—'}</td>
       <td><b style="color:var(--primary); font-size:14px;">${Number(sb.score||0).toFixed(2)}</b></td>
-      <td>${stTag}</td>
-      <td><button class="btn btn-primary btn-sm" onclick="openTeacherEssayModal('${esc(sb.cKey)}','${esc(sb.subId)}')">🔍 ${isRev?'Sửa điểm':'Chấm bài'}</button></td>
+      <td>${stTag}${resubTick}</td>
+      <td><div class="btn-row" style="gap:4px; flex-wrap:nowrap;">
+        <button class="btn btn-primary btn-sm" onclick="openTeacherEssayModal('${escJsAttr(sb.cKey)}','${escJsAttr(sb.subId)}')">🔍 ${isRev?'Sửa điểm':'Chấm bài'}</button>
+        <button class="btn btn-ghost btn-sm" style="padding:4px 7px;" onclick="openTeacherRenameModal({ oldName:'${escJsAttr(sb.studentName)}', oldCls:'${escJsAttr(sb.studentClass)}', cKey:'${escJsAttr(sb.cKey)}', subId:'${escJsAttr(sb.subId)}' })" title="Sửa tên hoặc lớp HS nhập sai">✏️</button>
+      </div></td>
     </tr>`;
   }).join('');
   if (typeof updateBatchAiQueueCount === 'function') updateBatchAiQueueCount();
@@ -11929,8 +12052,16 @@ async function openTeacherEssayModal(cKey, subId) {
 
   body.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--primary-soft); padding:10px 13px; border-radius:10px; margin-bottom:12px; font-size:12.8px;">
-      <span>Điểm Trắc nghiệm (P1+P2+P3): <b>${p13.toFixed(2)}đ</b> (P1:${sb.p1} • P2:${sb.p2} • P3:${sb.p3}) &bull; 🛡️ Trung thực: <b>${sb.integrityScore ?? 100}%</b></span>
+      <div>
+        <span>Điểm Trắc nghiệm (P1+P2+P3): <b>${p13.toFixed(2)}đ</b> (P1:${sb.p1} • P2:${sb.p2} • P3:${sb.p3}) &bull; 🛡️ Trung thực: <b>${sb.integrityScore ?? 100}%</b></span>
+        ${sb.essayResubmitCount > 0 ? ` <span class="resub-badge">🔁 Đã nộp lại TL (lần ${sb.essayResubmitCount}${sb.essayResubmittedAt ? ' • ' + new Date(sb.essayResubmittedAt).toLocaleString('vi-VN') : ''})</span>` : ''}
+      </div>
       <div class="btn-row">
+        ${hasEssays ? `<label id="teModalResubLbl" class="resub-toggle-pill ${sb.allowEssayResubmit ? 'is-on' : ''}" title="Tick để cho phép riêng học sinh này nộp lại / bổ sung ảnh Tự luận">
+          <input type="checkbox" id="teModalResubChk" ${sb.allowEssayResubmit ? 'checked' : ''} onchange="toggleSubmissionEssayResubmit('${escJsAttr(sb.cKey)}','${escJsAttr(sb.subId)}', this.checked, true)">
+          ${sb.allowEssayResubmit ? '🔓 Đang cho em này nộp lại TL' : '📷 Cho em này nộp lại TL'}
+        </label>` : ''}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openTeacherRenameModal({ oldName:'${escJsAttr(sb.studentName)}', oldCls:'${escJsAttr(sb.studentClass)}', cKey:'${escJsAttr(sb.cKey)}', subId:'${escJsAttr(sb.subId)}', reopenEssay:true })" title="Sửa tên hoặc lớp nếu HS nhập sai">✏️ Sửa tên HS</button>
         ${hasEssays && hasAnyGradableEssay ? `<button type="button" id="btnTeAiAll" class="btn btn-indigo btn-sm" onclick="teacherRunAiAllEssays(false)">🤖 AI chấm tất cả câu TL</button>` : ''}
         ${hasEssays && hasAnyGradableEssay ? `<button type="button" id="btnTeAiAllPlusOverall" class="btn btn-amber btn-sm" onclick="teacherRunAiAllEssays(true)" title="AI chấm từng câu Tự luận, tự điền điểm + nhận xét GV từng câu rồi viết luôn Nhận xét toàn bài cả 4 phần">⚡ AI Chấm TL + NX toàn bài</button>` : ''}
         ${hasEssays && hasAnyAiGrade ? `<button type="button" class="btn btn-outline btn-sm" onclick="teacherAcceptAllAiScores()">📋 Lấy điểm &amp; NX AI toàn bộ</button>` : ''}
@@ -12810,6 +12941,7 @@ async function saveTeacherEssayReview(openNextPending = false) {
     essayReviews: subEssayReviewsLight,
     teacherComment: overallCmt,
     reviewStatus: 'REVIEWED',
+    allowEssayResubmit: false,
     reviewedAt: nowIso,
     reviewedBy: teacherAuth.email || 'GV'
   };
@@ -12835,6 +12967,7 @@ async function saveTeacherEssayReview(openNextPending = false) {
         totalScore: newScore,
         essayReviews,
         overallComment: overallCmt,
+        allowEssayResubmit: false,
         reviewedAt: nowIso
       };
       await fbRequest(`essay_reviews/${encodeURIComponent(sb.reviewCode)}`, 'PUT', zeroPiiReview, true);
@@ -12882,37 +13015,70 @@ async function saveTeacherEssayReview(openNextPending = false) {
 /* ==================== STUDENT TWO-WAY ZERO-PII TEACHER REVIEW RECEIVER ==================== */
 async function syncStudentEssayReviews(notify = false) {
   if (!navigator.onLine) {
-    if (notify) toast('📡 Cần kết nối Internet để kiểm tra điểm giáo viên chấm lại!');
+    if (notify) toast('📡 Cần kết nối Internet để kiểm tra điểm & trạng thái mở nộp lại Tự luận!');
     return;
   }
-  const candidates = (stu.examHistory || []).filter(h => h.reviewCode);
+  let resubOpenedCnt = 0;
+  try {
+    const asRaw = await fbRequest('assignments', 'GET', null, false);
+    if (asRaw && typeof asRaw === 'object') {
+      Object.values(asRaw).forEach(a => {
+        if (a && a.id) ASSIGN_RESUBMIT_MAP[a.id] = !!a.allowEssayResubmit;
+      });
+    }
+  } catch {}
+
+  const candidates = (stu.examHistory || []).filter(h => h.reviewCode || h.assignId);
   if (!candidates.length) {
     if (notify) toast('ℹ️ Chưa có bài thi thử nào có mã đối soát tự luận.');
     return;
   }
   let updatedCnt = 0;
   for (const h of candidates) {
-    try {
-      const rev = await fbRequest(`essay_reviews/${encodeURIComponent(h.reviewCode)}`, 'GET', null, false);
-      if (rev && rev.status === 'REVIEWED') {
-        const changed = h.reviewStatus !== 'REVIEWED' || h.reviewedAt !== rev.reviewedAt || Number(h.score) !== Number(rev.totalScore);
-        h.p4 = Number(rev.p4 ?? h.p4);
-        h.score = Number(rev.totalScore ?? h.score);
-        h.reviewStatus = 'REVIEWED';
-        h.essayReviews = rev.essayReviews || [];
-        h.teacherComment = rev.overallComment || '';
-        h.reviewedAt = rev.reviewedAt || '';
-        if (changed) updatedCnt++;
+    const prevAllowed = !!h.allowEssayResubmit;
+    if (h.reviewCode) {
+      try {
+        const rev = await fbRequest(`essay_reviews/${encodeURIComponent(h.reviewCode)}`, 'GET', null, false);
+        if (rev && typeof rev === 'object') {
+          if (typeof rev.allowEssayResubmit === 'boolean') {
+            h.allowEssayResubmit = !!rev.allowEssayResubmit;
+            if (!prevAllowed && h.allowEssayResubmit) resubOpenedCnt++;
+          }
+          if (rev.status === 'REVIEWED') {
+            const changed = h.reviewStatus !== 'REVIEWED' || h.reviewedAt !== rev.reviewedAt || Number(h.score) !== Number(rev.totalScore);
+            h.p4 = Number(rev.p4 ?? h.p4);
+            h.score = Number(rev.totalScore ?? h.score);
+            h.reviewStatus = 'REVIEWED';
+            h.essayReviews = rev.essayReviews || [];
+            h.teacherComment = rev.overallComment || '';
+            h.reviewedAt = rev.reviewedAt || '';
+            if (changed) updatedCnt++;
+          }
+        }
+      } catch {}
+    }
+    if (h.assignId && ASSIGN_RESUBMIT_MAP[h.assignId] && h.reviewStatus !== 'REVIEWED' && (h.essayDataMeta?.length > 0)) {
+      if (!prevAllowed && !h._notifiedAssignResub) {
+        h._notifiedAssignResub = true;
+        resubOpenedCnt++;
       }
-    } catch {}
+    }
   }
-  if (updatedCnt > 0) {
-    saveStu(false);
-    renderHome();
-    if (document.getElementById('view-progress')?.classList.contains('active')) renderProgress();
+  saveStu(false);
+  renderHome();
+  refreshAssignBannerResubmitBtn();
+  if (document.getElementById('view-progress')?.classList.contains('active')) renderProgress();
+  if (updatedCnt > 0 && resubOpenedCnt > 0) {
+    toast(`🎉 Cô đã trả nhận xét ${updatedCnt} bài & mở quyền nộp lại Tự luận cho ${resubOpenedCnt} bài!`);
+  } else if (updatedCnt > 0) {
     toast(`🎉 Cô giáo đã chấm lại & gửi nhận xét cho ${updatedCnt} bài thi thử của em!`);
+  } else if (resubOpenedCnt > 0) {
+    toast(`🔓 Cô giáo đã mở cho phép em nộp lại / bổ sung ảnh Tự luận (${resubOpenedCnt} bài) — xem ở tab 🏆 Thành tích!`);
   } else if (notify) {
-    toast('✅ Đã kiểm tra: chưa có bài chấm lại mới nào từ Giáo viên.');
+    const anyAllowed = (stu.examHistory || []).some(isHistoryEssayResubmitAllowed);
+    toast(anyAllowed
+      ? '🔓 Cô giáo đang mở cho phép nộp lại Tự luận ở tab 🏆 Thành tích (bấm nút 📷 Nộp lại TL)!'
+      : '✅ Đã kiểm tra: chưa có điểm chấm lại hay lượt mở nộp lại mới nào.');
   }
 }
 
@@ -14237,6 +14403,7 @@ async function publishMatrixBlueprintExam() {
     due,
     mode: 'MATRIX_BLUEPRINT',
     showInLobby: cfg.showInLobby,
+    allowEssayResubmit: !!document.getElementById('mxAllowEssayResubmit')?.checked,
     matrixConfig: cfg,
     summary: {
       totalQ: sum.totalQ, totalPts: sum.totalPts,
@@ -14290,6 +14457,12 @@ function renderMatrixPublishedList() {
       <div style="font-size:11.6px; color:var(--muted); margin:4px 0;">
         ${sm.totalQ||'?'} câu (TN:${sm.cP1||0} • ĐS:${sm.cP2||0} • TLN:${sm.cP3||0} • TL:${sm.cP4||0}) &bull; NB ${sm.pctNB||0}% – TH ${sm.pctTH||0}% – VD ${sm.pctVD||0}% &bull; ${a.matrixConfig?.uniqueMode==='REROLL'?'🎲 Sinh mã mới mỗi lượt':'🔐 1 HS = 1 Mã đề cố định'}
       </div>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <label class="resub-toggle-pill ${a.allowEssayResubmit ? 'is-on' : ''}" title="Tick để cho phép học sinh đã nộp đề Ma trận này được nộp lại / bổ sung ảnh Tự luận (khóa cứng điểm P1–P3)">
+          <input type="checkbox" ${a.allowEssayResubmit ? 'checked' : ''} onchange="toggleAssignmentEssayResubmit('${escJsAttr(a.id)}', this.checked)">
+          ${a.allowEssayResubmit ? '🔓 Đang cho phép HS nộp lại Tự luận' : '📷 Cho phép HS nộp lại Tự luận'}
+        </label>
+      </div>
       <div class="btn-row">
         <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">📋 Điểm danh nộp bài</button>
         <button class="btn btn-indigo btn-sm" onclick="printAssignmentFeedbackPDF('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">🖨️ In PDF kèm nhận xét</button>
@@ -14316,6 +14489,10 @@ function loadPublishedMatrixIntoEditor(assignId) {
 async function loadPublicMatrixExams(notify = false) {
   try {
     const asRaw = await fbRequest('assignments', 'GET', null, false);
+    Object.values(asRaw || {}).forEach(a => {
+      if (a && a.id) ASSIGN_RESUBMIT_MAP[a.id] = !!a.allowEssayResubmit;
+    });
+    if (typeof refreshAssignBannerResubmitBtn === 'function') refreshAssignBannerResubmitBtn();
     const list = Object.values(asRaw || {})
       .filter(a => a && a.mode === 'MATRIX_BLUEPRINT' && a.matrixConfig && a.showInLobby !== false)
       .sort((a,b) => new Date(b.createdAt||0) - new Date(a.createdAt||0));
@@ -15617,6 +15794,624 @@ function handleStartupTabRoute() {
     }
   } catch (e) {
     console.warn('handleStartupTabRoute error:', e);
+  }
+}
+
+
+/* ==================== V7.9 PROMAX: TEACHER ESSAY RESUBMIT PERMISSION & STUDENT RENAME ENGINE ==================== */
+const ASSIGN_RESUBMIT_MAP = {};
+
+function isHistoryEssayResubmitAllowed(h) {
+  if (!h || !Array.isArray(h.essayDataMeta) || !h.essayDataMeta.length) return false;
+  if (h.allowEssayResubmit === true) return true;
+  if (h.assignId && ASSIGN_RESUBMIT_MAP[h.assignId] === true && h.reviewStatus !== 'REVIEWED') return true;
+  return false;
+}
+
+function isExamEntryEssayResubmitAllowed(histId, assignId) {
+  const h = (stu.examHistory || []).find(x => x && x.id === histId);
+  if (h && isHistoryEssayResubmitAllowed(h)) return true;
+  if (assignId && (ASSIGN_RESUBMIT_MAP[assignId] === true || (activeAssignment?.id === assignId && activeAssignment?.allowEssayResubmit))) {
+    return !h || h.reviewStatus !== 'REVIEWED';
+  }
+  return false;
+}
+
+function refreshAssignBannerResubmitBtn() {
+  const btn = document.getElementById('btnAssignEssayResub');
+  if (!btn || !activeAssignment) return;
+  const aid = activeAssignment.id;
+  const matching = (stu.examHistory || [])
+    .filter(h => h && h.assignId === aid && Array.isArray(h.essayDataMeta) && h.essayDataMeta.length > 0)
+    .sort((a, b) => new Date(b.iso || 0) - new Date(a.iso || 0))[0];
+  if (matching && (activeAssignment.allowEssayResubmit || isHistoryEssayResubmitAllowed(matching))) {
+    btn.style.display = 'inline-flex';
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function openResubmitForActiveAssignment() {
+  if (!activeAssignment) return;
+  const matching = (stu.examHistory || [])
+    .filter(h => h && h.assignId === activeAssignment.id && Array.isArray(h.essayDataMeta) && h.essayDataMeta.length > 0)
+    .sort((a, b) => new Date(b.iso || 0) - new Date(a.iso || 0))[0];
+  if (!matching) {
+    toast('ℹ️ Em chưa có bài nộp nào cho đề giao này trên thiết bị hiện tại — bấm "Vào làm bài giao ngay" nhé!');
+    return;
+  }
+  openStudentEssayResubmitModal(matching.id);
+}
+
+/* --- TEACHER SIDE: Toggle Essay Resubmission (Assignment-wide & Per-Student) --- */
+async function toggleAssignmentEssayResubmit(assignId, enabled) {
+  const a = teacherCache.assignments?.[assignId];
+  if (!a) return;
+  const flag = !!enabled;
+  try {
+    await fbRequest(`assignments/${encodeURIComponent(assignId)}/allowEssayResubmit`, 'PUT', flag, true);
+    a.allowEssayResubmit = flag;
+    ASSIGN_RESUBMIT_MAP[assignId] = flag;
+    renderTeacherAssignments();
+    renderMatrixPublishedList();
+    renderTeacherEssays();
+    toast(flag
+      ? `🔓 Đã BẬT cho phép HS nộp lại / bổ sung Tự luận cho đề "${a.title}"!`
+      : `🔒 Đã TẮT quyền nộp lại Tự luận cho đề "${a.title}".`);
+  } catch (e) {
+    toast('❌ Lỗi cập nhật quyền nộp lại đề giao: ' + e.message);
+    renderTeacherAssignments();
+    renderMatrixPublishedList();
+  }
+}
+
+async function toggleSubmissionEssayResubmit(cKey, subId, enabled, fromModal = false) {
+  const sb = (teacherCache.submissions || []).find(x => x.cKey === cKey && x.subId === subId);
+  if (!sb) return;
+  const flag = !!enabled;
+  const nowIso = new Date().toISOString();
+  try {
+    await fbRequest(`submissions/${encodeURIComponent(cKey)}/${encodeURIComponent(subId)}/allowEssayResubmit`, 'PUT', flag, true);
+    sb.allowEssayResubmit = flag;
+
+    // Đồng bộ cờ ẩn danh Zero-PII sang essay_reviews/{reviewCode} để máy HS tự nhận biết ngay!
+    if (sb.reviewCode) {
+      let existingRev = await fbRequest(`essay_reviews/${encodeURIComponent(sb.reviewCode)}`, 'GET', null, true).catch(() => null);
+      const revPayload = (existingRev && typeof existingRev === 'object')
+        ? { ...existingRev, allowEssayResubmit: flag, allowEssayResubmitAt: flag ? nowIso : '' }
+        : {
+            subId: sb.subId,
+            examTitle: sb.examTitle || '',
+            status: sb.reviewStatus || 'PENDING_TEACHER',
+            p1: Number(sb.p1 || 0), p2: Number(sb.p2 || 0), p3: Number(sb.p3 || 0), p4: Number(sb.p4 || 0),
+            totalScore: Number(sb.score || 0),
+            allowEssayResubmit: flag,
+            allowEssayResubmitAt: flag ? nowIso : ''
+          };
+      await fbRequest(`essay_reviews/${encodeURIComponent(sb.reviewCode)}`, 'PUT', revPayload, true);
+    }
+
+    if (fromModal) {
+      const lbl = document.getElementById('teModalResubLbl');
+      if (lbl) {
+        lbl.classList.toggle('is-on', flag);
+        const chk = document.getElementById('teModalResubChk');
+        lbl.innerHTML = '';
+        if (chk) { chk.checked = flag; lbl.appendChild(chk); }
+        lbl.appendChild(document.createTextNode(flag ? ' 🔓 Đang cho em này nộp lại TL' : ' 📷 Cho em này nộp lại TL'));
+      }
+    }
+    renderTeacherEssays();
+    toast(flag
+      ? `🔓 Đã mở cho phép "${sb.studentName}" nộp lại / bổ sung ảnh Tự luận (em chỉ cần bấm 🔄 ở tab Thành tích)!`
+      : `🔒 Đã khóa lại quyền nộp lại Tự luận của "${sb.studentName}".`);
+  } catch (e) {
+    toast('❌ Lỗi cập nhật quyền nộp lại của HS: ' + e.message);
+    renderTeacherEssays();
+  }
+}
+
+/* --- STUDENT SIDE: Essay Resubmission Modal (Locks P1–P3, Only Updates Part IV) --- */
+let _serState = null;
+
+function openStudentEssayResubmitModal(histId) {
+  const h = (stu.examHistory || []).find(x => x && x.id === histId);
+  if (!h) { toast('⚠️ Không tìm thấy bài thi này trong lịch sử trên máy!'); return; }
+  if (!Array.isArray(h.essayDataMeta) || !h.essayDataMeta.length) {
+    toast('ℹ️ Bài thi này không có câu Tự luận (Phần IV).');
+    return;
+  }
+  const allowed = isHistoryEssayResubmitAllowed(h) || (activeAssignment?.id === h.assignId && activeAssignment?.allowEssayResubmit);
+  if (!allowed) {
+    toast('🔒 Cô giáo hiện đang khóa quyền nộp lại Tự luận cho bài này!');
+    return;
+  }
+
+  const isSameActive = activeExam && activeExam.historyId === histId;
+  const photos = h.essayDataMeta.map((_, i) =>
+    (isSameActive && Array.isArray(activeExam.ans?.essayPhotos?.[i]))
+      ? activeExam.ans.essayPhotos[i].slice(0, 2)
+      : []
+  );
+  const drafts = h.essayDataMeta.map((ed, i) =>
+    (isSameActive && activeExam.ans?.essayDrafts?.[i])
+      ? String(activeExam.ans.essayDrafts[i])
+      : String(ed.draft || '')
+  );
+
+  _serState = { histId, photos, drafts, saving: false };
+  const p13 = (Number(h.p1 || 0) + Number(h.p2 || 0) + Number(h.p3 || 0)).toFixed(2);
+  document.getElementById('serModalTitle').textContent = `📷 Nộp lại / Bổ sung Tự luận: ${h.title || 'Đề thi Vật lí 10'}`;
+
+  const body = document.getElementById('serModalBody');
+  body.innerHTML = `
+    <div style="background:var(--primary-soft); border:1.5px solid var(--primary); border-radius:11px; padding:10px 13px; margin-bottom:13px; font-size:12.8px;">
+      <div><b>🔓 Cô giáo đã mở quyền nộp lại Phần IV (Tự luận) cho bài này!</b></div>
+      <div style="margin-top:3px; color:var(--text);">
+        • Điểm Trắc nghiệm gốc (khóa cứng): <b>${p13}đ</b> (P1:${Number(h.p1||0).toFixed(2)} • P2:${Number(h.p2||0).toFixed(2)} • P3:${Number(h.p3||0).toFixed(2)})${h.examCode ? ` &bull; Mã đề: <code>${esc(h.examCode)}</code>` : ''}
+      </div>
+      <div style="margin-top:2px; font-size:12px; color:var(--muted);">
+        Em chụp rõ nét từng trang bài làm Tự luận viết tay (tối đa 2 ảnh/bài) hoặc gõ bổ sung lời giải rồi bấm <b>☁️ Gửi bài Tự luận mới lên GV</b>.
+      </div>
+    </div>
+    ${h.essayDataMeta.map((ed, i) => {
+      const qRef = QUESTIONS.find(q => q.id === ed.qId) || {};
+      const qText = ed.text || qRef.text || `(Bài Tự luận ${i + 1})`;
+      const qImg = imgSrc(qRef.imgKey || ed.imgKey || '');
+      const maxPts = Number(ed.maxPts || qRef.points || 1.0);
+      return `<div class="q-box" style="padding:13px 15px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <b style="color:var(--primary); font-size:14.5px;">Bài Tự luận ${i + 1} (${maxPts.toFixed(2)} điểm) • <code>${esc(ed.qId || '')}</code></b>
+          ${ed.photoCount > 0 ? `<span class="tag t-NB">Lần trước đã gửi: ${ed.photoCount} ảnh</span>` : `<span class="tag t-VD">Lần trước chưa có ảnh</span>`}
+        </div>
+        <div style="white-space:pre-line; font-size:13.4px; margin-bottom:8px;">${esc(qText)}</div>
+        ${qImg ? `<img class="q-img" loading="lazy" decoding="async" src="${qImg}" style="max-height:200px;" onclick="openLightbox(this.src,'Hình đề Bài Tự luận ${i+1}')">` : ''}
+
+        <div class="essay-upload-zone">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <b style="font-size:12.6px; color:var(--primary);">📷 Chụp / Tải ảnh bài viết tay mới (Tối đa 2 ảnh):</b>
+            <div class="btn-row">
+              <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+                📸 Chụp ảnh mới
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleSerEssayPhoto(${i}, event)">
+              </label>
+              <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+                🖼️ Chọn từ thư viện
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="handleSerEssayPhoto(${i}, event)">
+              </label>
+            </div>
+          </div>
+          <div id="ser-photos-${i}" class="essay-photo-grid">
+            ${renderSerPhotosHTML(i, photos[i])}
+          </div>
+        </div>
+
+        <div style="margin-top:9px;">
+          <label class="lbl">📝 Hoặc gõ / bổ sung lời giải nháp Bài ${i + 1}:</label>
+          <textarea id="ser-draft-${i}" rows="3" placeholder="Nhập các bước tính hoặc đáp số tóm tắt..." oninput="if(_serState) _serState.drafts[${i}]=this.value;">${esc(drafts[i])}</textarea>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+
+  document.getElementById('studentEssayResubmitModal').classList.add('open');
+  typeset(body);
+}
+
+function renderSerPhotosHTML(essayIdx, photos) {
+  if (!photos || !photos.length) {
+    return `<div style="font-size:12px; color:var(--muted); padding:3px 0;">Chưa chọn ảnh mới cho Bài ${essayIdx + 1}.</div>`;
+  }
+  return photos.map((src, pi) => `
+    <div class="essay-photo-thumb">
+      <img src="${src}" alt="Ảnh nộp lại ${essayIdx + 1}.${pi + 1}" onclick="openLightbox(this.src,'Ảnh nộp lại Bài ${essayIdx + 1} – Trang ${pi + 1}')">
+      <div style="font-size:11px; color:var(--muted); margin-top:3px; font-weight:700;">Trang ${pi + 1} (${Math.round(src.length * 0.75 / 1024)} KB)</div>
+      <div class="essay-photo-actions">
+        <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px; font-size:11px;" onclick="rotateSerEssayPhoto(${essayIdx},${pi})">🔄 Xoay</button>
+        <button type="button" class="btn btn-danger btn-sm" style="padding:2px 7px; font-size:11px;" onclick="removeSerEssayPhoto(${essayIdx},${pi})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function handleSerEssayPhoto(essayIdx, ev) {
+  if (!_serState) return;
+  const files = Array.from(ev.target.files || []);
+  ev.target.value = '';
+  if (!files.length) return;
+  const arr = _serState.photos[essayIdx];
+  for (const f of files) {
+    if (arr.length >= 2) { toast('⚠️ Mỗi bài tự luận đính kèm tối đa 2 ảnh!'); break; }
+    try {
+      const dataUrl = await compressEssayFileToDataUrl(f);
+      arr.push(dataUrl);
+    } catch (e) { toast('❌ ' + e.message); }
+  }
+  const slot = document.getElementById(`ser-photos-${essayIdx}`);
+  if (slot) slot.innerHTML = renderSerPhotosHTML(essayIdx, arr);
+  toast(`📷 Đã thêm ảnh Bài ${essayIdx + 1} (${arr.length}/2 ảnh)!`);
+}
+
+function rotateSerEssayPhoto(essayIdx, photoIdx) {
+  if (!_serState) return;
+  const src = _serState.photos?.[essayIdx]?.[photoIdx];
+  if (!src) return;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = img.height; cv.height = img.width;
+    const ctx = cv.getContext('2d');
+    ctx.translate(cv.width / 2, cv.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    _serState.photos[essayIdx][photoIdx] = cv.toDataURL('image/jpeg', 0.8);
+    const slot = document.getElementById(`ser-photos-${essayIdx}`);
+    if (slot) slot.innerHTML = renderSerPhotosHTML(essayIdx, _serState.photos[essayIdx]);
+  };
+  img.src = src;
+}
+
+function removeSerEssayPhoto(essayIdx, photoIdx) {
+  if (!_serState) return;
+  _serState.photos?.[essayIdx]?.splice(photoIdx, 1);
+  const slot = document.getElementById(`ser-photos-${essayIdx}`);
+  if (slot) slot.innerHTML = renderSerPhotosHTML(essayIdx, _serState.photos[essayIdx]);
+}
+
+async function submitStudentEssayResubmit() {
+  if (!_serState || _serState.saving) return;
+  const h = (stu.examHistory || []).find(x => x && x.id === _serState.histId);
+  if (!h) { toast('⚠️ Không tìm thấy bài thi gốc!'); return; }
+
+  const rawPhotosMap = {};
+  let totalPhotos = 0, totalDraftChars = 0;
+  const newEssayMeta = (h.essayDataMeta || []).map((ed, i) => {
+    const pArr = (_serState.photos[i] || []).slice(0, 2);
+    const dTxt = String(_serState.drafts[i] ?? document.getElementById(`ser-draft-${i}`)?.value ?? '').trim();
+    if (pArr.length) {
+      rawPhotosMap[String(i)] = pArr;
+      totalPhotos += pArr.length;
+    }
+    totalDraftChars += dTxt.length;
+    return {
+      ...ed,
+      draft: dTxt,
+      photoCount: pArr.length,
+      photoSplit: true,
+      aiGrade: null
+    };
+  });
+
+  if (totalPhotos === 0 && totalDraftChars === 0) {
+    toast('⚠️ Em hãy chụp ít nhất 1 ảnh bài làm hoặc gõ nội dung lời giải Tự luận trước khi gửi!');
+    return;
+  }
+
+  const nm = formatVietnameseName(stu.name || '').slice(0, 80);
+  if (!nm || nm.split(/\s+/).length < 2) {
+    toast('⚠️ Em hãy nhập đầy đủ Họ và tên ở Trang chủ trước khi gửi bài!');
+    return;
+  }
+
+  const btn = document.getElementById('btnSerSubmit');
+  _serState.saving = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang gửi lên Cổng Giáo viên...'; }
+
+  const clsNorm = (normClassKey(h.studentClass || stu.cls || '10A1') || '10A1').slice(0, 20);
+  const cKey = slugKey(clsNorm).toUpperCase();
+  const nowIso = new Date().toISOString();
+  const nextCnt = Number(h.essayResubmitCount || 0) + 1;
+
+  const p13 = Number(h.p1 || 0) + Number(h.p2 || 0) + Number(h.p3 || 0);
+  const maxRaw = Number(h.maxRaw || 10);
+  const baseScaled = maxRaw > 0 ? Math.min(10, +((p13 / maxRaw) * 10).toFixed(2)) : Number(h.score || 0);
+
+  const subPayload = {
+    studentName: nm,
+    studentClass: clsNorm,
+    examTitle: h.title || 'Đề thi thử Vật lí 10',
+    assignId: h.assignId || '',
+    examCode: h.examCode || '',
+    matrixId: h.matrixId || '',
+    score: baseScaled,
+    p1: Number(h.p1 || 0), p2: Number(h.p2 || 0), p3: Number(h.p3 || 0), p4: 0,
+    maxRaw,
+    nlPct: h.nlPct || { NL1: 0, NL2: 0, NL3: 0 },
+    errCounts: h.errCounts || {},
+    wrongIds: h.wrongIds || [],
+    examQIds: h.examQIds || [],
+    itemChoices: h.itemChoices || {},
+    durationSec: Number(h.durationSec || 0),
+    elapsedSecServer: h.elapsedSecServer || null,
+    serverVerified: !!h.serverVerified,
+    serverReceipt: h.serverReceipt || '',
+    pinVerified: !!h.pinVerified,
+    tabSwitches: Number(h.tabSwitches || 0),
+    awaySeconds: Number(h.awaySeconds || 0),
+    essayPhaseLocked: !!h.essayPhaseLocked,
+    essayPhaseLockedAt: h.essayPhaseLockedAt || '',
+    integrityScore: h.integrityScore ?? 100,
+    integrityEvents: h.integrityEvents || [],
+    deviceSessionId: h.deviceSessionId || getDeviceSessionId(),
+    startedAtIso: h.startedAtIso || h.iso || nowIso,
+    reviewCode: h.reviewCode || '',
+    reviewStatus: 'PENDING_TEACHER',
+    allowEssayResubmit: false,
+    essayResubmitCount: nextCnt,
+    essayResubmittedAt: nowIso,
+    essayData: newEssayMeta,
+    verifyCode: computeVerifyCode(),
+    submittedAt: h.iso || nowIso
+  };
+
+  try {
+    if (totalPhotos > 0) {
+      await fbRequest(`essay_photos/${encodeURIComponent(cKey)}/${encodeURIComponent(h.id)}/raw`, 'PUT', rawPhotosMap, false);
+    }
+    await fbRequest(`submissions/${encodeURIComponent(cKey)}/${encodeURIComponent(h.id)}`, 'PUT', subPayload, false);
+
+    h.essayDataMeta = newEssayMeta;
+    h.totalPhotos = totalPhotos;
+    h.p4 = 0;
+    h.score = baseScaled;
+    h.reviewStatus = 'PENDING_TEACHER';
+    h.allowEssayResubmit = false;
+    h.essayResubmitCount = nextCnt;
+    h.essayResubmittedAt = nowIso;
+    h.cloudSynced = true;
+    h.photosSynced = true;
+    h.studentClass = clsNorm;
+
+    if (activeExam && activeExam.historyId === h.id) {
+      activeExam.ans.essayPhotos = _serState.photos.map(arr => arr.slice());
+      activeExam.ans.essayDrafts = _serState.drafts.slice();
+      activeExam.ans.essayAiGrades = newEssayMeta.map(() => null);
+      activeExam.cloudSynced = true;
+      activeExam.photosSynced = true;
+      try {
+        renderExamQuestions();
+        renderExamResultBanner(computeExamAnalytics());
+      } catch {}
+    }
+
+    saveStu(false);
+    renderHome();
+    if (document.getElementById('view-progress')?.classList.contains('active')) renderProgress();
+    refreshAssignBannerResubmitBtn();
+    closeModal('studentEssayResubmitModal');
+    toast(`✅ Đã nộp lại bài Tự luận thành công (${totalPhotos} ảnh • Lần ${nextCnt}) lên Cổng Giáo viên!`);
+  } catch (e) {
+    toast('❌ Chưa gửi được bài nộp lại lên Firebase (kiểm tra mạng và thử lại): ' + e.message);
+  } finally {
+    if (_serState) _serState.saving = false;
+    if (btn) { btn.disabled = false; btn.textContent = '☁️ Gửi bài Tự luận mới lên GV'; }
+  }
+}
+
+/* --- TEACHER SIDE: Rename / Fix Student Name & Class Modal --- */
+let _trRenameCtx = null;
+
+function openTeacherRenameModal(opts) {
+  if (!opts || !opts.oldName) return;
+  const oldName = String(opts.oldName).trim();
+  const oldCls = normClassKey(opts.oldCls || opts.cKey || '10A1') || '10A1';
+  const oldNorm = normStudentName(oldName);
+  const matchingStus = (teacherCache.students || []).filter(s => normClassKey(s.cls || s.cKey) === oldCls && normStudentName(s.name) === oldNorm);
+  const matchingSubs = (teacherCache.submissions || []).filter(sb => normClassKey(sb.studentClass || sb.cKey) === oldCls && normStudentName(sb.studentName) === oldNorm);
+
+  _trRenameCtx = {
+    oldName,
+    oldCls,
+    cKey: opts.cKey || slugKey(oldCls).toUpperCase(),
+    sKey: opts.sKey || slugKey(oldName),
+    subId: opts.subId || '',
+    reopenEssay: !!opts.reopenEssay
+  };
+
+  const infoBox = document.getElementById('trOldInfoBox');
+  if (infoBox) {
+    infoBox.innerHTML = `
+      <div><b>Hồ sơ hiện tại:</b> <span style="color:var(--danger); font-weight:900;">${esc(oldName)}</span> &bull; Lớp: <span class="tag t-mcq">${esc(oldCls)}</span></div>
+      <div style="font-size:12px; color:var(--muted); margin-top:3px;">
+        Tìm thấy trên Firebase: <b>${matchingStus.length}</b> hồ sơ luyện tập &amp; <b>${matchingSubs.length}</b> bài nộp thi thử${opts.subId ? ` (đang mở bài <code>${esc(opts.subId)}</code>)` : ''}.
+      </div>
+    `;
+  }
+
+  const clsSel = document.getElementById('trNewClass');
+  const clsCust = document.getElementById('trNewClassCustom');
+  const knownClasses = new Set([...APP_CONFIG.classes, ...Object.keys(teacherCache.rosters || {}), oldCls]);
+  const sortedCls = [...knownClasses].map(c => normClassKey(c)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  if (clsSel) {
+    clsSel.innerHTML = sortedCls.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + `<option value="CUSTOM">Lớp khác...</option>`;
+    clsSel.value = sortedCls.includes(oldCls) ? oldCls : 'CUSTOM';
+  }
+  if (clsCust) {
+    clsCust.style.display = (clsSel?.value === 'CUSTOM') ? 'block' : 'none';
+    clsCust.value = oldCls;
+  }
+
+  const nmInp = document.getElementById('trNewName');
+  if (nmInp) nmInp.value = formatVietnameseName(oldName) || oldName;
+
+  const scopeWrap = document.getElementById('trScopeWrap');
+  const scopeSel = document.getElementById('trRenameScope');
+  if (scopeWrap && scopeSel) {
+    scopeWrap.style.display = opts.subId ? 'block' : 'none';
+    scopeSel.value = 'ALL';
+  }
+
+  populateTeacherRenameRosterPick();
+  document.getElementById('teacherRenameModal').classList.add('open');
+  if (nmInp) setTimeout(() => { nmInp.focus(); nmInp.select(); }, 80);
+}
+
+function getTeacherRenameTargetClass() {
+  const sel = document.getElementById('trNewClass')?.value || '';
+  if (sel === 'CUSTOM') return normClassKey(document.getElementById('trNewClassCustom')?.value || '');
+  return normClassKey(sel);
+}
+
+function onTeacherRenameClassChange() {
+  const sel = document.getElementById('trNewClass')?.value || '';
+  const cust = document.getElementById('trNewClassCustom');
+  if (cust) cust.style.display = (sel === 'CUSTOM') ? 'block' : 'none';
+  populateTeacherRenameRosterPick();
+}
+
+function populateTeacherRenameRosterPick() {
+  const pickSel = document.getElementById('trRosterQuickPick');
+  if (!pickSel) return;
+  const cls = getTeacherRenameTargetClass();
+  const names = getRosterNamesCI(cls);
+  if (!names.length) {
+    pickSel.innerHTML = `<option value="">(Lớp ${esc(cls || '?')} chưa nạp Sổ danh sách — gõ tay bên dưới)</option>`;
+    return;
+  }
+  const bestSug = _trRenameCtx ? findBestRosterSuggestion(_trRenameCtx.oldName, names) : '';
+  pickSel.innerHTML = `<option value="">-- Chọn từ Sổ lớp ${esc(cls)} (${names.length} HS) --</option>` +
+    names.map(nm => `<option value="${esc(nm)}">${esc(nm)}${nm === bestSug ? ' ⭐ (Gợi ý gần nhất)' : ''}</option>`).join('');
+  if (bestSug) {
+    pickSel.value = bestSug;
+  }
+}
+
+function onTeacherRenameRosterPick() {
+  const v = document.getElementById('trRosterQuickPick')?.value || '';
+  if (v) {
+    const nmInp = document.getElementById('trNewName');
+    if (nmInp) nmInp.value = v;
+  }
+}
+
+function mergeStudentProfilesSafe(existingTarget, incoming, newName, newCls) {
+  if (!existingTarget) {
+    const out = { ...incoming, name: newName, cls: newCls, updatedAt: new Date().toISOString() };
+    delete out.cKey; delete out.sKey;
+    return out;
+  }
+  const mergedMastery = { ...(existingTarget.lessonMastery || {}) };
+  Object.entries(incoming.lessonMastery || {}).forEach(([k, v]) => {
+    mergedMastery[k] = Math.max(Number(mergedMastery[k] || 0), Number(v || 0));
+  });
+  const out = {
+    ...existingTarget,
+    name: newName,
+    cls: newCls,
+    xp: Math.max(Number(existingTarget.xp || 0), Number(incoming.xp || 0)),
+    streak: Math.max(Number(existingTarget.streak || 1), Number(incoming.streak || 1)),
+    bestExam: Math.max(Number(existingTarget.bestExam || 0), Number(incoming.bestExam || 0)),
+    solvedCount: Math.max(Number(existingTarget.solvedCount || 0), Number(incoming.solvedCount || 0)),
+    lessonMastery: mergedMastery,
+    verifyCode: existingTarget.verifyCode || incoming.verifyCode || '',
+    updatedAt: new Date().toISOString()
+  };
+  delete out.cKey; delete out.sKey;
+  return out;
+}
+
+async function commitTeacherRenameStudent() {
+  if (!_trRenameCtx) return;
+  const newName = String(document.getElementById('trNewName')?.value || '').trim().replace(/\s+/g, ' ');
+  const newCls = getTeacherRenameTargetClass();
+  const scope = (_trRenameCtx.subId && document.getElementById('trRenameScope')?.value === 'SINGLE_SUB') ? 'SINGLE_SUB' : 'ALL';
+
+  if (!newName || newName.length < 2) {
+    toast('⚠️ Vui lòng nhập Họ và tên mới hợp lệ!');
+    return;
+  }
+  if (!newCls) {
+    toast('⚠️ Vui lòng chọn hoặc nhập Lớp mới hợp lệ!');
+    return;
+  }
+  if (newName === _trRenameCtx.oldName && newCls === _trRenameCtx.oldCls) {
+    toast('ℹ️ Tên và Lớp mới giống hệt dữ liệu cũ!');
+    return;
+  }
+
+  const btn = document.getElementById('btnTrCommit');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang cập nhật Firebase...'; }
+
+  const oldCls = _trRenameCtx.oldCls;
+  const oldNorm = normStudentName(_trRenameCtx.oldName);
+  const newCKey = slugKey(newCls).toUpperCase();
+  const newSKey = slugKey(newName);
+
+  try {
+    let movedSubsCnt = 0;
+
+    if (scope === 'ALL') {
+      const oldProfiles = (teacherCache.students || []).filter(s =>
+        normClassKey(s.cls || s.cKey) === oldCls && normStudentName(s.name) === oldNorm
+      );
+      if (oldProfiles.length) {
+        let targetExisting = await fbRequest(`students/${encodeURIComponent(newCKey)}/${encodeURIComponent(newSKey)}`, 'GET', null, true).catch(() => null);
+        for (const p of oldProfiles) {
+          targetExisting = mergeStudentProfilesSafe(targetExisting, p, newName, newCls);
+        }
+        await fbRequest(`students/${encodeURIComponent(newCKey)}/${encodeURIComponent(newSKey)}`, 'PUT', targetExisting, true);
+        for (const p of oldProfiles) {
+          if (p.cKey !== newCKey || p.sKey !== newSKey) {
+            await fbRequest(`students/${encodeURIComponent(p.cKey)}/${encodeURIComponent(p.sKey)}`, 'DELETE', null, true).catch(() => {});
+          }
+        }
+      }
+
+      const subsToUpdate = (teacherCache.submissions || []).filter(sb =>
+        normClassKey(sb.studentClass || sb.cKey) === oldCls && normStudentName(sb.studentName) === oldNorm
+      );
+      for (const sb of subsToUpdate) {
+        const oldCk = sb.cKey || slugKey(oldCls).toUpperCase();
+        const sid = sb.subId || sb.id;
+        if (!sid) continue;
+        if (oldCk === newCKey) {
+          await fbRequest(`submissions/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}/studentName`, 'PUT', newName, true);
+        } else {
+          const cleanSub = { ...sb, studentName: newName, studentClass: newCls };
+          delete cleanSub.cKey; delete cleanSub.subId; delete cleanSub._photosLoaded; delete cleanSub._annotatedMapCache;
+          await fbRequest(`submissions/${encodeURIComponent(newCKey)}/${encodeURIComponent(sid)}`, 'PUT', cleanSub, true);
+          const oldPhotos = await fbRequest(`essay_photos/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'GET', null, true).catch(() => null);
+          if (oldPhotos) {
+            await fbRequest(`essay_photos/${encodeURIComponent(newCKey)}/${encodeURIComponent(sid)}`, 'PUT', oldPhotos, true);
+            await fbRequest(`essay_photos/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'DELETE', null, true).catch(() => {});
+          }
+          await fbRequest(`submissions/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'DELETE', null, true);
+        }
+        movedSubsCnt++;
+      }
+    } else {
+      const sb = (teacherCache.submissions || []).find(x => x.cKey === _trRenameCtx.cKey && x.subId === _trRenameCtx.subId);
+      if (sb) {
+        const oldCk = sb.cKey;
+        const sid = sb.subId;
+        if (oldCk === newCKey) {
+          await fbRequest(`submissions/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}/studentName`, 'PUT', newName, true);
+        } else {
+          const cleanSub = { ...sb, studentName: newName, studentClass: newCls };
+          delete cleanSub.cKey; delete cleanSub.subId; delete cleanSub._photosLoaded; delete cleanSub._annotatedMapCache;
+          await fbRequest(`submissions/${encodeURIComponent(newCKey)}/${encodeURIComponent(sid)}`, 'PUT', cleanSub, true);
+          const oldPhotos = await fbRequest(`essay_photos/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'GET', null, true).catch(() => null);
+          if (oldPhotos) {
+            await fbRequest(`essay_photos/${encodeURIComponent(newCKey)}/${encodeURIComponent(sid)}`, 'PUT', oldPhotos, true);
+            await fbRequest(`essay_photos/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'DELETE', null, true).catch(() => {});
+          }
+          await fbRequest(`submissions/${encodeURIComponent(oldCk)}/${encodeURIComponent(sid)}`, 'DELETE', null, true);
+        }
+        movedSubsCnt = 1;
+      }
+    }
+
+    const reopenInfo = _trRenameCtx.reopenEssay && _trRenameCtx.subId ? { cKey: newCKey, subId: _trRenameCtx.subId } : null;
+    closeModal('teacherRenameModal');
+    toast(`✅ Đã sửa "${_trRenameCtx.oldName}" (${oldCls}) → "${newName}" (${newCls}) trên Firebase (${movedSubsCnt} bài nộp)!`);
+    await loadTeacherData();
+    if (reopenInfo) {
+      openTeacherEssayModal(reopenInfo.cKey, reopenInfo.subId);
+    }
+  } catch (e) {
+    toast('❌ Lỗi sửa tên học sinh trên Firebase: ' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Lưu & Cập nhật Firebase'; }
   }
 }
 
