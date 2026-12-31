@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vật Lí 10•Nguyễn Sương Quân•THPT số 2 Quang Trung</title>
+<title>Vật Lí 10 Master PRO v7 – Khảo thí Server Cấp 2, Tối ưu Băng thông &amp; Phòng Lab 3D</title>
 <script>
 window.MathJax = {
   tex: {
@@ -695,6 +695,63 @@ body.dark .ctt-dist-chip.is-key { color: #6EE7B7; }
 .ctt-dist-chip.is-trap { background: var(--danger-soft); border-color: var(--danger); color: #991B1B; }
 body.dark .ctt-dist-chip.is-trap { color: #FCA5A5; }
 
+/* === V7.5 PROMAX (C-NHẸ): ZERO-PII 4-DIGIT PIN ANTI-IMPERSONATION === */
+#studentPinModal { z-index: 3150; }
+#studentPinModal .modal-card { max-width: 440px; border: 2px solid var(--primary); text-align: center; }
+.pin-digit-input {
+  font-size: 28px !important; font-weight: 900; letter-spacing: 14px; text-align: center;
+  max-width: 220px; margin: 10px auto; padding: 10px 14px !important;
+  border: 2.5px solid var(--primary) !important; border-radius: 12px !important;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+.pin-bar-card {
+  background: linear-gradient(135deg, var(--indigo-soft) 0%, var(--surface-alt) 100%);
+  border: 1.5px solid var(--indigo); border-radius: 12px; padding: 11px 14px; margin-bottom: 13px;
+}
+.pin-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; font-family: monospace;
+  background: var(--indigo-soft); color: var(--indigo); border: 1px solid rgba(67,56,202,0.35);
+}
+
+/* === V7.6 PROMAX: VISUAL CLASS GRADEBOOK PDF & STYLED EXCEL STUDIO === */
+#gradebookPdfModal { z-index: 3050; }
+#gradebookPdfModal .modal-card { max-width: 1140px; }
+.gb-assign-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 7px;
+  max-height: 185px; overflow-y: auto; padding: 9px;
+  background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 10px;
+}
+.gb-assign-chk {
+  display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 12.2px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.gb-assign-chk:hover { border-color: var(--primary); background: var(--primary-soft); }
+.gb-assign-chk input[type="checkbox"] { width: auto; margin-top: 2px; accent-color: var(--primary); cursor: pointer; }
+.gb-preview-wrap {
+  max-height: 46vh; overflow: auto; border: 1.5px solid var(--border); border-radius: 11px;
+  background: var(--surface); margin-top: 10px;
+}
+.gb-tbl { width: 100%; border-collapse: collapse; font-size: 12.3px; }
+.gb-tbl th {
+  background: #004D40; color: #fff; padding: 7px 7px; text-align: center;
+  border: 1px solid rgba(255,255,255,0.22); position: sticky; top: 0; z-index: 2; font-size: 11.6px;
+}
+.gb-tbl th.gb-left, .gb-tbl td.gb-left { text-align: left; }
+.gb-tbl td { padding: 6px 7px; border: 1px solid var(--border); text-align: center; vertical-align: middle; }
+.gb-tbl tr:nth-child(even) td { background: var(--surface-alt); }
+.gb-sc-hi  { background: #D1FAE5 !important; color: #065F46; font-weight: 800; }
+.gb-sc-gd  { background: #E0F2FE !important; color: #0369A1; font-weight: 800; }
+.gb-sc-mid { background: #FEF3C7 !important; color: #92400E; font-weight: 800; }
+.gb-sc-low { background: #FEE2E2 !important; color: #991B1B; font-weight: 800; }
+.gb-sc-miss { background: rgba(220,38,38,0.08) !important; color: #B91C1C; font-size: 11.2px; font-weight: 700; }
+body.dark .gb-sc-hi  { background: #063829 !important; color: #6EE7B7; }
+body.dark .gb-sc-gd  { background: #0C2D48 !important; color: #7DD3FC; }
+body.dark .gb-sc-mid { background: #3B2809 !important; color: #FCD34D; }
+body.dark .gb-sc-low { background: #3D1216 !important; color: #FCA5A5; }
+body.dark .gb-sc-miss { background: rgba(248,113,113,0.12) !important; color: #FCA5A5; }
+
 </style>
 </head>
 <body>
@@ -1302,6 +1359,7 @@ body.dark .ctt-dist-chip.is-trap { color: #FCA5A5; }
         </div>
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" onclick="loadTeacherData()">🔄 Tải dữ liệu mới nhất</button>
+          <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal()">🖨️ In PDF Sổ điểm lớp</button>
           <button class="btn btn-emerald btn-sm" onclick="exportTeacherCSV()">📥 Xuất Excel (.CSV)</button>
           <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('teacher')">🖨️ In Báo cáo</button>
           <button class="btn btn-danger btn-sm" onclick="teacherSignOut()">🚪 Đăng xuất</button>
@@ -1609,8 +1667,28 @@ body.dark .ctt-dist-chip.is-trap { color: #FCA5A5; }
           </div>
         </details>
 
+        <!-- Zero-PII 4-Digit Student PIN Anti-Impersonation Control Bar -->
+        <div id="tRosterPinPanel" class="pin-bar-card" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <strong style="color:var(--indigo); font-size:13.5px;">🔐 Bảo mật Mã PIN 4 số chống thi hộ (Zero-PII SHA-256)</strong>
+              <div style="font-size:11.8px; color:var(--muted);">Mã PIN gốc chỉ lưu ở nhánh riêng của GV; Firebase công khai chỉ lưu mã băm 1 chiều <code>SHA-256</code>. Học sinh không thể xem mã đề hay thi hộ bạn khác!</div>
+            </div>
+            <span id="tRosterPinStatusTag" class="tag t-err">🔓 Đang TẮT</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-indigo btn-sm" id="tBtnTogglePinReq" onclick="toggleClassPinRequired()">🔒 Bật bắt buộc PIN khi Thi thử 45p</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="generateClassPins(false)">🎲 Cấp PIN cho HS chưa có</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tBtnRevealPins" onclick="toggleTeacherShowPins()">👁️ Hiện cột PIN</button>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="printClassPinSlips()">🖨️ In phiếu PIN cắt phát (A4)</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="exportClassPinsCSV()">📥 Xuất Excel PIN (.CSV)</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="generateClassPins(true)">🔄 Đổi mới toàn bộ PIN</button>
+          </div>
+        </div>
+
         <div class="btn-row" style="margin-bottom:10px; justify-content:space-between;">
           <div class="btn-row" id="tRosterActionBar">
+            <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal()">🖨️ In PDF Sổ điểm nhiều cột</button>
             <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('NOT_STARTED')">📋 Copy DS chưa vào (Zalo)</button>
             <button class="btn btn-amber btn-sm" onclick="copyRosterReminder('NO_EXAM')">📋 Copy DS chưa thi 45p (Zalo)</button>
             <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Điểm danh (.CSV)</button>
@@ -2045,6 +2123,7 @@ body.dark .ctt-dist-chip.is-trap { color: #FCA5A5; }
       <div id="teModalLiveTotal" style="font-size:15px; font-weight:900; color:var(--primary);"></div>
       <div class="btn-row">
         <button class="btn btn-ghost" onclick="closeModal('teacherEssayModal')">Đóng</button>
+        <button type="button" class="btn btn-indigo" onclick="printTeacherEssaySinglePDF()">🖨️ In PDF trả HS</button>
         <button class="btn btn-primary" onclick="saveTeacherEssayReview(false)">💾 Lưu &amp; Trả bài</button>
         <button class="btn btn-emerald" onclick="saveTeacherEssayReview(true)">💾 Lưu &amp; Chấm em kế tiếp ⏭️</button>
       </div>
@@ -2199,6 +2278,102 @@ body.dark .ctt-dist-chip.is-trap { color: #FCA5A5; }
     <div class="btn-row" style="justify-content:flex-end; margin-top:15px; border-top:1px solid var(--border); padding-top:11px;">
       <button type="button" class="btn btn-ghost" id="uiDialogCancelBtn" onclick="resolveUiDialog(false)">Hủy</button>
       <button type="button" class="btn btn-primary" id="uiDialogOkBtn" onclick="resolveUiDialog(true)">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 12: STUDENT 4-DIGIT PIN VERIFICATION (ZERO-PII ANTI-IMPERSONATION) -->
+<div class="modal-backdrop" id="studentPinModal" role="dialog" aria-modal="true" aria-labelledby="stuPinTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="stuPinTitle">🔐 Xác thực Mã PIN 4 số cá nhân</h3>
+      <button type="button" class="btn btn-ghost btn-sm" aria-label="Đóng" onclick="resolveStudentPinModal(false)">✕</button>
+    </div>
+    <div style="font-size:13.2px; color:var(--text);">
+      Lớp <b id="stuPinClsLbl" style="color:var(--primary);">10A1</b> đang bật chế độ chống thi hộ.<br>
+      Học sinh: <b id="stuPinNameLbl" style="color:var(--indigo);"></b>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-top:4px;">Nhập đúng <b>Mã PIN 4 chữ số</b> do Cô giáo cấp để mở đề thi của em:</div>
+    <input type="password" id="stuPinInput" class="pin-digit-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStudentPinModal();}">
+    <div id="stuPinErrBox" style="display:none; color:var(--danger); background:var(--danger-soft); border:1px solid var(--danger); border-radius:9px; padding:7px 10px; font-size:12.4px; font-weight:700; margin:6px 0;"></div>
+    <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.2px; color:var(--muted); cursor:pointer; margin:4px 0 10px;">
+      <input type="checkbox" id="stuPinRemember" style="width:auto;" checked> Ghi nhớ xác thực trên thiết bị cá nhân này (bỏ tick nếu dùng máy trường)
+    </label>
+    <div class="btn-row" style="justify-content:center; margin-top:6px; border-top:1px solid var(--border); padding-top:12px;">
+      <button type="button" class="btn btn-ghost" onclick="resolveStudentPinModal(false)">Hủy</button>
+      <button type="button" class="btn btn-primary" id="stuPinSubmitBtn" onclick="submitStudentPinModal()">🔓 Xác thực &amp; Vào thi</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 13: VISUAL CLASS GRADEBOOK PDF & STYLED EXCEL STUDIO -->
+<div class="modal-backdrop" id="gradebookPdfModal" role="dialog" aria-modal="true" aria-labelledby="gbModalTitle" onclick="if(event.target===this) closeModal('gradebookPdfModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="gbModalTitle">🖨️ In PDF Sổ Điểm Theo Lớp (Liệt kê từng cột điểm Bài GV giao)</h3>
+      <button type="button" class="btn btn-ghost btn-sm" aria-label="Đóng" onclick="closeModal('gradebookPdfModal')">✕ Đóng</button>
+    </div>
+
+    <div class="g4" style="margin-bottom:10px;">
+      <div>
+        <label class="lbl">1. Chọn lớp cần in sổ điểm</label>
+        <select id="gbClassSelect" onchange="onGradebookClassChange()"></select>
+      </div>
+      <div>
+        <label class="lbl">2. Quy tắc lấy điểm (khi làm nhiều lượt)</label>
+        <select id="gbScoreRule" onchange="renderGradebookPreview()">
+          <option value="BEST" selected>⭐ Điểm cao nhất</option>
+          <option value="LATEST">🕒 Điểm lần nộp gần nhất</option>
+          <option value="FIRST">1️⃣ Điểm lần nộp đầu tiên</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">3. Cách tính cột Điểm TB (ĐTB)</label>
+        <select id="gbAvgRule" onchange="renderGradebookPreview()">
+          <option value="SUBMITTED" selected>Chia theo số bài HS đã nộp</option>
+          <option value="ALL_ZERO">Chia tổng số bài giao (chưa nộp = 0đ)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">4. Khổ giấy in PDF (A4)</label>
+        <select id="gbPaperOrient">
+          <option value="AUTO" selected>✨ Tự động (≥4 cột → Khổ ngang)</option>
+          <option value="LANDSCAPE">↔️ Khổ ngang (A4 Landscape)</option>
+          <option value="PORTRAIT">↕️ Khổ dọc (A4 Portrait)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+        <label class="lbl" style="margin:0; color:var(--primary); font-size:12.4px;">5. Chọn các cột điểm Bài / Đề GV giao đưa vào bảng PDF:</label>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11.5px;" onclick="selectGradebookColumns('FOR_CLASS')">🎯 Đề giao cho lớp này</button>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11.5px;" onclick="selectGradebookColumns('ALL_ASSIGN')">📤 Tất cả đề GV giao</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 8px; font-size:11.5px;" onclick="selectGradebookColumns('ALL')">☑️ Chọn tất cả</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 8px; font-size:11.5px;" onclick="selectGradebookColumns('NONE')">🧹 Bỏ chọn</button>
+        </div>
+      </div>
+      <div id="gbColumnsChecklist" class="gb-assign-list"></div>
+    </div>
+
+    <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:var(--primary-soft); border:1px solid var(--primary); border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:12.3px; font-weight:700;">
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptColor" style="width:auto;" checked onchange="renderGradebookPreview()"> 🎨 Tô màu mức điểm &amp; ô Chưa nộp</label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptAvg" style="width:auto;" checked onchange="renderGradebookPreview()"> 📊 Hiện cột Đã nộp &amp; ĐTB</label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptNote" style="width:auto;" checked onchange="renderGradebookPreview()"> 🏷️ Hiện ghi chú (Muộn / Chờ chấm TL)</label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="gbOptSummary" style="width:auto;" checked onchange="renderGradebookPreview()"> 📈 Hiện thống kê cuối trang &amp; chữ ký GV</label>
+    </div>
+
+    <div id="gbPreviewMeta" style="font-size:12.4px; color:var(--muted); font-weight:700;"></div>
+    <div id="gbPreviewWrap" class="gb-preview-wrap"></div>
+
+    <div class="btn-row" style="justify-content:space-between; margin-top:13px; border-top:1.5px solid var(--border); padding-top:12px;">
+      <span style="font-size:12px; color:var(--muted);">💡 Khi hộp thoại in mở ra, chọn đích <b>"Lưu dưới dạng PDF (Save as PDF)"</b> và bật <b>"Đồ họa nền (Background graphics)"</b> để giữ trọn màu sắc trực quan!</span>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('gradebookPdfModal')">Đóng</button>
+        <button type="button" class="btn btn-emerald" onclick="exportGradebookStyledExcel()">📊 Tải Excel Định dạng Đẹp (.XLS)</button>
+        <button type="button" class="btn btn-primary" onclick="printGradebookPDF()">🖨️ In / Lưu thành PDF (A4)</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3202,6 +3377,11 @@ document.addEventListener('keydown', (e) => {
   if (dlg && dlg.classList.contains('open')) {
     if (e.key === 'Escape') { e.preventDefault(); resolveUiDialog(false); return; }
     if (e.key === 'Enter' && _uiDialogMode === 'prompt') { e.preventDefault(); resolveUiDialog(true); return; }
+    return;
+  }
+  const pinMod = document.getElementById('studentPinModal');
+  if (pinMod && pinMod.classList.contains('open')) {
+    if (e.key === 'Escape') { e.preventDefault(); resolveStudentPinModal(false); return; }
     return;
   }
   if (e.key === 'Escape') {
@@ -5238,8 +5418,12 @@ async function launchExam(title, qsets, totalSecs = 2700, assignId = '', extraMe
       return;
     }
   }
+  const pinGate = await ensureStudentPinVerified(stu.cls || '10A1', nm);
+  if (!pinGate.ok) return;
+
   const state = {
     title, assignId,
+    pinVerified: !!pinGate.pinVerified,
     examCode: extraMeta?.examCode || '',
     matrixId: extraMeta?.matrixId || '',
     tfMode: extraMeta?.tfMode || document.getElementById('examTfMode')?.value || 'cv7991',
@@ -5784,6 +5968,7 @@ function buildSubmissionPayloadFromEntry(entry) {
       elapsedSecServer: entry.elapsedSecServer || null,
       serverVerified: !!entry.serverVerified,
       serverReceipt: entry.serverReceipt || '',
+      pinVerified: !!entry.pinVerified,
       tabSwitches: entry.tabSwitches, awaySeconds: entry.awaySeconds || 0,
       essayPhaseLocked: !!entry.essayPhaseLocked,
       essayPhaseLockedAt: entry.essayPhaseLockedAt || '',
@@ -5953,6 +6138,7 @@ async function submitActiveExam(isAutoTimer = false) {
     elapsedSecServer: serverResult?.elapsedSecServer || null,
     serverVerified: !!serverResult?.serverVerified,
     serverReceipt: serverResult?.serverReceipt || '',
+    pinVerified: !!activeExam.pinVerified,
     tabSwitches: activeExam.tabSwitches || 0, awaySeconds: activeExam.awaySeconds || 0,
     essayPhaseLocked: !!activeExam.essayPhaseLocked,
     essayPhaseLockedAt: activeExam.essayPhaseLockedAt || '',
@@ -8220,9 +8406,10 @@ function renderTeacherAssignments() {
       </div>
       <div style="font-size:11.5px; color:var(--muted); margin:4px 0;">Hạn: ${a.due||'Không giới hạn'} &bull; Mã: <code>${esc(a.id)}</code> &bull; <b style="color:var(--emerald);">✅ ${subCnt} HS đã nộp</b></div>
       <div class="btn-row">
-        <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${esc(a.id)}','${safeCls}')">📋 Điểm danh nộp bài</button>
-        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(link)}')">🔗 Copy Link Zalo</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteAssignment('${esc(a.id)}')">🗑️ Xóa</button>
+        <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">📋 Điểm danh nộp bài</button>
+        <button class="btn btn-indigo btn-sm" onclick="printAssignmentFeedbackPDF('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">🖨️ In PDF kèm nhận xét</button>
+        <button class="btn btn-primary btn-sm" onclick="copyText('${escJsAttr(link)}')">🔗 Copy Link Zalo</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAssignment('${escJsAttr(a.id)}')">🗑️ Xóa</button>
       </div>
     </div>`;
   }).join('');
@@ -8974,6 +9161,8 @@ function renderGradeWideRosterMatrix(targetVal, isAssignMode, kw) {
   const metaBox = document.getElementById('tRosterAssignMeta');
   const det = document.getElementById('tRosterEditorDetails');
   if (det) det.open = false;
+  const pinPanel = document.getElementById('tRosterPinPanel');
+  if (pinPanel) pinPanel.style.display = 'none';
   document.getElementById('tRosterUnmatchedBox').style.display = 'none';
 
   const rows = classes.map(c => {
@@ -9025,10 +9214,11 @@ function renderGradeWideRosterMatrix(targetVal, isAssignMode, kw) {
 
   if (actionBar) {
     actionBar.innerHTML = `
+      ${isAssignMode ? `<button class="btn btn-primary btn-sm" style="background:#00695C;" onclick="printTargetFeedbackPDF('${escJsAttr(targetVal)}','ALL_CLASSES')">🖨️ In PDF kèm nhận xét (Toàn khối)</button>` : ''}
+      <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal()">🖨️ In PDF Sổ điểm theo lớp</button>
       <button class="btn btn-primary btn-sm" onclick="copyRosterReminder('GRADE_SUMMARY')">📋 Copy Báo cáo Toàn Khối (Zalo)</button>
       <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('GRADE_MISSING')">📋 Copy DS CHƯA NỘP Toàn Khối (Zalo)</button>
       <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Toàn Khối (.CSV)</button>
-      <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('teacher')">🖨️ In bảng Toàn Khối</button>
     `;
   }
 
@@ -9110,29 +9300,225 @@ function importRosterFile(ev) {
   };
   reader.readAsText(file, 'UTF-8');
 }
+const PIN_SAVED_KEY = 'vl10_saved_pin_hashes_v1';
+const PIN_ATTEMPT_KEY = 'vl10_pin_attempts_v1';
+const _verifiedPinSession = {};
+let _teacherShowPins = false;
+
 function rosterNameHash(cls, name) {
   return sha256Hex(`VL10_QT2_2026|${String(cls || '').trim().toUpperCase()}|${normStudentName(name)}`).slice(0, 16);
 }
-function buildZeroPiiVerifyPayload(cls, names) {
+function rosterPinHash(cls, name, pin) {
+  const c = String(cls || '').trim().toUpperCase();
+  const n = normStudentName(name);
+  const p = String(pin || '').replace(/\D/g, '').slice(0, 4);
+  if (!c || !n || p.length !== 4) return '';
+  let h = sha256Hex(`VL10_PIN_2026|${c}|${n}|${p}`);
+  for (let i = 0; i < 120; i++) h = sha256Hex(`${h}|QT2|${i}`);
+  return h.slice(0, 20);
+}
+function generateSafe4DigitPin() {
+  const weak = new Set(['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','2345','3456','4567','5678','6789','4321','5432','6543','7654','8765','9876','2025','2026','2027','1010','2020']);
+  for (let k = 0; k < 50; k++) {
+    let val = 0;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      val = 1000 + (buf[0] % 9000);
+    } else {
+      val = 1000 + Math.floor(Math.random() * 9000);
+    }
+    const s = String(val);
+    if (!weak.has(s) && !/^(\d)\1{2}/.test(s)) return s;
+  }
+  return String(1000 + Math.floor(Math.random() * 9000));
+}
+function buildZeroPiiVerifyPayload(cls, names, pinOpts = null) {
   const hashes = {};
-  (names || []).forEach((nm, idx) => { const h = rosterNameHash(cls, nm); if (h) hashes[h] = idx + 1; });
-  return { cls, count: (names || []).length, hashes, updatedAt: new Date().toISOString() };
+  const pinHashes = {};
+  const pins = (pinOpts && pinOpts.pins && typeof pinOpts.pins === 'object') ? pinOpts.pins : {};
+  const pinRequired = !!(pinOpts && pinOpts.pinRequired);
+  (names || []).forEach((nm, idx) => {
+    const h = rosterNameHash(cls, nm);
+    if (!h) return;
+    hashes[h] = idx + 1;
+    const rawPin = pins[normStudentName(nm)];
+    if (rawPin && /^\d{4}$/.test(String(rawPin))) {
+      const ph = rosterPinHash(cls, nm, rawPin);
+      if (ph) pinHashes[h] = ph;
+    }
+  });
+  return {
+    cls,
+    count: (names || []).length,
+    hashes,
+    pinRequired: pinRequired && Object.keys(pinHashes).length > 0,
+    pinHashes: Object.keys(pinHashes).length ? pinHashes : null,
+    updatedAt: new Date().toISOString()
+  };
 }
 const rosterVerifyCache = {};
+const rosterVerifyFetchedAt = {};
 let verifyDebounceTimer = null;
 function scheduleStudentNameVerify() {
   clearTimeout(verifyDebounceTimer);
   verifyDebounceTimer = setTimeout(() => verifyStudentNameZeroPII(false), 320);
 }
-async function fetchClassVerifyIndex(cls) {
+async function fetchClassVerifyIndex(cls, forceFresh = false) {
   const c = String(cls || '').trim().toUpperCase();
   if (!c) return null;
-  if (rosterVerifyCache[c] !== undefined) return rosterVerifyCache[c];
+  const age = Date.now() - (rosterVerifyFetchedAt[c] || 0);
+  if (!forceFresh && rosterVerifyCache[c] !== undefined && age < 90000) return rosterVerifyCache[c];
   try {
     const data = await fbRequest(`roster_verify/${encodeURIComponent(c)}`, 'GET', null, false);
     rosterVerifyCache[c] = (data && data.hashes) ? data : null;
-  } catch { rosterVerifyCache[c] = null; }
+    rosterVerifyFetchedAt[c] = Date.now();
+  } catch {
+    if (rosterVerifyCache[c] === undefined) rosterVerifyCache[c] = null;
+  }
   return rosterVerifyCache[c];
+}
+
+function getSavedPinHashes() {
+  try { return JSON.parse(localStorage.getItem(PIN_SAVED_KEY) || '{}') || {}; } catch { return {}; }
+}
+function saveVerifiedPinHash(cacheKey, pinHash) {
+  try {
+    const map = getSavedPinHashes();
+    map[cacheKey] = pinHash;
+    localStorage.setItem(PIN_SAVED_KEY, JSON.stringify(map));
+  } catch {}
+}
+function isStudentPinAlreadyVerified(cls, rawName, idxObj = null) {
+  const c = String(cls || '').trim().toUpperCase();
+  const idx = idxObj || rosterVerifyCache[c];
+  if (!idx || !idx.pinRequired || !idx.pinHashes) return true;
+  const nh = rosterNameHash(c, rawName);
+  const expected = idx.pinHashes[nh];
+  if (!expected) return false;
+  const ck = `${c}|${nh}`;
+  if (_verifiedPinSession[ck] === expected) return true;
+  const saved = getSavedPinHashes();
+  if (saved[ck] === expected) {
+    _verifiedPinSession[ck] = expected;
+    return true;
+  }
+  return false;
+}
+
+let _stuPinModalCtx = null;
+function openStudentPinModal(cls, rawName, expectedHash) {
+  const modal = document.getElementById('studentPinModal');
+  if (!modal) return Promise.resolve(false);
+  const c = String(cls || '').trim().toUpperCase();
+  const nh = rosterNameHash(c, rawName);
+  const ck = `${c}|${nh}`;
+  document.getElementById('stuPinClsLbl').textContent = c;
+  document.getElementById('stuPinNameLbl').textContent = formatVietnameseName(rawName);
+  const inp = document.getElementById('stuPinInput');
+  const errBox = document.getElementById('stuPinErrBox');
+  inp.value = '';
+  errBox.style.display = 'none';
+  modal.classList.add('open');
+  setTimeout(() => inp.focus(), 50);
+  return new Promise((resolve) => {
+    _stuPinModalCtx = { cls: c, rawName, nh, ck, expectedHash, resolve };
+  });
+}
+function resolveStudentPinModal(ok) {
+  const modal = document.getElementById('studentPinModal');
+  if (modal) modal.classList.remove('open');
+  const ctx = _stuPinModalCtx;
+  _stuPinModalCtx = null;
+  if (ctx && ctx.resolve) ctx.resolve(!!ok);
+}
+function getPinAttemptState(ck) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PIN_ATTEMPT_KEY) || '{}') || {};
+    return all[ck] || { fails: 0, lockUntil: 0 };
+  } catch { return { fails: 0, lockUntil: 0 }; }
+}
+function setPinAttemptState(ck, state) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PIN_ATTEMPT_KEY) || '{}') || {};
+    all[ck] = state;
+    localStorage.setItem(PIN_ATTEMPT_KEY, JSON.stringify(all));
+  } catch {}
+}
+function submitStudentPinModal() {
+  if (!_stuPinModalCtx) return;
+  const { cls, rawName, ck, expectedHash } = _stuPinModalCtx;
+  const inp = document.getElementById('stuPinInput');
+  const errBox = document.getElementById('stuPinErrBox');
+  const showErr = (m) => { errBox.textContent = m; errBox.style.display = 'block'; };
+
+  const att = getPinAttemptState(ck);
+  const now = Date.now();
+  if (att.lockUntil && now < att.lockUntil) {
+    const waitSec = Math.ceil((att.lockUntil - now) / 1000);
+    showErr(`⏳ Em nhập sai quá 5 lần. Vui lòng chờ ${waitSec} giây rồi thử lại!`);
+    return;
+  }
+
+  const pin = String(inp.value || '').replace(/\D/g, '');
+  if (pin.length !== 4) {
+    showErr('⚠️ Vui lòng nhập đủ 4 chữ số của Mã PIN cá nhân!');
+    inp.focus();
+    return;
+  }
+  const hashed = rosterPinHash(cls, rawName, pin);
+  if (hashed === expectedHash) {
+    setPinAttemptState(ck, { fails: 0, lockUntil: 0 });
+    _verifiedPinSession[ck] = expectedHash;
+    if (document.getElementById('stuPinRemember')?.checked) {
+      saveVerifiedPinHash(ck, expectedHash);
+    }
+    resolveStudentPinModal(true);
+    toast(`🔓 Đã xác thực Mã PIN thành công cho ${formatVietnameseName(rawName)}!`);
+    renderPublicMatrixExamsLobby();
+    verifyStudentNameZeroPII(false);
+    return;
+  }
+
+  const nextFails = (att.fails || 0) + 1;
+  if (nextFails >= 5) {
+    setPinAttemptState(ck, { fails: 0, lockUntil: now + 60000 });
+    showErr('🔒 Nhập sai 5 lần liên tiếp! Hệ thống tạm khóa xác thực 60 giây để chống dò mã.');
+  } else {
+    setPinAttemptState(ck, { fails: nextFails, lockUntil: 0 });
+    showErr(`❌ Mã PIN không đúng! (Còn ${5 - nextFails} lần thử trước khi tạm khóa 60s)`);
+  }
+  inp.value = '';
+  inp.focus();
+}
+
+async function ensureStudentPinVerified(cls, rawName) {
+  const c = String(cls || '').trim().toUpperCase();
+  const idxObj = await fetchClassVerifyIndex(c, true);
+  if (!idxObj || !idxObj.pinRequired || !idxObj.pinHashes) {
+    return { ok: true, required: false, pinVerified: false };
+  }
+  const nh = rosterNameHash(c, rawName);
+  const expected = idxObj.pinHashes[nh];
+  if (!expected) {
+    await uiConfirm(
+      `🔒 Lớp ${c} đang bật chế độ Thi có Mã PIN 4 số chống thi hộ!\n\n` +
+      `Tên "${formatVietnameseName(rawName)}" chưa khớp với học sinh nào đã được cấp PIN trong Sổ lớp ${c}.\n\n` +
+      `• Em hãy kiểm tra lại Họ + Tên đệm + Tên và chọn đúng Lớp ở Trang chủ.\n` +
+      `• Nếu em mới chuyển lớp, hãy báo Cô giáo bổ sung vào sổ và cấp mã PIN nhé!`,
+      { title: '🔒 Chưa tìm thấy Mã PIN của em', okText: 'Về Trang chủ kiểm tra', cancelText: 'Đóng' }
+    );
+    stu.profileLocked = false;
+    goTab('home');
+    applyProfileLockUI();
+    document.getElementById('stuNameInput')?.focus();
+    return { ok: false, required: true, pinVerified: false };
+  }
+  if (isStudentPinAlreadyVerified(c, rawName, idxObj)) {
+    return { ok: true, required: true, pinVerified: true };
+  }
+  const ok = await openStudentPinModal(c, rawName, expected);
+  return { ok, required: true, pinVerified: !!ok };
 }
 async function verifyStudentNameZeroPII(autoLockOnMatch = false) {
   const badge = document.getElementById('stuVerifyBadge');
@@ -9158,7 +9544,10 @@ async function verifyStudentNameZeroPII(autoLockOnMatch = false) {
     stu.verifiedStt = stt;
     const isAsciiOnly = /^[A-Za-z\s]+$/.test(rawName);
     badge.style.display = 'block'; badge.style.background = 'rgba(209,250,229,0.96)'; badge.style.color = '#065F46'; badge.style.border = '1px solid #34D399';
-    badge.textContent = `🛡️ Đã khớp Sổ lớp ${cls} (STT #${String(stt).padStart(2,'0')} • Kiểm chứng ẩn danh SHA-256)` +
+    const pinNote = idxObj.pinRequired
+      ? (isStudentPinAlreadyVerified(cls, rawName, idxObj) ? ' • 🔐 Đã xác thực PIN' : ' • 🔐 Yêu cầu PIN 4 số khi Thi thử')
+      : '';
+    badge.textContent = `🛡️ Đã khớp Sổ lớp ${cls} (STT #${String(stt).padStart(2,'0')}${pinNote})` +
       (isAsciiOnly ? ' — Gợi ý: em gõ thêm dấu tiếng Việt để Giấy chứng nhận đẹp hơn!' : '');
     if (autoLockOnMatch && !stu.profileLocked && !isAsciiOnly) { stu.profileLocked = true; applyProfileLockUI(); }
     saveStu(false); return { state: 'MATCH', stt };
@@ -9209,20 +9598,47 @@ async function repairStudentTypoToRoster(cls, wrongName, targetRosterName) {
     await loadTeacherData();
   } catch (e) { toast('❌ Lỗi chuẩn hóa trên Firebase: ' + e.message); }
 }
-async function saveClassRoster(overrideNames = null) {
+async function saveClassRoster(overrideNames = null, overridePinOpts = null) {
   const cls = getActiveRosterClass();
-  if (!cls) { toast('⚠️ Vui lòng nhập tên lớp trước khi lưu!'); return; }
+  if (!cls || cls === 'ALL_CLASSES') { toast('⚠️ Vui lòng chọn một lớp cụ thể trước khi lưu!'); return; }
   const names = overrideNames || parseRosterNames(document.getElementById('tRosterInput').value);
   if (!names.length) { toast('⚠️ Danh sách học sinh đang trống!'); return; }
-  const payload = { cls, names, updatedAt: new Date().toISOString() };
-  const verifyPayload = buildZeroPiiVerifyPayload(cls, names);
+  const prevObj = teacherCache.rosters?.[cls] || {};
+  const prevPins = (overridePinOpts && overridePinOpts.pins) ? overridePinOpts.pins : (prevObj.pins || {});
+  const pinRequired = (overridePinOpts && typeof overridePinOpts.pinRequired === 'boolean') ? overridePinOpts.pinRequired : !!prevObj.pinRequired;
+
+  const hadAnyPins = Object.keys(prevPins).length > 0 || pinRequired;
+  const nextPins = {};
+  names.forEach(nm => {
+    const k = normStudentName(nm);
+    if (!k) return;
+    if (prevPins[k] && /^\d{4}$/.test(String(prevPins[k]))) nextPins[k] = String(prevPins[k]);
+    else if (hadAnyPins) nextPins[k] = generateSafe4DigitPin();
+  });
+
+  const payload = {
+    cls,
+    names,
+    pins: Object.keys(nextPins).length ? nextPins : null,
+    pinRequired: pinRequired && Object.keys(nextPins).length > 0,
+    updatedAt: new Date().toISOString()
+  };
+  const verifyPayload = buildZeroPiiVerifyPayload(cls, names, { pins: nextPins, pinRequired: payload.pinRequired });
   if (!teacherCache.rosters) teacherCache.rosters = {};
-  teacherCache.rosters[cls] = payload; rosterVerifyCache[cls] = verifyPayload;
+  teacherCache.rosters[cls] = payload;
+  rosterVerifyCache[cls] = verifyPayload;
+  rosterVerifyFetchedAt[cls] = Date.now();
   saveLocalRosters(teacherCache.rosters);
+
   let rosterOk = false, verifyOk = false;
   try { await fbRequest(`rosters/${encodeURIComponent(cls)}`, 'PUT', payload, true); rosterOk = true; } catch {}
   try { await fbRequest(`roster_verify/${encodeURIComponent(cls)}`, 'PUT', verifyPayload, true); verifyOk = true; } catch {}
-  if (rosterOk && verifyOk) { teacherCache.rosters[cls]._synced = 'cloud'; toast(`🛡️ Đã lưu ${names.length} HS lớp ${cls} & bật Kiểm chứng ẩn danh SHA-256!`); }
+  if (rosterOk && verifyOk) {
+    teacherCache.rosters[cls]._synced = 'cloud';
+    toast(payload.pinRequired
+      ? `🔐 Đã lưu ${names.length} HS lớp ${cls} & đồng bộ mã băm PIN 4 số chống thi hộ!`
+      : `🛡️ Đã lưu ${names.length} HS lớp ${cls} & bật Kiểm chứng ẩn danh SHA-256!`);
+  }
   else if (rosterOk) { teacherCache.rosters[cls]._synced = 'cloud_no_hash'; toast(`☁️ Đã lưu DS lớp ${cls}. Hãy Publish Rules v3 để bật kiểm chứng SHA-256!`); }
   else { teacherCache.rosters[cls]._synced = 'local'; toast(`💾 Đã lưu ${names.length} HS lớp ${cls} cục bộ. Publish Rules v3 để lên Cloud!`); }
   populateRosterClassSelect();
@@ -9231,6 +9647,138 @@ async function saveClassRoster(overrideNames = null) {
   const det = document.getElementById('tRosterEditorDetails'); if (det) det.open = false;
   renderTeacherRoster();
 }
+
+function toggleTeacherShowPins() {
+  _teacherShowPins = !_teacherShowPins;
+  renderTeacherRoster();
+}
+
+async function generateClassPins(overwriteAll = false) {
+  const cls = getActiveRosterClass();
+  const obj = teacherCache.rosters?.[cls];
+  if (!cls || cls === 'ALL_CLASSES' || !obj?.names?.length) {
+    toast('⚠️ Lớp này chưa có danh sách học sinh. Hãy dán & lưu danh sách lớp trước!');
+    return;
+  }
+  if (overwriteAll) {
+    const ok = await uiConfirm(
+      `Đổi mới toàn bộ Mã PIN 4 số cho ${obj.names.length} học sinh lớp ${cls}?\n\n(Các mã PIN cũ các em đã lưu sẽ tự động hết hiệu lực ngay lập tức!)`,
+      { title: '🔄 Đổi mới toàn bộ Mã PIN lớp', danger: true, okText: 'Đổi mới toàn bộ' }
+    );
+    if (!ok) return;
+  }
+  const pins = overwriteAll ? {} : { ...(obj.pins || {}) };
+  let added = 0;
+  obj.names.forEach(nm => {
+    const k = normStudentName(nm);
+    if (!k) return;
+    if (overwriteAll || !pins[k] || !/^\d{4}$/.test(String(pins[k]))) {
+      pins[k] = generateSafe4DigitPin();
+      added++;
+    }
+  });
+  if (!overwriteAll && added === 0) {
+    toast(`✅ 100% học sinh lớp ${cls} đã có Mã PIN 4 số rồi! Cô có thể bấm "🖨️ In phiếu PIN" để phát cho lớp.`);
+    return;
+  }
+  await saveClassRoster(obj.names, { pins, pinRequired: !!obj.pinRequired });
+}
+
+async function toggleClassPinRequired() {
+  const cls = getActiveRosterClass();
+  const obj = teacherCache.rosters?.[cls];
+  if (!cls || cls === 'ALL_CLASSES' || !obj?.names?.length) {
+    toast('⚠️ Hãy lưu danh sách học sinh lớp này trước khi bật khóa PIN!');
+    return;
+  }
+  const nextReq = !obj.pinRequired;
+  const pins = { ...(obj.pins || {}) };
+  if (nextReq) {
+    obj.names.forEach(nm => {
+      const k = normStudentName(nm);
+      if (k && (!pins[k] || !/^\d{4}$/.test(String(pins[k])))) pins[k] = generateSafe4DigitPin();
+    });
+  }
+  await saveClassRoster(obj.names, { pins, pinRequired: nextReq });
+}
+
+async function regenerateSingleStudentPin(idx) {
+  const cls = getActiveRosterClass();
+  const obj = teacherCache.rosters?.[cls];
+  const nm = obj?.names?.[idx];
+  if (!nm) return;
+  const ok = await uiConfirm(
+    `Cấp lại Mã PIN 4 số mới cho học sinh:\n• ${nm} (Lớp ${cls})\n\nMã PIN cũ của em này sẽ hết hiệu lực ngay lập tức.`,
+    { title: '🔄 Cấp lại Mã PIN cá nhân', okText: 'Cấp PIN mới' }
+  );
+  if (!ok) return;
+  const pins = { ...(obj.pins || {}) };
+  const newPin = generateSafe4DigitPin();
+  pins[normStudentName(nm)] = newPin;
+  _teacherShowPins = true;
+  await saveClassRoster(obj.names, { pins, pinRequired: !!obj.pinRequired });
+  toast(`🔐 Mã PIN mới của ${nm}: ${newPin}`);
+}
+
+function exportClassPinsCSV() {
+  const cls = getActiveRosterClass();
+  const obj = teacherCache.rosters?.[cls];
+  if (!obj?.names?.length) { toast('⚠️ Lớp này chưa có danh sách học sinh!'); return; }
+  const pins = obj.pins || {};
+  const lines = [['STT','Ho va ten','Lop','Ma PIN 4 so (Bao mat GV)','Trang thai khoa PIN'].join(',')];
+  obj.names.forEach((nm, idx) => {
+    const p = pins[normStudentName(nm)] || '';
+    lines.push([idx + 1, `"${nm.replace(/"/g,'""')}"`, `"${cls}"`, p ? `="${p}"` : '', obj.pinRequired ? 'Dang BAT' : 'Dang TAT'].join(','));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `Ma_PIN_Thi_Lop_${cls}_${todayStr()}.csv`;
+  a.click();
+  toast(`📥 Đã xuất bảng Mã PIN 4 số lớp ${cls} (.CSV)!`);
+}
+
+function printClassPinSlips() {
+  const cls = getActiveRosterClass();
+  const obj = teacherCache.rosters?.[cls];
+  if (!obj?.names?.length) { toast('⚠️ Lớp này chưa có danh sách học sinh!'); return; }
+  const pins = obj.pins || {};
+  const hasAny = obj.names.some(nm => pins[normStudentName(nm)]);
+  if (!hasAny) { toast('⚠️ Lớp này chưa cấp Mã PIN! Cô bấm "🎲 Cấp PIN cho HS chưa có" trước nhé.'); return; }
+
+  const cards = obj.names.map((nm, idx) => {
+    const p = pins[normStudentName(nm)] || '----';
+    return `<div class="slip">
+      <div class="sh">PHIẾU MÃ PIN THI VẬT LÍ 10 • LỚP ${esc(cls)}</div>
+      <div class="sn">${String(idx + 1).padStart(2,'0')}. ${esc(nm)}</div>
+      <div class="sp">MÃ PIN: <span>${esc(p)}</span></div>
+      <div class="sf">⚠️ Bảo mật mã PIN cá nhân – Không chia sẻ để chống thi hộ • THPT số 2 Quang Trung</div>
+    </div>`;
+  }).join('');
+
+  const w = window.open('', '_blank', 'width=940,height=720');
+  if (!w) { toast('⚠️ Trình duyệt chặn cửa sổ in! Cô hãy cho phép Pop-up rồi bấm lại.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Phiếu Mã PIN Lớp ${esc(cls)}</title>
+    <style>
+      @page { size: A4 portrait; margin: 9mm; }
+      body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; color: #0F172A; }
+      .top-bar { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#E0F2F1; border:1px solid #004D40; border-radius:8px; margin-bottom:10px; }
+      .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .slip { border: 1.5px dashed #004D40; border-radius: 7px; padding: 7px 8px; break-inside: avoid; page-break-inside: avoid; }
+      .sh { font-size: 9.5px; font-weight: 800; color: #004D40; text-transform: uppercase; letter-spacing: 0.3px; }
+      .sn { font-size: 12px; font-weight: 800; margin: 3px 0 4px; color: #1E293B; }
+      .sp { font-size: 11px; font-weight: 700; color: #334155; background: #FEF3C7; border: 1px solid #D97706; border-radius: 5px; padding: 3px 6px; text-align: center; }
+      .sp span { font-family: 'Consolas', monospace; font-size: 17px; font-weight: 900; letter-spacing: 4px; color: #B91C1C; }
+      .sf { font-size: 8.5px; color: #64748B; margin-top: 4px; line-height: 1.25; }
+      @media print { .top-bar { display: none !important; } }
+    </style></head><body>
+    <div class="top-bar">
+      <b>🖨️ PHIẾU CẮT PHÁT MÃ PIN 4 SỐ – LỚP ${esc(cls)} (${obj.names.length} HS)</b>
+      <button onclick="window.print()" style="background:#004D40; color:#fff; border:none; padding:6px 14px; border-radius:7px; font-weight:700; cursor:pointer;">🖨️ In ngay A4</button>
+    </div>
+    <div class="grid">${cards}</div>
+  </body></html>`);
+  w.document.close();
+}
 async function syncAllRosterVerifyIndexes() {
   const entries = Object.entries(teacherCache.rosters || {});
   if (!entries.length) { toast('⚠️ Chưa có danh sách lớp nào!'); return; }
@@ -9238,7 +9786,7 @@ async function syncAllRosterVerifyIndexes() {
   for (const [cls, obj] of entries) {
     if (!obj?.names?.length) continue;
     try {
-      const vp = buildZeroPiiVerifyPayload(cls, obj.names);
+      const vp = buildZeroPiiVerifyPayload(cls, obj.names, { pins: obj.pins || {}, pinRequired: !!obj.pinRequired });
       await fbRequest(`roster_verify/${encodeURIComponent(cls)}`, 'PUT', vp, true);
       rosterVerifyCache[cls] = vp; obj._synced = 'cloud'; okCnt++;
     } catch {}
@@ -9579,10 +10127,43 @@ function renderTeacherRoster() {
   const actionBar = document.getElementById('tRosterActionBar');
   const metaBox = document.getElementById('tRosterAssignMeta');
 
+  // Update Teacher PIN Control Panel for active single class
+  const _curRosObj = teacherCache.rosters?.[cls];
+  const _curPinsMap = _curRosObj?.pins || {};
+  const _pinPanel = document.getElementById('tRosterPinPanel');
+  if (_pinPanel) {
+    if (_curRosObj?.names?.length) {
+      _pinPanel.style.display = 'block';
+      const issuedCnt = _curRosObj.names.filter(nm => /^\d{4}$/.test(String(_curPinsMap[normStudentName(nm)] || ''))).length;
+      const isReq = !!_curRosObj.pinRequired;
+      const stTag = document.getElementById('tRosterPinStatusTag');
+      if (stTag) {
+        stTag.className = isReq ? 'tag t-essay' : 'tag t-err';
+        stTag.textContent = isReq ? `🔒 ĐANG BẬT (${issuedCnt}/${_curRosObj.names.length} HS có PIN)` : `🔓 ĐANG TẮT (${issuedCnt}/${_curRosObj.names.length} HS có PIN)`;
+      }
+      const togBtn = document.getElementById('tBtnTogglePinReq');
+      if (togBtn) {
+        togBtn.textContent = isReq ? '🔓 Tắt bắt buộc PIN lớp này' : '🔒 Bật bắt buộc PIN khi Thi thử 45p';
+        togBtn.className = isReq ? 'btn btn-amber btn-sm' : 'btn btn-indigo btn-sm';
+      }
+      const revBtn = document.getElementById('tBtnRevealPins');
+      if (revBtn) revBtn.textContent = _teacherShowPins ? '🙈 Ẩn cột PIN (An toàn chiếu TV)' : '👁️ Hiện cột PIN';
+    } else {
+      _pinPanel.style.display = 'none';
+    }
+  }
+  const renderPinBadgeForRow = (nm, idx) => {
+    const p = _curPinsMap[normStudentName(nm)];
+    if (!p || !/^\d{4}$/.test(String(p))) return '';
+    return ` <span class="pin-chip" title="${_teacherShowPins ? 'Mã PIN 4 số cá nhân' : 'Đang ẩn – bấm Hiện cột PIN để xem'}">🔐 ${_teacherShowPins ? esc(p) : '••••'}</span>` +
+      ` <button type="button" class="btn btn-ghost btn-sm" style="padding:0 5px; font-size:10.5px; line-height:1.4;" onclick="regenerateSingleStudentPin(${idx})" title="Cấp lại Mã PIN mới cho em này">🔄</button>`;
+  };
+
   if (!isAssignMode) {
     if (metaBox) metaBox.innerHTML = `📌 Đang xem điểm danh tổng hợp toàn bộ hoạt động lớp <b>${esc(cls)}</b>`;
     if (thead) thead.innerHTML = `<tr><th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái</th><th>Câu chinh phục</th><th>Tổng XP / Streak</th><th>Lượt thi / Cao nhất</th><th>Cập nhật gần nhất</th><th>Thao tác</th></tr>`;
     if (actionBar) actionBar.innerHTML = `
+      <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal('${esc(cls).replace(/'/g, "\\'")}')">🖨️ In PDF Sổ điểm nhiều cột</button>
       <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('NOT_STARTED')">📋 Copy DS chưa vào (Zalo)</button>
       <button class="btn btn-amber btn-sm" onclick="copyRosterReminder('NO_EXAM')">📋 Copy DS chưa thi 45p (Zalo)</button>
       <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Điểm danh (.CSV)</button>
@@ -9625,7 +10206,7 @@ function renderTeacherRoster() {
           : (r.status === 'PRACTICED' ? `<span class="tag t-TH">🟡 Đã vào luyện tập</span>` : `<span class="tag t-VD">🔴 Chưa vào luyện</span>`);
         const timeStr = r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
         return `<tr style="${r.status==='NOT_STARTED' ? 'background:rgba(220,38,38,0.04);' : ''}">
-          <td>${r.idx + 1}</td><td><b>${esc(r.name)}</b></td><td>${badge}</td>
+          <td>${r.idx + 1}</td><td><b>${esc(r.name)}</b>${renderPinBadgeForRow(r.name, r.idx)}</td><td>${badge}</td>
           <td>${r.status === 'NOT_STARTED' ? '—' : `<b>${r.solvedCount}</b> / ${QUESTIONS.length}`}</td>
           <td>${r.status === 'NOT_STARTED' ? '—' : `${r.xp} XP • 🔥${r.streak}`}</td>
           <td>${r.bestExam !== null ? `<b>${r.attempts || 1} lượt</b> • <b style="color:var(--primary);">${r.bestExam.toFixed(2)}đ</b>` : '—'}</td>
@@ -9670,10 +10251,11 @@ function renderTeacherRoster() {
   }
   if (thead) thead.innerHTML = `<tr><th>STT</th><th>Họ và tên (Theo sổ lớp)</th><th>Trạng thái nộp bài</th><th>Lượt / Mã đề</th><th>Điểm cao nhất</th><th>🛡️ Trung thực</th><th>Giờ nộp gần nhất</th><th>Thao tác</th></tr>`;
   if (actionBar) actionBar.innerHTML = `
+    <button class="btn btn-primary btn-sm" style="background:#00695C;" onclick="printTargetFeedbackPDF('${escJsAttr(targetVal)}','${escJsAttr(cls)}')">🖨️ In PDF kèm nhận xét GV</button>
+    <button class="btn btn-indigo btn-sm" onclick="openGradebookPdfModal('${escJsAttr(cls)}')">🖨️ In PDF Sổ điểm nhiều cột</button>
     <button class="btn btn-danger btn-sm" onclick="copyRosterReminder('ASSIGN_MISSING')">📋 Copy DS CHƯA NỘP bài này (Zalo)</button>
     <button class="btn btn-primary btn-sm" onclick="copyRosterReminder('ASSIGN_DONE')">✅ Copy DS ĐÃ NỘP + Điểm (Zalo)</button>
-    <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Điểm danh Đề này (.CSV)</button>
-    <button class="btn btn-outline btn-sm" onclick="chuanBiBanIn('teacher')">🖨️ In bảng điểm danh</button>
+    <button class="btn btn-emerald btn-sm" onclick="exportRosterAttendanceCSV()">📥 Xuất Excel Đề này (.CSV)</button>
   `;
 
   document.getElementById('tRosterKpis').innerHTML = `
@@ -9739,8 +10321,8 @@ function renderTeacherRoster() {
       const ptsDetail = r.bestSub ? `<div style="font-size:10.8px; color:var(--muted);">P1:${Number(r.bestSub.p1||0).toFixed(2)} • P2:${Number(r.bestSub.p2||0).toFixed(2)} • P3:${Number(r.bestSub.p3||0).toFixed(2)} • P4:${Number(r.bestSub.p4||0).toFixed(2)}</div>` : '';
       return `<tr style="${r.status==='NOT_SUBMITTED' ? 'background:rgba(220,38,38,0.045);' : ''}">
         <td>${r.idx + 1}</td>
-        <td><b>${esc(r.name)}</b></td>
-        <td>${badge}${essayTag}</td>
+        <td><b>${esc(r.name)}</b>${renderPinBadgeForRow(r.name, r.idx)}</td>
+        <td>${badge}${essayTag}${r.bestSub?.pinVerified ? ' <span class="tag t-NB" title="Đã xác thực Mã PIN 4 số cá nhân">🔐 PIN✓</span>' : ''}</td>
         <td>${r.attempts ? `<b>${r.attempts} lượt</b>${r.codes.length ? `<div style="font-size:11px; color:var(--indigo); font-weight:700;">🔐 ${esc(r.codes.join(', '))}</div>` : ''}` : '—'}</td>
         <td>${r.bestScore !== null ? `<b style="color:var(--primary); font-size:14px;">${r.bestScore.toFixed(2)}đ</b>${ptsDetail}` : '—'}</td>
         <td>${r.integrityScore !== null ? `<span class="int-pill ${icls}" ${hasRow ? `onclick="openIntegrityModal('${esc(rowKey)}')" title="Bấm xem biên bản trung thực"` : ''}>${r.integrityScore >= 90 ? '🟢' : (r.integrityScore >= 60 ? '🟡' : '🔴')} ${r.integrityScore}%</span>` : '—'}</td>
@@ -10580,12 +11162,14 @@ async function openTeacherEssayModal(cKey, subId) {
   const body = document.getElementById('teModalBody');
   const p13 = Number(sb.p1||0) + Number(sb.p2||0) + Number(sb.p3||0);
   const existingReviews = sb.essayReviews || [];
+  const hasEssays = Array.isArray(sb.essayData) && sb.essayData.length > 0;
 
   body.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--primary-soft); padding:9px 13px; border-radius:10px; margin-bottom:12px; font-size:12.8px;">
       <span>Điểm Trắc nghiệm (P1+P2+P3): <b>${p13.toFixed(2)}đ</b> (P1:${sb.p1} • P2:${sb.p2} • P3:${sb.p3}) &bull; 🛡️ Trung thực: <b>${sb.integrityScore ?? 100}%</b></span>
-      <button type="button" class="btn btn-indigo btn-sm" onclick="teacherAcceptAllAiScores()">📋 Chấp nhận nhanh toàn bộ điểm AI</button>
+      ${hasEssays ? `<button type="button" class="btn btn-indigo btn-sm" onclick="teacherAcceptAllAiScores()">📋 Chấp nhận nhanh toàn bộ điểm AI</button>` : `<span class="tag t-mcq">Bài Trắc nghiệm • Giữ nguyên ${Number(sb.score||0).toFixed(2)}đ</span>`}
     </div>
+    ${!hasEssays ? `<div style="padding:11px 13px; border-radius:10px; background:var(--surface-alt); border:1px dashed var(--primary); font-size:12.8px; margin-bottom:10px; color:var(--text);">ℹ️ Đề này không có câu Tự luận — cô có thể nhập <b>Lời nhận xét chung</b> ở ô bên dưới, sau đó bấm <b>💾 Lưu &amp; Trả bài</b> (tự đồng bộ về tab Thành tích của HS) hoặc bấm <b>🖨️ In PDF trả HS</b>.</div>` : ''}
     ${(sb.essayData || []).map((ed, i) => {
       const qRef = allQRef.find(x => x.id === ed.qId) || {};
       const maxPts = Number(ed.maxPts || qRef.points || 1.0);
@@ -10742,9 +11326,16 @@ function teacherAcceptAllAiScores() {
 }
 function updateTeacherEssayLiveTotal() {
   if (!_teActiveSub) return;
+  const el = document.getElementById('teModalLiveTotal');
+  const hasEssays = Array.isArray(_teActiveSub.essayData) && _teActiveSub.essayData.length > 0;
   const p13 = Number(_teActiveSub.p1||0) + Number(_teActiveSub.p2||0) + Number(_teActiveSub.p3||0);
+  if (!hasEssays) {
+    const origScore = Number(_teActiveSub.score || 0);
+    if (el) el.innerHTML = `📊 Điểm chính thức (giữ nguyên): <span style="font-size:20px; color:var(--emerald);">${origScore.toFixed(2)} / 10</span> (TN: ${p13.toFixed(2)})`;
+    return;
+  }
   let p4 = 0, maxEs = 0;
-  (_teActiveSub.essayData || []).forEach((ed, i) => {
+  _teActiveSub.essayData.forEach((ed, i) => {
     const mx = Number(ed.maxPts || 1);
     maxEs += mx;
     const v = Math.max(0, Math.min(mx, parseFloat(document.getElementById('teSc_' + i)?.value) || 0));
@@ -10752,7 +11343,6 @@ function updateTeacherEssayLiveTotal() {
   });
   const maxRaw = Number(_teActiveSub.maxRaw || (7 + maxEs));
   const scaled = maxRaw > 0 ? Math.min(10, +(((p13 + p4) / maxRaw) * 10).toFixed(2)) : 0;
-  const el = document.getElementById('teModalLiveTotal');
   if (el) el.innerHTML = `📊 Tổng điểm chính thức: <span style="font-size:20px; color:var(--emerald);">${scaled.toFixed(2)} / 10</span> (TN: ${p13.toFixed(2)} + TL: ${p4.toFixed(2)})`;
 }
 async function teacherRunAiOnEssay(i) {
@@ -10835,9 +11425,16 @@ async function saveTeacherEssayReview(openNextPending = false) {
       annotatedPhotos
     };
   });
-  p4 = +p4.toFixed(2);
-  const maxRaw = Number(sb.maxRaw || (7 + maxEs));
-  const newScore = maxRaw > 0 ? Math.min(10, +(((p13 + p4) / maxRaw) * 10).toFixed(2)) : 0;
+  const hasEssays = Array.isArray(sb.essayData) && sb.essayData.length > 0;
+  let newScore;
+  if (hasEssays) {
+    p4 = +p4.toFixed(2);
+    const maxRaw = Number(sb.maxRaw || (7 + maxEs));
+    newScore = maxRaw > 0 ? Math.min(10, +(((p13 + p4) / maxRaw) * 10).toFixed(2)) : 0;
+  } else {
+    p4 = Number(sb.p4 || 0);
+    newScore = Number(sb.score || 0);
+  }
   const overallCmt = (document.getElementById('teOverallCmt')?.value || '').trim();
   const nowIso = new Date().toISOString();
 
@@ -11342,6 +11939,10 @@ function openStudentReviewModal(histId) {
   const body = document.getElementById('srModalBody');
   const p13 = (Number(h.p1||0) + Number(h.p2||0) + Number(h.p3||0)).toFixed(2);
   body.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <span style="font-size:12.2px; color:var(--muted); font-weight:600;">📄 Phiếu phản hồi chính thức từ Giáo viên (lưu PDF A4 để ôn tập &amp; báo phụ huynh)</span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="printStudentReviewPDF('${escJsAttr(histId)}')">🖨️ In / Lưu PDF Phiếu phản hồi A4</button>
+    </div>
     <div class="g4" style="margin-bottom:12px;">
       <div class="kpi"><div class="k-lbl">Tổng điểm chính thức</div><div class="k-val" style="color:var(--emerald);">${Number(h.score||0).toFixed(2)}</div><div class="k-sub">Thang 10 điểm</div></div>
       <div class="kpi"><div class="k-lbl">Trắc nghiệm (P1–P3)</div><div class="k-val">${p13}</div><div class="k-sub">P1:${h.p1} | P2:${h.p2} | P3:${h.p3}</div></div>
@@ -12337,9 +12938,10 @@ function renderMatrixPublishedList() {
         ${sm.totalQ||'?'} câu (TN:${sm.cP1||0} • ĐS:${sm.cP2||0} • TLN:${sm.cP3||0} • TL:${sm.cP4||0}) &bull; NB ${sm.pctNB||0}% – TH ${sm.pctTH||0}% – VD ${sm.pctVD||0}% &bull; ${a.matrixConfig?.uniqueMode==='REROLL'?'🎲 Sinh mã mới mỗi lượt':'🔐 1 HS = 1 Mã đề cố định'}
       </div>
       <div class="btn-row">
-        <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${esc(a.id)}','${safeCls}')">📋 Điểm danh nộp bài</button>
-        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(link)}')">🔗 Copy Link Zalo</button>
-        <button class="btn btn-outline btn-sm" onclick="loadPublishedMatrixIntoEditor('${esc(a.id)}')">✏️ Nạp lại vào bảng</button>
+        <button class="btn btn-emerald btn-sm" onclick="openAssignmentAttendance('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">📋 Điểm danh nộp bài</button>
+        <button class="btn btn-indigo btn-sm" onclick="printAssignmentFeedbackPDF('${escJsAttr(a.id)}','${escJsAttr(a.cls || '')}')">🖨️ In PDF kèm nhận xét</button>
+        <button class="btn btn-primary btn-sm" onclick="copyText('${escJsAttr(link)}')">🔗 Copy Link Zalo</button>
+        <button class="btn btn-outline btn-sm" onclick="loadPublishedMatrixIntoEditor('${escJsAttr(a.id)}')">✏️ Nạp lại vào bảng</button>
         <button class="btn btn-amber btn-sm" onclick="previewMatrixClassCodes('${esc(a.id)}')">🔐 Mã đề lớp</button>
         <button class="btn btn-danger btn-sm" onclick="deleteMatrixBlueprintExam('${esc(a.id)}')">🗑️</button>
       </div>
@@ -12384,7 +12986,9 @@ function renderPublicMatrixExamsLobby() {
   grid.innerHTML = PUBLIC_MATRIX_EXAMS.map((a, idx) => {
     const sm = a.summary || {};
     const dur = a.matrixConfig?.durationMin || 45;
-    const stuPreviewCode = (stu.name && stu.name.trim().split(/\s+/).length >= 2 && a.matrixConfig?.uniqueMode !== 'REROLL')
+    const _clsUp = String(stu.cls || '10A1').trim().toUpperCase();
+    const _pinNeeded = !!(rosterVerifyCache[_clsUp]?.pinRequired) && !isStudentPinAlreadyVerified(_clsUp, stu.name || '');
+    const stuPreviewCode = (!_pinNeeded && stu.name && stu.name.trim().split(/\s+/).length >= 2 && a.matrixConfig?.uniqueMode !== 'REROLL')
       ? computeStudentExamSeed(a.id, stu.name, stu.cls).examCode : '';
     return `<div class="mx-lobby-card">
       <div>
@@ -12397,7 +13001,7 @@ function renderPublicMatrixExamsLobby() {
           ${sm.totalQ||'?'} câu (TN:${sm.cP1||0} • Đ/S:${sm.cP2||0} • TLN:${sm.cP3||0} • TL:${sm.cP4||0}) ${a.due ? '• Hạn: ' + esc(a.due) : ''}
         </div>
         <div style="font-size:11.6px; color:var(--indigo); font-weight:700; margin-top:5px;">
-          ${stuPreviewCode ? `🔐 Mã đề riêng của em: <code>${esc(stuPreviewCode)}</code>` : '🔐 Tự động sinh Mã đề 4 chữ số riêng theo Họ tên'}
+          ${_pinNeeded ? '🔐 Nhập Mã PIN 4 số khi vào thi để mở Mã đề riêng' : (stuPreviewCode ? `🔐 Mã đề riêng của em: <code>${esc(stuPreviewCode)}</code>` : '🔐 Tự động sinh Mã đề 4 chữ số riêng theo Họ tên')}
         </div>
       </div>
       <button class="btn btn-indigo btn-sm" style="width:100%;" onclick="startMatrixBlueprintExamByIdx(${idx})">🚀 Vào thi Mã đề riêng (${dur} phút)</button>
@@ -12420,6 +13024,9 @@ async function startMatrixBlueprintExam(assignObj) {
     document.getElementById('stuNameInput')?.focus();
     return;
   }
+  const pinGate = await ensureStudentPinVerified(stu.cls || '10A1', nm);
+  if (!pinGate.ok) return;
+
   const cfg = assignObj.matrixConfig;
   const salt = cfg.uniqueMode === 'REROLL' ? String(Date.now()) : '';
   const { examCode, qsets } = generateUniqueStudentMatrixExam(cfg, assignObj.id, nm, stu.cls || '10A1', salt);
@@ -12431,6 +13038,1134 @@ async function startMatrixBlueprintExam(assignObj) {
     tfMode: cfg.tfMode || 'cv7991'
   });
   toast(`🔐 Hệ thống đã cấp Mã đề riêng ${examCode} theo đúng Ma trận cho ${nm}!`);
+}
+
+/* ==================== V7.6 PROMAX: VISUAL CLASS GRADEBOOK PDF & STYLED EXCEL ==================== */
+let _gbAllCandidates = [];
+
+function gbMatchesClassScope(assignCls, targetCls) {
+  const ac = String(assignCls || '').trim().toUpperCase();
+  const tc = String(targetCls || '').trim().toUpperCase();
+  if (!ac) return true;
+  if (/^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA|10\s*TOÀN)/.test(ac)) return true;
+  const parts = ac.split(/[,;/\s]+/).filter(Boolean);
+  return parts.includes(tc) || ac === tc;
+}
+
+function getGradebookAvailableClasses() {
+  const set = new Set();
+  Object.entries(teacherCache.rosters || {}).forEach(([c, obj]) => {
+    if (obj && Array.isArray(obj.names) && obj.names.length) set.add(c.toUpperCase());
+  });
+  (teacherCache.submissions || []).forEach(sb => sb.studentClass && set.add(sb.studentClass.toUpperCase()));
+  (teacherCache.students || []).forEach(s => s.cls && set.add(s.cls.toUpperCase()));
+  if (!set.size) APP_CONFIG.classes.forEach(c => set.add(c.toUpperCase()));
+  return [...set].sort();
+}
+
+function buildGradebookCandidateColumns(cls) {
+  const clsUp = String(cls || '').trim().toUpperCase();
+  const cols = [];
+  const coveredNormTitles = new Set();
+
+  // 1. All teacher-created assignments on Firebase (chronological order: Bài 1 -> Bài 2 -> ...)
+  const assigns = Object.values(teacherCache.assignments || {})
+    .filter(a => a && a.id)
+    .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+
+  assigns.forEach((a, idx) => {
+    const val = 'ASSIGN:' + a.id;
+    const subCnt = countUniqueStudentsForTarget(val, clsUp);
+    const forThisCls = gbMatchesClassScope(a.cls, clsUp);
+    const tNorm = normExamTitleKey(a.title || '');
+    if (tNorm) coveredNormTitles.add(tNorm);
+    cols.push({
+      val,
+      kind: 'ASSIGN',
+      shortLabel: `Bài ${idx + 1}`,
+      title: a.title || `Nhiệm vụ ${a.id}`,
+      assignCls: a.cls || 'Khối 10',
+      due: a.due || '',
+      mode: a.mode || '',
+      subCnt,
+      forThisCls,
+      defaultChecked: forThisCls || subCnt > 0
+    });
+  });
+
+  // 2. Additional submitted exams in this class that weren't linked to a formal assignment (e.g. Official 101-105)
+  const extraMap = {};
+  (teacherCache.submissions || []).forEach(sb => {
+    if ((sb.studentClass || '').toUpperCase() !== clsUp) return;
+    if (assigns.some(a => matchSubmissionToTarget(sb, 'ASSIGN:' + a.id))) return;
+    const clean = stripExamCodeSuffix(sb.examTitle || '');
+    const key = normExamTitleKey(clean);
+    if (!key || coveredNormTitles.has(key)) return;
+    if (!extraMap[key]) extraMap[key] = clean;
+  });
+
+  Object.entries(extraMap).forEach(([k, label]) => {
+    const val = 'TITLE:' + k;
+    const subCnt = countUniqueStudentsForTarget(val, clsUp);
+    cols.push({
+      val,
+      kind: 'TITLE',
+      shortLabel: label.length > 18 ? label.slice(0, 17) + '…' : label,
+      title: label,
+      assignCls: clsUp,
+      due: '',
+      mode: 'EXAM',
+      subCnt,
+      forThisCls: false,
+      defaultChecked: assigns.length === 0
+    });
+  });
+
+  return cols;
+}
+
+function openGradebookPdfModal(preferredCls = '') {
+  const modal = document.getElementById('gradebookPdfModal');
+  if (!modal) return;
+  const sel = document.getElementById('gbClassSelect');
+  const classes = getGradebookAvailableClasses();
+  const activeRosterCls = getActiveRosterClass();
+  const filterCls = document.getElementById('tClassFilter')?.value || '';
+  let pick = String(preferredCls || '').trim().toUpperCase();
+  if (!pick || pick === 'ALL' || pick === 'ALL_CLASSES') {
+    if (activeRosterCls && activeRosterCls !== 'ALL_CLASSES' && activeRosterCls !== 'CUSTOM') pick = activeRosterCls;
+    else if (filterCls && filterCls !== 'ALL') pick = filterCls;
+    else pick = classes[0] || '10A1';
+  }
+  if (!classes.includes(pick) && pick) classes.unshift(pick);
+
+  sel.innerHTML = classes.map(c => {
+    const rCnt = teacherCache.rosters?.[c]?.names?.length || 0;
+    const sCnt = (teacherCache.submissions || []).filter(s => (s.studentClass || '').toUpperCase() === c).length;
+    return `<option value="${esc(c)}">Lớp ${esc(c)} (${rCnt ? `${rCnt} HS sổ` : 'Chưa nạp sổ'} • ${sCnt} bài nộp)</option>`;
+  }).join('');
+  sel.value = pick;
+
+  populateGradebookColumnsUI();
+  modal.classList.add('open');
+  renderGradebookPreview();
+}
+
+function onGradebookClassChange() {
+  populateGradebookColumnsUI();
+  renderGradebookPreview();
+}
+
+function populateGradebookColumnsUI() {
+  const cls = document.getElementById('gbClassSelect')?.value || '10A1';
+  const box = document.getElementById('gbColumnsChecklist');
+  if (!box) return;
+  _gbAllCandidates = buildGradebookCandidateColumns(cls);
+  if (!_gbAllCandidates.length) {
+    box.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); padding:8px; font-size:12.6px;">ℹ️ Chưa có đề giao nào trên Firebase hoặc bài nộp của lớp ${esc(cls)}. Cô hãy tạo đề ở tab <b>📤 Giao đề</b> / <b>📐 Ma trận &amp; Sinh đề</b> hoặc bấm <b>🔄 Tải dữ liệu mới nhất</b>!</div>`;
+    return;
+  }
+  box.innerHTML = _gbAllCandidates.map((c, idx) => {
+    const tag = c.kind === 'ASSIGN'
+      ? (c.mode === 'MATRIX_BLUEPRINT' ? '📐 Ma trận' : '📤 GV giao')
+      : '📝 Thi tự do';
+    return `<label class="gb-assign-chk">
+      <input type="checkbox" class="gb-col-cb" data-idx="${idx}" ${c.defaultChecked ? 'checked' : ''} onchange="renderGradebookPreview()">
+      <div style="flex:1; min-width:0;">
+        <div style="font-weight:800; color:var(--primary); line-height:1.3;">${esc(c.title)}</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+          ${tag} • ${esc(c.assignCls)}${c.due ? ` • Hạn: ${esc(c.due)}` : ''} • <b style="color:var(--emerald);">${c.subCnt} HS lớp ${esc(cls)} nộp</b>
+        </div>
+      </div>
+    </label>`;
+  }).join('');
+}
+
+function selectGradebookColumns(mode) {
+  document.querySelectorAll('.gb-col-cb').forEach(cb => {
+    const c = _gbAllCandidates[Number(cb.dataset.idx)];
+    if (!c) return;
+    if (mode === 'ALL') cb.checked = true;
+    else if (mode === 'NONE') cb.checked = false;
+    else if (mode === 'ALL_ASSIGN') cb.checked = (c.kind === 'ASSIGN');
+    else if (mode === 'FOR_CLASS') cb.checked = (c.kind === 'ASSIGN' && (c.forThisCls || c.subCnt > 0));
+  });
+  renderGradebookPreview();
+}
+
+function getSelectedGradebookCols() {
+  const out = [];
+  document.querySelectorAll('.gb-col-cb:checked').forEach(cb => {
+    const c = _gbAllCandidates[Number(cb.dataset.idx)];
+    if (c) out.push(c);
+  });
+  return out;
+}
+
+function pickSubByRule(subs, rule) {
+  if (!subs || !subs.length) return null;
+  const byTime = subs.slice().sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0));
+  if (rule === 'FIRST') return byTime[0];
+  if (rule === 'LATEST') return byTime[byTime.length - 1];
+  return subs.slice().sort((a, b) => (Number(b.score || 0) - Number(a.score || 0)) || (new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0)))[0];
+}
+
+function buildGradebookMatrixData() {
+  const cls = (document.getElementById('gbClassSelect')?.value || '10A1').toUpperCase();
+  const scoreRule = document.getElementById('gbScoreRule')?.value || 'BEST';
+  const avgRule = document.getElementById('gbAvgRule')?.value || 'SUBMITTED';
+  const cols = getSelectedGradebookCols();
+
+  const rosterNames = teacherCache.rosters?.[cls]?.names || [];
+  const hasRoster = rosterNames.length > 0;
+  const classSubs = (teacherCache.submissions || []).filter(sb => (sb.studentClass || '').toUpperCase() === cls);
+  const classStus = (teacherCache.students || []).filter(s => (s.cls || '').toUpperCase() === cls);
+
+  // Build ordered student list: official roster first, then any extra students who submitted/studied under this class
+  const stuList = [];
+  const seenKey = new Set();
+  rosterNames.forEach((nm, idx) => {
+    const k = normStudentName(nm);
+    if (!k || seenKey.has(k)) return;
+    seenKey.add(k);
+    stuList.push({ stt: idx + 1, name: nm, key: k, extra: false });
+  });
+  const extraMap = new Map();
+  classSubs.forEach(sb => {
+    const k = normStudentName(sb.studentName);
+    if (k && !seenKey.has(k) && !extraMap.has(k)) extraMap.set(k, sb.studentName);
+  });
+  if (!hasRoster) {
+    classStus.forEach(s => {
+      const k = normStudentName(s.name);
+      if (k && !seenKey.has(k) && !extraMap.has(k)) extraMap.set(k, s.name);
+    });
+  }
+  [...extraMap.entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], 'vi'))
+    .forEach(([k, nm]) => {
+      seenKey.add(k);
+      stuList.push({ stt: stuList.length + 1, name: nm, key: k, extra: hasRoster });
+    });
+
+  // Group submissions by student key & column
+  const colStats = cols.map(() => ({ submitted: 0, sumScore: 0, late: 0, pendingEssay: 0, ge8: 0, lt5: 0 }));
+
+  const rows = stuList.map(st => {
+    const stuSubs = classSubs.filter(sb => normStudentName(sb.studentName) === st.key);
+    let doneCnt = 0;
+    let sumSubmitted = 0;
+    const cells = cols.map((col, ci) => {
+      const matched = stuSubs.filter(sb => matchSubmissionToTarget(sb, col.val));
+      if (!matched.length) return { submitted: false, score: null, attempts: 0, late: false, pendingEssay: false, code: '' };
+      const picked = pickSubByRule(matched, scoreRule);
+      const firstSub = matched.slice().sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0))[0];
+      const sc = Number(picked?.score || 0);
+      const late = col.due ? isSubmissionLate(firstSub, col.due) : false;
+      const pendingEssay = matched.some(s => (s.reviewStatus === 'PENDING_TEACHER' || s.reviewStatus === 'AI_GRADED_PENDING_TEACHER') && (s.essayData || []).some(e => e.photoCount > 0 || e.draft));
+      doneCnt++;
+      sumSubmitted += sc;
+      colStats[ci].submitted++;
+      colStats[ci].sumScore += sc;
+      if (late) colStats[ci].late++;
+      if (pendingEssay) colStats[ci].pendingEssay++;
+      if (sc >= 8) colStats[ci].ge8++;
+      if (sc < 5) colStats[ci].lt5++;
+      return {
+        submitted: true,
+        score: sc,
+        attempts: matched.length,
+        late,
+        pendingEssay,
+        code: picked?.examCode || ''
+      };
+    });
+
+    let avg = null;
+    if (cols.length > 0) {
+      if (avgRule === 'ALL_ZERO') avg = sumSubmitted / cols.length;
+      else if (doneCnt > 0) avg = sumSubmitted / doneCnt;
+    }
+    return { ...st, cells, doneCnt, avg };
+  });
+
+  // Overall grade distribution based on row averages
+  const validAvgs = rows.filter(r => r.avg !== null).map(r => r.avg);
+  const overallAvg = validAvgs.length ? (validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) : null;
+  const dist = {
+    gioi: validAvgs.filter(v => v >= 8).length,
+    kha: validAvgs.filter(v => v >= 6.5 && v < 8).length,
+    dat: validAvgs.filter(v => v >= 5 && v < 6.5).length,
+    chuaDat: validAvgs.filter(v => v < 5).length,
+    noSub: rows.filter(r => r.doneCnt === 0).length
+  };
+  const totalExpected = rows.length * cols.length;
+  const totalDone = rows.reduce((s, r) => s + r.doneCnt, 0);
+
+  return {
+    cls, scoreRule, avgRule, hasRoster,
+    cols, rows, colStats,
+    overallAvg, dist,
+    totalExpected, totalDone,
+    completionPct: totalExpected ? Math.round(totalDone * 100 / totalExpected) : 0
+  };
+}
+
+function gbScoreCssClass(sc, useColor) {
+  if (!useColor || sc === null || !Number.isFinite(sc)) return '';
+  if (sc >= 8.0) return 'gb-sc-hi';
+  if (sc >= 6.5) return 'gb-sc-gd';
+  if (sc >= 5.0) return 'gb-sc-mid';
+  return 'gb-sc-low';
+}
+
+function gbScoreInlineBg(sc, useColor) {
+  if (!useColor || sc === null || !Number.isFinite(sc)) return '';
+  if (sc >= 8.0) return 'background:#D1FAE5;color:#065F46;font-weight:800;';
+  if (sc >= 6.5) return 'background:#E0F2FE;color:#0369A1;font-weight:800;';
+  if (sc >= 5.0) return 'background:#FEF3C7;color:#92400E;font-weight:800;';
+  return 'background:#FEE2E2;color:#991B1B;font-weight:800;';
+}
+
+function formatShortColTitle(col, idx) {
+  const raw = String(col.title || '').trim();
+  const base = raw.length > 26 ? raw.slice(0, 25) + '…' : raw;
+  return { tag: `B${idx + 1}`, sub: base };
+}
+
+function renderGradebookPreview() {
+  const metaEl = document.getElementById('gbPreviewMeta');
+  const wrap = document.getElementById('gbPreviewWrap');
+  if (!wrap) return;
+  const data = buildGradebookMatrixData();
+  const useColor = !!document.getElementById('gbOptColor')?.checked;
+  const showAvg = !!document.getElementById('gbOptAvg')?.checked;
+  const showNote = !!document.getElementById('gbOptNote')?.checked;
+
+  if (!data.cols.length) {
+    if (metaEl) metaEl.textContent = `⚠️ Cô hãy tick chọn ít nhất 1 cột điểm bài giao ở mục 5 để xem trước và in PDF.`;
+    wrap.innerHTML = `<div style="padding:26px; text-align:center; color:var(--muted);">Chưa chọn cột điểm bài giao nào.</div>`;
+    return;
+  }
+  if (!data.rows.length) {
+    if (metaEl) metaEl.textContent = `⚠️ Lớp ${data.cls} chưa có danh sách học sinh và chưa có bài nộp nào.`;
+    wrap.innerHTML = `<div style="padding:26px; text-align:center; color:var(--muted);">Lớp <b>${esc(data.cls)}</b> hiện chưa có dữ liệu học sinh. Cô hãy dán danh sách lớp trong tab <b>📋 Sổ lớp &amp; Điểm danh</b> trước nhé!</div>`;
+    return;
+  }
+
+  if (metaEl) {
+    metaEl.innerHTML = `📋 Xem trước Sổ điểm <b>Lớp ${esc(data.cls)}</b>: <b>${data.rows.length} HS</b> × <b>${data.cols.length} bài giao</b> • Tiến độ nộp chung: <b style="color:var(--emerald);">${data.totalDone}/${data.totalExpected} lượt (${data.completionPct}%)</b>` +
+      (data.overallAvg !== null ? ` • ĐTB lớp: <b style="color:var(--primary);">${data.overallAvg.toFixed(2)}đ</b>` : '');
+  }
+
+  const headCols = data.cols.map((c, idx) => {
+    const f = formatShortColTitle(c, idx);
+    return `<th title="${esc(c.title)}">${esc(f.tag)}<div style="font-weight:500; font-size:10px; opacity:0.9;">${esc(f.sub)}</div></th>`;
+  }).join('');
+
+  const bodyRows = data.rows.map(r => {
+    const scoreCells = r.cells.map(cell => {
+      if (!cell.submitted) {
+        return `<td class="${useColor ? 'gb-sc-miss' : ''}">Chưa nộp</td>`;
+      }
+      const clsSc = gbScoreCssClass(cell.score, useColor);
+      const notes = [];
+      if (showNote && cell.late) notes.push('⏰Muộn');
+      if (showNote && cell.pendingEssay) notes.push('⏳TL');
+      if (showNote && cell.attempts > 1) notes.push(`${cell.attempts}L`);
+      return `<td class="${clsSc}">${cell.score.toFixed(2)}${notes.length ? `<div style="font-size:9.5px; font-weight:600; opacity:0.85;">${notes.join(' • ')}</div>` : ''}</td>`;
+    }).join('');
+    const avgCls = gbScoreCssClass(r.avg, useColor);
+    const doneRatio = `${r.doneCnt}/${data.cols.length}`;
+    return `<tr>
+      <td>${r.stt}</td>
+      <td class="gb-left"><b>${esc(r.name)}</b>${r.extra ? ' <span class="tag t-TH" style="font-size:9.5px;">Ngoài sổ</span>' : ''}</td>
+      ${scoreCells}
+      ${showAvg ? `<td><b style="color:${r.doneCnt===data.cols.length?'var(--emerald)':'var(--amber)'};">${doneRatio}</b></td>` : ''}
+      ${showAvg ? `<td class="${avgCls}">${r.avg !== null ? r.avg.toFixed(2) : '—'}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  const footCols = data.colStats.map(cs => {
+    const avgC = cs.submitted ? (cs.sumScore / cs.submitted).toFixed(2) : '—';
+    const pctC = data.rows.length ? Math.round(cs.submitted * 100 / data.rows.length) : 0;
+    return `<td style="background:var(--primary-soft); font-weight:800; color:var(--primary); font-size:11.2px;">TB: ${avgC}<div style="font-size:10px; color:var(--muted);">Nộp ${cs.submitted}/${data.rows.length} (${pctC}%)</div></td>`;
+  }).join('');
+
+  wrap.innerHTML = `<table class="gb-tbl">
+    <thead>
+      <tr>
+        <th style="width:42px;">STT</th>
+        <th class="gb-left" style="min-width:175px;">Họ và tên học sinh</th>
+        ${headCols}
+        ${showAvg ? '<th style="width:68px;">Đã nộp</th>' : ''}
+        ${showAvg ? '<th style="width:68px;">ĐTB</th>' : ''}
+      </tr>
+    </thead>
+    <tbody>${bodyRows}</tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2" class="gb-left" style="background:var(--primary-soft); font-weight:800; color:var(--primary);">📊 TỔNG HỢP LỚP ${esc(data.cls)}</td>
+        ${footCols}
+        ${showAvg ? `<td style="background:var(--primary-soft); font-weight:800; color:var(--primary);">${data.completionPct}%</td>` : ''}
+        ${showAvg ? `<td style="background:var(--primary-soft); font-weight:900; color:var(--primary);">${data.overallAvg !== null ? data.overallAvg.toFixed(2) : '—'}</td>` : ''}
+      </tr>
+    </tfoot>
+  </table>`;
+}
+
+function buildGradebookPrintableDocument(data, opts) {
+  const { useColor, showAvg, showNote, showSummary, orient } = opts;
+  const isLand = orient === 'LANDSCAPE' || (orient === 'AUTO' && data.cols.length >= 4);
+  const pageSizeCss = isLand ? 'A4 landscape' : 'A4 portrait';
+  const compactFont = data.cols.length >= 7 ? '10px' : (data.cols.length >= 5 ? '11px' : '12px');
+  const ruleLblMap = { BEST: 'Điểm cao nhất', LATEST: 'Lần nộp gần nhất', FIRST: 'Lần nộp đầu tiên' };
+  const avgLblMap = { SUBMITTED: 'TB các bài đã nộp', ALL_ZERO: 'Chia đều tổng bài giao (chưa nộp = 0đ)' };
+  const now = new Date();
+  const dateVi = `ngày ${String(now.getDate()).padStart(2,'0')} tháng ${String(now.getMonth()+1).padStart(2,'0')} năm ${now.getFullYear()}`;
+  const teacherSign = (teacherAuth.email || '').includes('suongquan') ? 'Nguyễn Sương Quân' : (teacherAuth.email || 'Giáo viên bộ môn');
+
+  const headCols = data.cols.map((c, idx) => {
+    const f = formatShortColTitle(c, idx);
+    return `<th><div class="ch-tag">${esc(f.tag)}</div><div class="ch-sub">${esc(f.sub)}</div></th>`;
+  }).join('');
+
+  const bodyRows = data.rows.map(r => {
+    const cellsHtml = r.cells.map(cell => {
+      if (!cell.submitted) {
+        return `<td style="${useColor ? 'background:#FEF2F2;color:#B91C1C;font-weight:700;' : 'color:#64748B;'}">Chưa nộp</td>`;
+      }
+      const st = gbScoreInlineBg(cell.score, useColor);
+      const notes = [];
+      if (showNote && cell.late) notes.push('Muộn');
+      if (showNote && cell.pendingEssay) notes.push('Chờ TL');
+      if (showNote && cell.attempts > 1) notes.push(`${cell.attempts}L`);
+      return `<td style="${st}">${cell.score.toFixed(2)}${notes.length ? `<div class="cell-note">${notes.join('·')}</div>` : ''}</td>`;
+    }).join('');
+    const avgSt = gbScoreInlineBg(r.avg, useColor);
+    return `<tr>
+      <td>${r.stt}</td>
+      <td class="left"><b>${esc(r.name)}</b>${r.extra ? ' <span class="extra-tag">(Ngoài sổ)</span>' : ''}</td>
+      ${cellsHtml}
+      ${showAvg ? `<td><b>${r.doneCnt}/${data.cols.length}</b></td>` : ''}
+      ${showAvg ? `<td style="${avgSt}">${r.avg !== null ? r.avg.toFixed(2) : '—'}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  const footCols = data.colStats.map(cs => {
+    const avgC = cs.submitted ? (cs.sumScore / cs.submitted).toFixed(2) : '—';
+    const pctC = data.rows.length ? Math.round(cs.submitted * 100 / data.rows.length) : 0;
+    return `<td><b>${avgC}</b><div class="cell-note">Nộp ${cs.submitted}/${data.rows.length} (${pctC}%)</div></td>`;
+  }).join('');
+
+  const legendItems = data.cols.map((c, idx) =>
+    `<li><b>B${idx + 1}:</b> ${esc(c.title)}${c.due ? ` <i>(Hạn: ${esc(c.due)})</i>` : ''} — Đã nộp: <b>${data.colStats[idx].submitted}/${data.rows.length}</b> HS</li>`
+  ).join('');
+
+  const summaryBlock = showSummary ? `
+    <div class="sum-grid">
+      <div class="sum-box"><span>Sĩ số lớp</span><b>${data.rows.length} HS</b></div>
+      <div class="sum-box"><span>Tiến độ nộp bài</span><b style="color:#059669;">${data.totalDone}/${data.totalExpected} (${data.completionPct}%)</b></div>
+      <div class="sum-box"><span>Điểm TB chung</span><b style="color:#004D40;">${data.overallAvg !== null ? data.overallAvg.toFixed(2) + ' đ' : '—'}</b></div>
+      <div class="sum-box"><span>Tốt (≥8,0)</span><b style="color:#065F46;">${data.dist.gioi} HS</b></div>
+      <div class="sum-box"><span>Khá (6,5–7,9)</span><b style="color:#0369A1;">${data.dist.kha} HS</b></div>
+      <div class="sum-box"><span>Đạt (5,0–6,4)</span><b style="color:#B45309;">${data.dist.dat} HS</b></div>
+      <div class="sum-box"><span>Chưa đạt (&lt;5,0)</span><b style="color:#B91C1C;">${data.dist.chuaDat} HS</b></div>
+    </div>
+    <div class="bottom-row">
+      <div class="legend-box">
+        <div class="lg-title">📌 CHÚ GIẢI CÁC CỘT ĐIỂM BÀI GIAO:</div>
+        <ul>${legendItems}</ul>
+        ${useColor ? `<div class="color-key">🎨 Quy ước màu: <span class="ck ck-hi">≥ 8,0</span> <span class="ck ck-gd">6,5–7,9</span> <span class="ck ck-mid">5,0–6,4</span> <span class="ck ck-low">&lt; 5,0</span> <span class="ck ck-ms">Chưa nộp</span></div>` : ''}
+      </div>
+      <div class="sign-box">
+        <div><i>An Khê, ${dateVi}</i></div>
+        <div style="font-weight:800; margin-top:3px;">GIÁO VIÊN BỘ MÔN</div>
+        <div style="height:48px;"></div>
+        <div style="font-weight:800; color:#004D40;">${esc(teacherSign)}</div>
+      </div>
+    </div>
+  ` : '';
+
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">
+    <title>Bảng điểm Lớp ${esc(data.cls)} – Vật lí 10</title>
+    <style>
+      @page { size: ${pageSizeCss}; margin: 10mm 9mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { font-family: 'Segoe UI', Arial, Tahoma, sans-serif; margin: 0; color: #0F172A; background: #fff; font-size: ${compactFont}; line-height: 1.35; }
+      .toolbar {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: #E0F2F1; border-bottom: 2px solid #004D40; padding: 10px 16px; position: sticky; top: 0; z-index: 20;
+      }
+      .tbtn { border: none; border-radius: 8px; padding: 7px 14px; font-weight: 800; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+      .tbtn-p { background: #004D40; color: #fff; }
+      .tbtn-g { background: #059669; color: #fff; }
+      .sheet { padding: 14px 16px; max-width: ${isLand ? '1280px' : '900px'}; margin: 0 auto; }
+      .hdr { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #004D40; padding-bottom: 8px; margin-bottom: 10px; }
+      .hdr-l { font-size: 11px; line-height: 1.4; }
+      .hdr-r { text-align: right; font-size: 11px; line-height: 1.4; }
+      .main-title { text-align: center; margin: 6px 0 3px; font-size: 16.5px; font-weight: 900; color: #004D40; text-transform: uppercase; letter-spacing: 0.4px; }
+      .sub-meta { text-align: center; font-size: 11.2px; color: #475569; margin-bottom: 10px; }
+      table { width: 100%; border-collapse: collapse; }
+      thead { display: table-header-group; }
+      tfoot { display: table-row-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      th {
+        background: #004D40; color: #fff; border: 1px solid #00352C; padding: 6px 5px;
+        text-align: center; vertical-align: middle; font-weight: 800;
+      }
+      th.left, td.left { text-align: left; }
+      .ch-tag { font-size: 11.5px; font-weight: 900; }
+      .ch-sub { font-size: 9.2px; font-weight: 500; opacity: 0.92; margin-top: 2px; line-height: 1.2; }
+      td { border: 1px solid #CBD5E1; padding: 5px 5px; text-align: center; vertical-align: middle; }
+      tbody tr:nth-child(even) td { background: #F8FAFC; }
+      tfoot td { background: #E0F2F1 !important; color: #004D40; font-weight: 800; border-top: 2px solid #004D40; }
+      .cell-note { font-size: 8.6px; font-weight: 600; opacity: 0.82; margin-top: 1px; }
+      .extra-tag { font-size: 9px; color: #B45309; font-weight: 700; }
+      .sum-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 11px; break-inside: avoid; }
+      .sum-box { border: 1px solid #CBD5E1; border-top: 3px solid #004D40; border-radius: 7px; padding: 5px 6px; text-align: center; background: #FDFBF7; }
+      .sum-box span { display: block; font-size: 9.2px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+      .sum-box b { font-size: 13px; }
+      .bottom-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 12px; break-inside: avoid; }
+      .legend-box { flex: 1; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 11px; font-size: 10.5px; }
+      .lg-title { font-weight: 800; color: #004D40; margin-bottom: 4px; }
+      .legend-box ul { margin: 0 0 6px 16px; padding: 0; }
+      .legend-box li { margin-bottom: 2px; }
+      .color-key { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-top: 5px; font-weight: 700; }
+      .ck { padding: 1px 6px; border-radius: 4px; font-size: 9.8px; border: 1px solid rgba(0,0,0,0.08); }
+      .ck-hi { background: #D1FAE5; color: #065F46; }
+      .ck-gd { background: #E0F2FE; color: #0369A1; }
+      .ck-mid { background: #FEF3C7; color: #92400E; }
+      .ck-low { background: #FEE2E2; color: #991B1B; }
+      .ck-ms { background: #FEF2F2; color: #B91C1C; }
+      .sign-box { width: 220px; text-align: center; font-size: 11.5px; flex-shrink: 0; }
+      @media print {
+        .toolbar { display: none !important; }
+        .sheet { padding: 0; max-width: none; }
+      }
+    </style>
+  </head><body>
+    <div class="toolbar">
+      <div>
+        <b style="color:#004D40; font-size:13.5px;">📄 BẢN XEM IN PDF A4 – SỔ ĐIỂM LỚP ${esc(data.cls)} (${data.rows.length} HS × ${data.cols.length} cột bài giao)</b>
+        <div style="font-size:11.5px; color:#334155;">Mẹo lưu PDF đẹp: Bấm <b>In / Lưu PDF</b> → Đích: <b>Lưu dưới dạng PDF</b> → Tùy chọn khác: tick <b>Đồ họa nền (Background graphics)</b>.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="tbtn tbtn-p" onclick="window.print()">🖨️ In / Lưu thành PDF ngay</button>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="hdr">
+        <div class="hdr-l">
+          <div style="font-weight:800; color:#004D40;">SỞ GD&amp;ĐT GIA LAI</div>
+          <div style="font-weight:900; font-size:12px;">TRƯỜNG THPT SỐ 2 QUANG TRUNG</div>
+          <div>Tổ: Vật lí – Công nghệ</div>
+        </div>
+        <div class="hdr-r">
+          <div style="font-weight:800; color:#004D40;">HỆ THỐNG TỰ HỌC &amp; KHẢO THÍ VẬT LÍ 10</div>
+          <div>Xuất lúc: ${now.toLocaleString('vi-VN')}</div>
+          <div>Khổ giấy: ${isLand ? 'A4 Ngang' : 'A4 Dọc'} • Quy tắc: ${esc(ruleLblMap[data.scoreRule] || '')}</div>
+        </div>
+      </div>
+
+      <div class="main-title">BẢNG TỔNG HỢP ĐIỂM CÁC BÀI LÀM GIÁO VIÊN GIAO – LỚP ${esc(data.cls)}</div>
+      <div class="sub-meta">Môn: Vật lí 10 (GDPT 2018) &bull; Sĩ số: <b>${data.rows.length} HS</b> &bull; Số bài giao thống kê: <b>${data.cols.length} bài</b> &bull; Tính ĐTB: ${esc(avgLblMap[data.avgRule] || '')}</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px;">STT</th>
+            <th class="left" style="min-width:155px;">Họ và tên học sinh</th>
+            ${headCols}
+            ${showAvg ? '<th style="width:52px;">Đã nộp</th>' : ''}
+            ${showAvg ? '<th style="width:52px;">ĐTB</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" class="left">TỔNG HỢP CHUNG LỚP ${esc(data.cls)}</td>
+            ${footCols}
+            ${showAvg ? `<td>${data.completionPct}%</td>` : ''}
+            ${showAvg ? `<td>${data.overallAvg !== null ? data.overallAvg.toFixed(2) : '—'}</td>` : ''}
+          </tr>
+        </tfoot>
+      </table>
+
+      ${summaryBlock}
+    </div>
+  </body></html>`;
+}
+
+function printGradebookPDF() {
+  const data = buildGradebookMatrixData();
+  if (!data.cols.length) { toast('⚠️ Cô hãy chọn ít nhất 1 cột điểm bài giao trước khi in PDF!'); return; }
+  if (!data.rows.length) { toast(`⚠️ Lớp ${data.cls} chưa có danh sách học sinh hoặc bài nộp!`); return; }
+
+  const opts = {
+    useColor: !!document.getElementById('gbOptColor')?.checked,
+    showAvg: !!document.getElementById('gbOptAvg')?.checked,
+    showNote: !!document.getElementById('gbOptNote')?.checked,
+    showSummary: !!document.getElementById('gbOptSummary')?.checked,
+    orient: document.getElementById('gbPaperOrient')?.value || 'AUTO'
+  };
+  const docHtml = buildGradebookPrintableDocument(data, opts);
+  const w = window.open('', '_blank', 'width=1160,height=780');
+  if (!w) {
+    toast('⚠️ Trình duyệt chặn cửa sổ in Pop-up! Cô hãy cho phép Pop-up trên thanh địa chỉ rồi bấm lại.');
+    return;
+  }
+  w.document.open();
+  w.document.write(docHtml);
+  w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 450);
+  toast(`🖨️ Đã mở bản in PDF A4 Sổ điểm lớp ${data.cls} (${data.rows.length} HS × ${data.cols.length} bài)!`);
+}
+
+function exportGradebookStyledExcel() {
+  const data = buildGradebookMatrixData();
+  if (!data.cols.length) { toast('⚠️ Cô hãy chọn ít nhất 1 cột điểm bài giao trước khi xuất Excel!'); return; }
+  if (!data.rows.length) { toast(`⚠️ Lớp ${data.cls} chưa có dữ liệu học sinh để xuất Excel!`); return; }
+
+  const useColor = !!document.getElementById('gbOptColor')?.checked;
+  const showAvg = !!document.getElementById('gbOptAvg')?.checked;
+  const totalCols = 2 + data.cols.length + (showAvg ? 2 : 0);
+
+  const headCols = data.cols.map((c, idx) =>
+    `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;text-align:center;mso-number-format:'\\@';">B${idx + 1}: ${esc(c.title)}</th>`
+  ).join('');
+
+  const bodyRows = data.rows.map((r, ri) => {
+    const zBg = ri % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+    const cells = r.cells.map(cell => {
+      if (!cell.submitted) {
+        return `<td style="border:1px solid #CBD5E1;text-align:center;${useColor ? 'background:#FEE2E2;color:#991B1B;font-weight:bold;' : `background:${zBg};color:#64748B;`}">Chưa nộp</td>`;
+      }
+      const st = gbScoreInlineBg(cell.score, useColor) || `background:${zBg};`;
+      return `<td style="border:1px solid #CBD5E1;text-align:center;mso-number-format:'0.00';${st}">${cell.score.toFixed(2)}</td>`;
+    }).join('');
+    const avgSt = gbScoreInlineBg(r.avg, useColor) || `background:${zBg};font-weight:bold;`;
+    return `<tr>
+      <td style="border:1px solid #CBD5E1;text-align:center;background:${zBg};">${r.stt}</td>
+      <td style="border:1px solid #CBD5E1;text-align:left;background:${zBg};font-weight:bold;">${esc(r.name)}${r.extra ? ' (Ngoài sổ)' : ''}</td>
+      ${cells}
+      ${showAvg ? `<td style="border:1px solid #CBD5E1;text-align:center;background:${zBg};font-weight:bold;mso-number-format:'\\@';">${r.doneCnt}/${data.cols.length}</td>` : ''}
+      ${showAvg ? `<td style="border:1px solid #CBD5E1;text-align:center;mso-number-format:'0.00';${avgSt}">${r.avg !== null ? r.avg.toFixed(2) : ''}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  const footCols = data.colStats.map(cs => {
+    const avgC = cs.submitted ? (cs.sumScore / cs.submitted).toFixed(2) : '';
+    return `<td style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:center;mso-number-format:'0.00';">${avgC}</td>`;
+  }).join('');
+
+  const xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="UTF-8"><style>body{font-family:Segoe UI,Arial,sans-serif;font-size:11pt;}</style></head>
+    <body>
+      <table>
+        <tr><td colspan="${totalCols}" style="font-size:14pt;font-weight:bold;color:#004D40;text-align:center;padding:8px;">BẢNG TỔNG HỢP ĐIỂM CÁC BÀI GIAO – LỚP ${esc(data.cls)} (VẬT LÍ 10)</td></tr>
+        <tr><td colspan="${totalCols}" style="font-size:10pt;color:#475569;text-align:center;padding-bottom:8px;">Trường THPT số 2 Quang Trung – Gia Lai | Sĩ số: ${data.rows.length} HS | Tiến độ nộp: ${data.totalDone}/${data.totalExpected} (${data.completionPct}%) | Xuất ngày ${new Date().toLocaleDateString('vi-VN')}</td></tr>
+        <tr>
+          <th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;width:45px;">STT</th>
+          <th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;width:210px;text-align:left;">Họ và tên học sinh</th>
+          ${headCols}
+          ${showAvg ? `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;">Đã nộp</th>` : ''}
+          ${showAvg ? `<th style="background:#004D40;color:#FFFFFF;font-weight:bold;border:1px solid #00352C;padding:6px;">ĐTB</th>` : ''}
+        </tr>
+        ${bodyRows}
+        <tr>
+          <td colspan="2" style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:left;">ĐIỂM TRUNG BÌNH LỚP ${esc(data.cls)}</td>
+          ${footCols}
+          ${showAvg ? `<td style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:center;">${data.completionPct}%</td>` : ''}
+          ${showAvg ? `<td style="border:1px solid #004D40;background:#E0F2F1;color:#004D40;font-weight:bold;text-align:center;mso-number-format:'0.00';">${data.overallAvg !== null ? data.overallAvg.toFixed(2) : ''}</td>` : ''}
+        </tr>
+      </table>
+    </body></html>`;
+
+  const blob = new Blob(['\uFEFF' + xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `So_Diem_Bai_Giao_Lop_${data.cls}_${todayStr()}.xls`;
+  a.click();
+  toast(`📊 Đã xuất file Excel định dạng đẹp có màu cho lớp ${data.cls} (.XLS)!`);
+}
+
+
+/* ==================== IN PDF A4 ĐỀ GIAO & PHẢN HỒI NHẬN XÉT GV ==================== */
+function escJsAttr(s) {
+  return esc(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
+}
+
+function _getFeedbackTeacherSign() {
+  return (teacherAuth?.email || '').includes('suongquan')
+    ? 'Nguyễn Sương Quân'
+    : (teacherAuth?.email || 'Giáo viên bộ môn');
+}
+
+function _buildFeedbackPdfShell({ title, subtitle, metaRight, isLand = false, bodyHtml, toolbarLabel, showMissingToggle = false }) {
+  const mjSrc = document.querySelector('script[src*="mathjax" i]')?.src || '';
+  const mjTag = mjSrc
+    ? `<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']]}};<\/script><script src="${esc(mjSrc)}" defer><\/script>`
+    : '';
+  const toggleHtml = showMissingToggle
+    ? `<label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#004D40; cursor:pointer; background:#fff; padding:5px 9px; border-radius:7px; border:1px solid #99F6E4;">
+         <input type="checkbox" id="toggleHideMissing" style="width:auto;" onchange="document.querySelectorAll('tr.row-missing').forEach(tr => tr.style.display = this.checked ? 'none' : '')">
+         Ẩn HS chưa nộp
+       </label>`
+    : '';
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${esc(title)}</title>
+    ${mjTag}
+    <style>
+      @page { size: A4 ${isLand ? 'landscape' : 'portrait'}; margin: 10mm 9mm 12mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { font-family: 'Segoe UI', Arial, Tahoma, sans-serif; margin: 0; color: #0F172A; background: #fff; font-size: 11.4px; line-height: 1.4; }
+      .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#E0F2F1; border-bottom:2px solid #004D40; padding:10px 16px; position:sticky; top:0; z-index:20; }
+      .tb-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .tbtn { border:none; border-radius:8px; padding:7px 14px; font-weight:800; font-size:12.5px; cursor:pointer; background:#004D40; color:#fff; font-family:inherit; }
+      .tbtn:hover { background:#00352C; }
+      .sheet { padding:14px 16px; max-width:${isLand ? '1280px' : '860px'}; margin:0 auto; }
+      .hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #004D40; padding-bottom:7px; margin-bottom:9px; font-size:11px; line-height:1.4; }
+      .main-title { text-align:center; margin:5px 0 3px; font-size:16px; font-weight:900; color:#004D40; text-transform:uppercase; letter-spacing:0.3px; }
+      .sub-meta { text-align:center; font-size:11.2px; color:#475569; margin-bottom:10px; }
+      table { width:100%; border-collapse:collapse; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; page-break-inside:avoid; }
+      th { background:#004D40; color:#fff; border:1px solid #00352C; padding:6px 5px; font-weight:800; text-align:center; vertical-align:middle; }
+      th.left, td.left { text-align:left; }
+      td { border:1px solid #CBD5E1; padding:5px 6px; vertical-align:top; text-align:center; }
+      tbody tr:nth-child(even) td { background:#F8FAFC; }
+      .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0; break-inside:avoid; }
+      .kpi-box { border:1px solid #CBD5E1; border-top:3px solid #004D40; border-radius:7px; padding:6px 8px; text-align:center; background:#FDFBF7; }
+      .kpi-box span { display:block; font-size:9.3px; color:#64748B; font-weight:700; text-transform:uppercase; }
+      .kpi-box b { font-size:14.5px; color:#004D40; }
+      .cmt-box { background:#D1FAE5; border-left:4px solid #004D40; border-radius:7px; padding:9px 12px; margin:10px 0; break-inside:avoid; white-space:pre-line; font-size:11.6px; }
+      .es-card { border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px; margin-bottom:9px; break-inside:avoid; }
+      .es-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:1px dashed #CBD5E1; padding-bottom:4px; margin-bottom:6px; font-weight:800; color:#004D40; }
+      .photo-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:7px; }
+      .photo-item { border:1.5px solid #F87171; border-radius:7px; padding:4px; background:#FEF2F2; max-width:350px; text-align:center; break-inside:avoid; }
+      .photo-item img { max-width:100%; max-height:310px; object-fit:contain; display:block; margin:0 auto; border-radius:5px; background:#fff; }
+      .tag-ok { background:#D1FAE5; color:#065F46; padding:1px 6px; border-radius:4px; font-weight:700; font-size:9.7px; display:inline-block; }
+      .tag-wait { background:#FEF3C7; color:#92400E; padding:1px 6px; border-radius:4px; font-weight:700; font-size:9.7px; display:inline-block; }
+      .tag-miss { background:#FEE2E2; color:#991B1B; padding:1px 6px; border-radius:4px; font-weight:700; font-size:9.7px; display:inline-block; }
+      .ann-note { font-size:9.4px; color:#991B1B; font-weight:700; margin-top:2px; }
+      .sign-row { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; margin-top:16px; break-inside:avoid; font-size:11px; }
+      .foot { margin-top:11px; border-top:1px solid #CBD5E1; padding-top:5px; text-align:center; font-size:9.8px; color:#64748B; }
+      @media print {
+        .toolbar { display:none !important; }
+        .sheet { padding:0; max-width:none; }
+      }
+    </style>
+  </head><body>
+    <div class="toolbar">
+      <div>
+        <b style="color:#004D40; font-size:13px;">${esc(toolbarLabel)}</b>
+        <div style="font-size:11px; color:#334155;">Chọn Đích: <b>Lưu dưới dạng PDF</b> &bull; Bật <b>Đồ họa nền (Background graphics)</b> để giữ trọn màu sắc.</div>
+      </div>
+      <div class="tb-actions">
+        ${toggleHtml}
+        <button class="tbtn" onclick="window.print()">🖨️ In / Lưu thành PDF ngay</button>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="hdr">
+        <div>
+          <div style="font-weight:800; color:#004D40;">SỞ GD&amp;ĐT GIA LAI</div>
+          <div style="font-weight:900; font-size:12px;">TRƯỜNG THPT SỐ 2 QUANG TRUNG</div>
+          <div>Tổ: Vật lí – Công nghệ</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:800; color:#004D40;">HỆ THỐNG TỰ HỌC &amp; KHẢO THÍ VẬT LÍ 10</div>
+          <div>${esc(metaRight)}</div>
+          <div>Xuất lúc: ${new Date().toLocaleString('vi-VN')}</div>
+        </div>
+      </div>
+      <div class="main-title">${esc(title)}</div>
+      <div class="sub-meta">${subtitle}</div>
+      ${bodyHtml}
+      <div class="foot">Trường THPT số 2 Quang Trung - Gia Lai &bull; Designed with NSQ 🌻</div>
+    </div>
+    <script>
+      (function() {
+        var printed = false;
+        function triggerPrint() {
+          if (printed) return;
+          printed = true;
+          try { window.focus(); window.print(); } catch(e) {}
+        }
+        function waitImages(maxMs) {
+          var imgs = Array.prototype.slice.call(document.images || []);
+          var pending = imgs.filter(function(im) { return !im.complete; });
+          if (!pending.length) return Promise.resolve();
+          return new Promise(function(resolve) {
+            var done = 0;
+            var timer = setTimeout(resolve, maxMs);
+            function step() {
+              done++;
+              if (done >= pending.length) { clearTimeout(timer); resolve(); }
+            }
+            pending.forEach(function(im) {
+              im.addEventListener('load', step, { once: true });
+              im.addEventListener('error', step, { once: true });
+            });
+          });
+        }
+        function waitMathJax(maxMs) {
+          if (!(window.MathJax && MathJax.typesetPromise)) return Promise.resolve();
+          return Promise.race([
+            MathJax.typesetPromise().catch(function() {}),
+            new Promise(function(resolve) { setTimeout(resolve, maxMs); })
+          ]);
+        }
+        window.addEventListener('load', function() {
+          Promise.all([waitImages(2500), waitMathJax(3000)]).then(function() {
+            setTimeout(triggerPrint, 220);
+          });
+        });
+      })();
+    <\/script>
+  </body></html>`;
+}
+
+function _openFeedbackPdfWindow(docHtml, okToast, fallbackFilename = 'Ban_In_PDF_VL10.html') {
+  const w = window.open('', '_blank', 'width=1160,height=780');
+  if (!w) {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([docHtml], { type: 'text/html;charset=utf-8;' }));
+      a.download = fallbackFilename;
+      a.click();
+      toast('⚠️ Trình duyệt chặn Pop-up — đã tự tải file bản in (.HTML), cô mở file rồi bấm In / Lưu PDF nhé!');
+    } catch (e) {
+      toast('⚠️ Trình duyệt đang chặn Pop-up! Cô hãy cho phép Pop-up trên thanh địa chỉ rồi bấm lại.');
+    }
+    return;
+  }
+  w.document.open();
+  w.document.write(docHtml);
+  w.document.close();
+  if (okToast) toast(okToast);
+}
+
+/* 1) IN PDF TỔNG HỢP 1 ĐỀ GIAO CỦA CẢ LỚP / TOÀN KHỐI (KÈM LỜI NHẬN XÉT GV) */
+function printAssignmentFeedbackPDF(assignId, targetCls = '') {
+  if (!assignId) { toast('⚠️ Thiếu mã đề giao!'); return; }
+  printTargetFeedbackPDF('ASSIGN:' + assignId, targetCls);
+}
+
+function printTargetFeedbackPDF(targetVal, targetCls = '') {
+  if (!targetVal || targetVal === 'GENERAL') {
+    toast('⚠️ Cô hãy chọn một đề giao hoặc bài kiểm tra cụ thể để in PDF nhận xét!');
+    return;
+  }
+  const meta = getRosterTargetMeta(targetVal);
+  const rawCls = String(targetCls || meta.cls || '').trim().toUpperCase();
+  const forceAll = rawCls === 'ALL_CLASSES';
+  const isAll = forceAll || !rawCls || /^(KHỐI|KHOI|ALL|TẤT CẢ|TAT CA)/.test(rawCls) || rawCls.includes(',') || rawCls.includes(' ');
+  const activeRosCls = (typeof getActiveRosterClass === 'function') ? getActiveRosterClass() : '';
+
+  let classList = [];
+  if (!isAll) {
+    classList = [rawCls];
+  } else if (!forceAll && activeRosCls && activeRosCls !== 'ALL_CLASSES' && activeRosCls !== 'CUSTOM') {
+    classList = [activeRosCls];
+  } else {
+    const sSet = new Set(Object.keys(teacherCache.rosters || {}).map(x => x.toUpperCase()));
+    (teacherCache.submissions || [])
+      .filter(sb => matchSubmissionToTarget(sb, targetVal))
+      .forEach(sb => { if (sb.studentClass) sSet.add(sb.studentClass.toUpperCase()); });
+    classList = [...sSet].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  }
+  if (!classList.length) {
+    toast('⚠️ Chưa có lớp hoặc bài nộp nào cho đề giao này!');
+    return;
+  }
+
+  const hasAnyComment = (sb) =>
+    !!((sb.teacherComment || '').trim() || (sb.essayReviews || []).some(r => r && (r.teacherComment || '').trim()));
+
+  const pickBestSub = (subs) => subs.slice().sort((a, b) =>
+    ((b.reviewStatus === 'REVIEWED' ? 1 : 0) - (a.reviewStatus === 'REVIEWED' ? 1 : 0)) ||
+    ((hasAnyComment(b) ? 1 : 0) - (hasAnyComment(a) ? 1 : 0)) ||
+    (Number(b.score || 0) - Number(a.score || 0)) ||
+    (new Date(b.reviewedAt || b.submittedAt || 0) - new Date(a.reviewedAt || a.submittedAt || 0))
+  )[0];
+
+  const allRows = [];
+  let doneCnt = 0, revCnt = 0, sumScore = 0;
+
+  classList.forEach(cls => {
+    const rNames = teacherCache.rosters?.[cls]?.names || [];
+    const seen = new Set();
+    const clsSubs = (teacherCache.submissions || []).filter(sb =>
+      (sb.studentClass || '').toUpperCase() === cls && matchSubmissionToTarget(sb, targetVal)
+    );
+    const addStudent = (nm, extra = false) => {
+      const k = normStudentName(nm);
+      if (!k || seen.has(k)) return;
+      seen.add(k);
+      const mine = clsSubs.filter(sb => normStudentName(sb.studentName) === k);
+      const best = mine.length ? pickBestSub(mine) : null;
+      if (best) {
+        doneCnt++;
+        sumScore += Number(best.score || 0);
+        if (best.reviewStatus === 'REVIEWED' || hasAnyComment(best)) revCnt++;
+      }
+      allRows.push({ cls, name: nm, extra, sub: best, attempts: mine.length });
+    };
+    rNames.forEach(nm => addStudent(nm, false));
+    clsSubs
+      .slice()
+      .sort((a, b) => String(a.studentName || '').localeCompare(String(b.studentName || ''), 'vi'))
+      .forEach(sb => addStudent(sb.studentName, rNames.length > 0));
+  });
+
+  if (!allRows.length) {
+    toast('⚠️ Chưa có danh sách học sinh hoặc bài nộp nào để in PDF!');
+    return;
+  }
+
+  const avg = doneCnt ? (sumScore / doneCnt).toFixed(2) : '—';
+  const showClsTag = classList.length > 1;
+  const rowsHtml = allRows.map((r, idx) => {
+    const sb = r.sub;
+    const clsBadge = showClsTag ? ` <small style="color:#475569;">(${esc(r.cls)})</small>` : '';
+    if (!sb) {
+      return `<tr class="row-missing">
+        <td>${idx + 1}</td>
+        <td class="left"><b>${esc(r.name)}</b>${clsBadge}</td>
+        <td>—</td><td><span class="tag-miss">Chưa nộp</span></td>
+        <td>—</td><td>—</td><td>—</td><td class="left" style="color:#94A3B8;">(Chưa có bài nộp)</td>
+      </tr>`;
+    }
+    const p13 = (Number(sb.p1||0) + Number(sb.p2||0) + Number(sb.p3||0)).toFixed(2);
+    const hasEs = Array.isArray(sb.essayData) && sb.essayData.length > 0;
+    const isRev = sb.reviewStatus === 'REVIEWED';
+    const isLate = meta.due ? isSubmissionLate(sb, meta.due) : false;
+    const stHtml = isRev
+      ? '<span class="tag-ok">✅ Đã nhận xét</span>'
+      : (hasEs ? '<span class="tag-wait">⏳ Chờ chấm TL</span>' : '<span class="tag-ok">Đã nộp (TN)</span>');
+    const lateNote = isLate ? '<div style="font-size:8.8px; color:#B45309; font-weight:700; margin-top:2px;">Nộp muộn</div>' : '';
+
+    const cmtParts = [];
+    if ((sb.teacherComment || '').trim()) {
+      cmtParts.push(`<b>Chung:</b> ${esc(sb.teacherComment.trim())}`);
+    }
+    (sb.essayReviews || []).forEach((rv, qi) => {
+      if (!rv) return;
+      const annCnt = Number(rv.annotatedCount ?? (rv.annotatedPhotos?.length || 0));
+      const annTag = annCnt > 0 ? ` <span class="ann-note">[🖍️ ${annCnt} ảnh chấm đỏ]</span>` : '';
+      const hasC = (rv.teacherComment || '').trim();
+      if (hasC || isRev) {
+        cmtParts.push(`<b>TL${qi + 1} (${Number(rv.teacherScore||0).toFixed(2)}/${Number(rv.maxPts||1).toFixed(2)}đ):</b> ${hasC ? esc(rv.teacherComment.trim()) : '<i>Đã chấm điểm theo Rubric.</i>'}${annTag}`);
+      }
+    });
+    const cmtHtml = cmtParts.length
+      ? cmtParts.join('<br>')
+      : '<span style="color:#94A3B8;">(Chưa có nhận xét GV)</span>';
+
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td class="left"><b>${esc(r.name)}</b>${clsBadge}${r.extra ? ' <small style="color:#B45309;">(Ngoài sổ)</small>' : ''}${r.attempts > 1 ? `<div style="font-size:9px; color:#64748B;">${r.attempts} lần nộp</div>` : ''}</td>
+      <td>${esc(sb.examCode || '—')}</td>
+      <td>${stHtml}${lateNote}</td>
+      <td>${p13}</td>
+      <td>${hasEs ? `${Number(sb.p4||0).toFixed(2)}${isRev ? '' : '<div style="font-size:8.5px; color:#64748B;">(tạm)</div>'}` : '—'}</td>
+      <td><b style="color:#004D40; font-size:12.5px;">${Number(sb.score||0).toFixed(2)}</b></td>
+      <td class="left" style="font-size:10.4px; line-height:1.38;">${cmtHtml}</td>
+    </tr>`;
+  }).join('');
+
+  const now = new Date();
+  const dateVi = `ngày ${String(now.getDate()).padStart(2,'0')} tháng ${String(now.getMonth()+1).padStart(2,'0')} năm ${now.getFullYear()}`;
+  const teacherSign = _getFeedbackTeacherSign();
+
+  const bodyHtml = `
+    <div class="kpi-row">
+      <div class="kpi-box"><span>Sĩ số thống kê</span><b>${allRows.length} HS</b></div>
+      <div class="kpi-box"><span>Đã nộp bài</span><b style="color:#059669;">${doneCnt} / ${allRows.length}</b></div>
+      <div class="kpi-box"><span>Đã có nhận xét GV</span><b style="color:#4338CA;">${revCnt} bài</b></div>
+      <div class="kpi-box"><span>Điểm TB bài nộp</span><b style="color:#D97706;">${avg}</b></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:32px;">STT</th>
+        <th class="left" style="width:168px;">Họ và tên học sinh</th>
+        <th style="width:60px;">Mã đề</th>
+        <th style="width:94px;">Trạng thái</th>
+        <th style="width:52px;">P1–P3</th>
+        <th style="width:60px;">P4 (TL)</th>
+        <th style="width:54px;">Tổng</th>
+        <th class="left">Lời nhận xét &amp; phản hồi của Giáo viên</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="sign-row">
+      <div style="color:#475569; max-width:560px;">
+        <b>Ghi chú:</b> Khi một học sinh nộp nhiều lần, bảng ưu tiên hiển thị bài đã được giáo viên chấm và trả nhận xét chính thức; nếu chưa có sẽ ưu tiên bài có nhận xét hoặc điểm cao nhất. Bật <i>“Ẩn HS chưa nộp”</i> trên thanh công cụ nếu chỉ muốn in danh sách đã nộp.
+      </div>
+      <div style="text-align:center; width:220px; flex-shrink:0;">
+        <div><i>An Khê, ${dateVi}</i></div>
+        <div style="font-weight:800; margin-top:3px;">GIÁO VIÊN BỘ MÔN</div>
+        <div style="height:44px;"></div>
+        <div style="font-weight:800; color:#004D40;">${esc(teacherSign)}</div>
+      </div>
+    </div>`;
+
+  const codeInfo = meta.mode === 'ASSIGN' ? `Mã đề giao: ${meta.id} • Khổ A4 Ngang` : 'Thống kê theo tên đề • Khổ A4 Ngang';
+  const docHtml = _buildFeedbackPdfShell({
+    title: 'BẢNG ĐIỂM & NHẬN XÉT PHẢN HỒI ĐỀ GIAO',
+    subtitle: `Đề: <b>${esc(meta.title)}</b> &bull; Lớp: <b>${esc(classList.join(', '))}</b> &bull; Hạn nộp: ${esc(meta.due || 'Không giới hạn')}`,
+    metaRight: codeInfo,
+    isLand: true,
+    bodyHtml,
+    toolbarLabel: `📄 BẢN IN PDF ĐỀ GIAO KÈM NHẬN XÉT GV – ${meta.title}`,
+    showMissingToggle: true
+  });
+  _openFeedbackPdfWindow(
+    docHtml,
+    `🖨️ Đã mở bản in PDF kèm nhận xét GV (${allRows.length} HS • ${revCnt} bài đã nhận xét)!`,
+    `PDF_NhanXet_DeGiao_${slugKey(classList.join('_') || 'Lop')}_${todayStr()}.html`
+  );
+}
+
+/* 2) IN PDF PHIẾU PHẢN HỒI CÁ NHÂN (PHÍA HỌC SINH – TỪ studentReviewModal) */
+function printStudentReviewPDF(histId) {
+  const h = (stu.examHistory || []).find(x => x.id === histId);
+  if (!h) { toast('⚠️ Không tìm thấy bài thi này trong lịch sử!'); return; }
+  const allQRef = (typeof getCmsAllItemsWithStatus === 'function') ? getCmsAllItemsWithStatus('questions') : QUESTIONS;
+  const p13 = (Number(h.p1||0) + Number(h.p2||0) + Number(h.p3||0)).toFixed(2);
+  const essaysHtml = (h.essayReviews || []).map((r, i) => {
+    const qRef = allQRef.find(x => x.id === r.qId) || {};
+    const photos = (r.annotatedPhotos || []).filter(ap => ap && ap.dataUrl);
+    return `<div class="es-card">
+      <div class="es-head">
+        <span>Bài Tự luận ${i + 1}${r.qId ? ` (${esc(r.qId)})` : ''}</span>
+        <span>${r.aiScore !== null && r.aiScore !== undefined ? `AI tạm: ${Number(r.aiScore).toFixed(2)}đ • ` : ''}GV chấm: ${Number(r.teacherScore||0).toFixed(2)} / ${Number(r.maxPts||1).toFixed(2)}đ</span>
+      </div>
+      ${qRef.text ? `<div style="font-size:11px; color:#334155; margin-bottom:5px; white-space:pre-line;"><b>Đề bài:</b> ${esc(qRef.text)}</div>` : ''}
+      <div style="font-size:11.6px;"><b>💬 Nhận xét của cô:</b> ${esc(r.teacherComment || 'Đã chấm theo biểu điểm Rubric.')}</div>
+      ${photos.length ? `<div class="photo-grid">${photos.map(ap => `<div class="photo-item"><img src="${ap.dataUrl}" alt="Trang ${ap.page}"><div class="ann-note">🖍️ Bài chấm đỏ – Trang ${ap.page}</div></div>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const bodyHtml = `
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; margin-bottom:6px;">
+      <span>Họ và tên: <b>${esc(stu.name || 'Học sinh')}</b> &bull; Lớp: <b>${esc(stu.cls || '')}</b>${h.examCode ? ` &bull; Mã đề: <b>${esc(h.examCode)}</b>` : ''}</span>
+      <span>Ngày trả bài: <b>${esc(h.reviewedAt ? new Date(h.reviewedAt).toLocaleString('vi-VN') : (h.date || ''))}</b></span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-box"><span>Tổng điểm chính thức</span><b style="color:#059669;">${Number(h.score||0).toFixed(2)} / 10</b></div>
+      <div class="kpi-box"><span>Trắc nghiệm (P1–P3)</span><b>${p13}</b></div>
+      <div class="kpi-box"><span>Tự luận (P4 – GV)</span><b style="color:#D97706;">${Number(h.p4||0).toFixed(2)}</b></div>
+      <div class="kpi-box"><span>Trạng thái</span><b style="font-size:12px;">${h.reviewStatus === 'REVIEWED' ? '✅ Đã chấm lại' : 'Đã nộp'}</b></div>
+    </div>
+    ${h.teacherComment ? `<div class="cmt-box"><b>🌟 Lời nhận xét chung của Cô giáo:</b>\n${esc(h.teacherComment)}</div>` : ''}
+    ${essaysHtml || '<div class="es-card" style="color:#475569;">Đề này không có bài tự luận hoặc chưa có nhận xét chi tiết từng bài.</div>'}`;
+
+  const docHtml = _buildFeedbackPdfShell({
+    title: 'PHIẾU KẾT QUẢ & NHẬN XÉT PHẢN HỒI CỦA GIÁO VIÊN',
+    subtitle: `Bài kiểm tra: <b>${esc(h.title || '')}</b>`,
+    metaRight: 'Phiếu cá nhân • Khổ A4 Dọc',
+    isLand: false,
+    bodyHtml,
+    toolbarLabel: `📄 PHIẾU PHẢN HỒI PDF – ${stu.name || 'HS'}`
+  });
+  _openFeedbackPdfWindow(
+    docHtml,
+    '🖨️ Đã mở bản in PDF Phiếu phản hồi cá nhân!',
+    `Phieu_Phan_Hoi_${slugKey(stu.name || 'HS')}_${todayStr()}.html`
+  );
+}
+
+/* 3) IN PDF PHIẾU PHẢN HỒI CÁ NHÂN (PHÍA GIÁO VIÊN – TỪ teacherEssayModal) */
+function printTeacherEssaySinglePDF() {
+  if (!_teActiveSub) return;
+  const sb = _teActiveSub;
+  const allQRef = getCmsAllItemsWithStatus('questions');
+  const hasEssays = Array.isArray(sb.essayData) && sb.essayData.length > 0;
+  const p13 = Number(sb.p1||0) + Number(sb.p2||0) + Number(sb.p3||0);
+  let p4 = 0, maxEs = 0;
+
+  const essaysHtml = (sb.essayData || []).map((ed, i) => {
+    const qRef = allQRef.find(x => x.id === ed.qId) || {};
+    const mx = Number(ed.maxPts || qRef.points || 1);
+    maxEs += mx;
+    const scEl = document.getElementById('teSc_' + i);
+    const cmtEl = document.getElementById('teCmt_' + i);
+    const sc = scEl
+      ? Math.max(0, Math.min(mx, parseFloat(scEl.value) || 0))
+      : Number(sb.essayReviews?.[i]?.teacherScore || 0);
+    const cmt = cmtEl ? cmtEl.value.trim() : (sb.essayReviews?.[i]?.teacherComment || '');
+    p4 += sc;
+    const photos = (ed.photos || []).map((orig, pi) => {
+      const prevEl = document.getElementById(`teImg_${i}_${pi}`);
+      const annUrl = _teAnnotatedMap[`${i}_${pi}`];
+      const src = prevEl?.dataset?.rotatedUrl || annUrl || orig;
+      return { page: pi + 1, src, isAnn: !!annUrl };
+    });
+    return `<div class="es-card">
+      <div class="es-head">
+        <span>Bài Tự luận ${i + 1}${ed.qId ? ` (${esc(ed.qId)})` : ''}</span>
+        <span>${ed.aiGrade ? `AI tạm: ${Number(ed.aiGrade.totalScore||0).toFixed(2)}đ • ` : ''}GV chấm: ${sc.toFixed(2)} / ${mx.toFixed(2)}đ</span>
+      </div>
+      <div style="font-size:11px; color:#334155; margin-bottom:5px; white-space:pre-line;"><b>Đề bài:</b> ${esc(ed.text || qRef.text || '')}</div>
+      ${ed.draft ? `<div style="font-size:10.9px; background:#F8FAFC; border:1px solid #E2E8F0; padding:5px 8px; border-radius:6px; margin-bottom:5px; white-space:pre-line;"><b>Nháp HS:</b> ${esc(ed.draft)}</div>` : ''}
+      <div style="font-size:11.6px;"><b>💬 Nhận xét của cô:</b> ${esc(cmt || 'Đã rà soát theo biểu điểm Rubric.')}</div>
+      ${photos.length ? `<div class="photo-grid">${photos.map(p => `<div class="photo-item" style="border-color:${p.isAnn ? '#F87171' : '#CBD5E1'}; background:${p.isAnn ? '#FEF2F2' : '#F8FAFC'};"><img src="${p.src}" alt="Trang ${p.page}"><div class="ann-note" style="color:${p.isAnn ? '#991B1B' : '#475569'};">${p.isAnn ? '🖍️ Đã chấm đỏ' : '📷 Ảnh bài làm'} – Trang ${p.page}</div></div>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  let total;
+  if (hasEssays) {
+    const maxRaw = Number(sb.maxRaw || (7 + maxEs));
+    total = maxRaw > 0 ? Math.min(10, +(((p13 + p4) / maxRaw) * 10).toFixed(2)) : 0;
+  } else {
+    p4 = Number(sb.p4 || 0);
+    total = Number(sb.score || 0);
+  }
+  const overallCmt = (document.getElementById('teOverallCmt')?.value ?? sb.teacherComment ?? '').trim();
+  const now = new Date();
+  const dateVi = `ngày ${String(now.getDate()).padStart(2,'0')} tháng ${String(now.getMonth()+1).padStart(2,'0')} năm ${now.getFullYear()}`;
+  const teacherSign = _getFeedbackTeacherSign();
+
+  const bodyHtml = `
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; margin-bottom:6px;">
+      <span>Họ và tên: <b>${esc(sb.studentName)}</b> &bull; Lớp: <b>${esc(sb.studentClass)}</b> &bull; Mã đề: <b>${esc(sb.examCode || '—')}</b></span>
+      <span>Nộp lúc: <b>${sb.submittedAt ? new Date(sb.submittedAt).toLocaleString('vi-VN') : '—'}</b></span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-box"><span>Tổng điểm chính thức</span><b style="color:#059669;">${total.toFixed(2)} / 10</b></div>
+      <div class="kpi-box"><span>Trắc nghiệm (P1–P3)</span><b>${p13.toFixed(2)}</b></div>
+      <div class="kpi-box"><span>Tự luận (P4 – GV)</span><b style="color:#D97706;">${p4.toFixed(2)}</b></div>
+      <div class="kpi-box"><span>Trung thực</span><b>${sb.integrityScore ?? 100}%</b></div>
+    </div>
+    ${overallCmt ? `<div class="cmt-box"><b>🌟 Lời nhận xét chung của Giáo viên:</b>\n${esc(overallCmt)}</div>` : ''}
+    ${essaysHtml || '<div class="es-card" style="color:#475569;">Đề này không có bài tự luận. Điểm số giữ nguyên từ kết quả Trắc nghiệm (P1–P3).</div>'}
+    <div class="sign-row">
+      <div style="color:#64748B;">Đã rà soát bởi: <b>${esc(teacherAuth?.email || 'GV bộ môn')}</b></div>
+      <div style="text-align:center; width:215px; flex-shrink:0;">
+        <div><i>An Khê, ${dateVi}</i></div>
+        <div style="font-weight:800; margin-top:2px;">GIÁO VIÊN CHẤM BÀI</div>
+        <div style="height:40px;"></div>
+        <div style="font-weight:800; color:#004D40;">${esc(teacherSign)}</div>
+      </div>
+    </div>`;
+
+  const docHtml = _buildFeedbackPdfShell({
+    title: 'PHIẾU CHẤM & NHẬN XÉT PHẢN HỒI BÀI LÀM',
+    subtitle: `Đề giao: <b>${esc(sb.examTitle || '')}</b>`,
+    metaRight: `Lớp ${sb.studentClass} • Khổ A4 Dọc`,
+    isLand: false,
+    bodyHtml,
+    toolbarLabel: `📄 PHIẾU CHẤM PDF – ${sb.studentName} (${sb.studentClass})`
+  });
+  _openFeedbackPdfWindow(
+    docHtml,
+    `🖨️ Đã mở bản in PDF bài làm & nhận xét của ${sb.studentName}!`,
+    `Phieu_Cham_${slugKey(sb.studentName || 'HS')}_${todayStr()}.html`
+  );
 }
 
 </script>
