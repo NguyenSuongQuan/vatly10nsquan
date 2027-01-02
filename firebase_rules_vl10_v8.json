@@ -1,0 +1,146 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "vl10_pro_v2": {
+      ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+      ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+
+      "config": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+      },
+
+      "cms": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+      },
+
+      "cms_lab_code": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$labId": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+        }
+      },
+
+      "assignments": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+      },
+
+      "rosters": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+      },
+
+      "roster_verify": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+        }
+      },
+
+      "students": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$sKey": {
+            ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+            ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || (newData.exists() && newData.hasChildren(['name', 'cls', 'xp']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 80 && newData.child('cls').isString() && newData.child('cls').val().length <= 20 && newData.child('xp').isNumber() && newData.child('xp').val() >= 0 && newData.child('xp').val() <= 200000)"
+          }
+        }
+      },
+
+      "submissions": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$subId": {
+            ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+            ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || (newData.exists() && (!data.exists() || data.child('reviewStatus').val() !== 'REVIEWED' || data.child('allowEssayResubmit').val() === true) && newData.hasChildren(['studentName', 'studentClass', 'score']) && newData.child('studentName').isString() && newData.child('studentName').val().length <= 80 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 10)"
+          }
+        }
+      },
+
+      "essay_photos": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$subId": {
+            ".read": true,
+            "raw": {
+              ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || newData.exists()"
+            },
+            "annotated": {
+              ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+            }
+          }
+        }
+      },
+
+      "essay_reviews": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$reviewCode": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+        }
+      },
+
+      "integrity_logs": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$logId": {
+            ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || (!data.exists() && newData.exists() && newData.hasChildren(['studentName', 'code', 'at']))"
+          }
+        }
+      },
+
+      "student_state": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$stuHash": {
+            ".read": true,
+            ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || (newData.exists() && newData.hasChildren(['updatedAt']) && newData.child('xp').isNumber() && newData.child('xp').val() >= 0 && newData.child('xp').val() <= 200000 && !newData.hasChild('name') && !newData.hasChild('studentName'))"
+          }
+        }
+      },
+
+      "exam_snapshots": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$subId": {
+            ".read": true,
+            ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || (!data.exists() && newData.exists() && newData.hasChildren(['title', 'qOrder', 'ans', 'submittedAt']) && !newData.hasChild('studentName'))"
+          }
+        }
+      },
+
+      "exam_drafts": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$cKey": {
+          "$stuHash": {
+            ".read": true,
+            "$examKey": {
+              ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2' || !newData.exists() || (newData.hasChildren(['title', 'updatedAt']) && !newData.hasChild('studentName'))"
+            }
+          }
+        }
+      },
+
+      "profile_redirects": {
+        ".read": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'",
+        "$oldKey": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === '6tDWlE3eAPbrsRvusjhibWg4iDR2'"
+        }
+      }
+    }
+  }
+}
