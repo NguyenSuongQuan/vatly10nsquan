@@ -8246,14 +8246,335 @@ async function commitTeacherRenameStudent() {
 
 /* ==================== V7.9.1: UNIFIED PDF INTEGRITY PRINT TOGGLE ==================== */
 
-/* ==================== TEACHER PORTAL PROMAX v8 UPGRADES ====================
- * 1) Sổ lớp: Bật/tắt "Chọn tên từ danh sách lớp" + Chế độ hiển thị (Đầy đủ / Rút gọn Zero-PII)
- * 2) CMS: Thêm kho "🧪 Phòng Lab" (Admin thêm/sửa/bật-tắt Lab: Built-in, File URL, hoặc Upload HTML)
- *         + Mở rộng Chuyên đề (Học kì HK1/HK2/CDLC, Tuần, STEM, Từ khóa Ma trận, Ẩn/Hiện)
- * 3) Ma trận: Cờ chống lộ đáp án theo hạn nộp (IMMEDIATE / AFTER_DUE + Mở khóa nhanh)
- *             + Đọc Ma trận ngoại tuyến động theo từ khóa của mọi chuyên đề
- * 4) Sửa tên HS: Tự ghi profile_redirects lên Firebase để máy cũ HS tự đồng bộ tên chuẩn
+/* ==================== TEACHER PORTAL PROMAX v8.1 UPGRADES ====================
+ * 1) Nút 1 chạm "☁️ Đồng bộ bài cũ v7 → v8": Đổ toàn bộ students/ & submissions/ sang student_state/ + exam_snapshots/ (Zero-PII)
+ * 2) Sổ lớp: Bật/tắt "Chọn tên từ danh sách lớp" + Chế độ hiển thị (Đầy đủ / Rút gọn Zero-PII)
+ * 3) CMS: Thêm kho "🧪 Phòng Lab" + Mở rộng Chuyên đề (Học kì HK1/HK2/CDLC, Tuần, STEM, Từ khóa Ma trận)
+ * 4) Ma trận: Cờ chống lộ đáp án theo hạn nộp (IMMEDIATE / AFTER_DUE) + Đọc Ma trận ngoại tuyến động
+ * 5) Sửa tên HS: Tự ghi profile_redirects lên Firebase để máy cũ HS tự đồng bộ tên chuẩn
  */
+
+/* --- 0. ONE-CLICK LEGACY v7.9.2 -> v8 CROSS-DEVICE MIGRATION ENGINE --- */
+function injectV8LegacySyncButton() {
+  if (document.getElementById('btnMigrateV7ToV8State')) return;
+  const bwBadge = document.getElementById('tBandwidthBadge');
+  const host = bwBadge?.parentElement;
+  if (!host) return;
+  const btn = document.createElement('button');
+  btn.id = 'btnMigrateV7ToV8State';
+  btn.type = 'button';
+  btn.className = 'btn btn-indigo btn-sm';
+  btn.style.cssText = 'padding:4px 10px; font-size:11.6px;';
+  btn.title = 'Đổ toàn bộ điểm, bài thi & tiến trình đã nộp từ bản v7.9.2 sang nhánh đa thiết bị v8 (Zero-PII) để học sinh mở trên máy nào cũng thấy đủ bài đã làm!';
+  btn.textContent = '☁️ Đồng bộ bài cũ v7 → v8';
+  btn.onclick = migrateLegacyHistoryToV8State;
+  host.insertBefore(btn, bwBadge);
+}
+
+const _v81_origInitTeacherTab = initTeacherTab;
+initTeacherTab = function() {
+  _v81_origInitTeacherTab();
+  injectV8LegacySyncButton();
+};
+
+const _v81_origLoadTeacherData = loadTeacherData;
+loadTeacherData = async function(forceScope = null) {
+  injectV8LegacySyncButton();
+  return _v81_origLoadTeacherData(forceScope);
+};
+
+function _v81ResolveAssignIdForLegacySub(sb) {
+  if (sb.assignId) return sb.assignId;
+  if (sb.matrixId) return sb.matrixId;
+  const assigns = Object.values(teacherCache.assignments || {});
+  for (const a of assigns) {
+    if (a && a.id && matchSubmissionToTarget(sb, 'ASSIGN:' + a.id)) return a.id;
+  }
+  return '';
+}
+
+function _v81BuildLegacySnapshot(sb, resolvedAssignId, clsNorm) {
+  let qsets = null;
+  const assignObj = resolvedAssignId ? teacherCache.assignments?.[resolvedAssignId] : null;
+  if (assignObj?.mode === 'MATRIX_BLUEPRINT' && assignObj.matrixConfig && assignObj.matrixConfig.uniqueMode !== 'REROLL' && typeof generateUniqueStudentMatrixExam === 'function') {
+    try {
+      qsets = generateUniqueStudentMatrixExam(assignObj.matrixConfig, assignObj.id, sb.studentName || '', clsNorm, '').qsets;
+    } catch {}
+  }
+  if (!qsets && Array.isArray(sb.examQIds) && sb.examQIds.length) {
+    const mcq = [], tf = [], sa = [];
+    sb.examQIds.forEach(qid => {
+      const q = QUESTION_MAP.get(qid);
+      if (!q) return;
+      if (q.type === 'mcq') mcq.push(cloneObj(q));
+      else if (q.type === 'tf') tf.push(cloneObj(q));
+      else if (q.type === 'sa') sa.push(cloneObj(q));
+    });
+    const essay = (sb.essayData || []).map(ed => {
+      const q = QUESTION_MAP.get(ed.qId);
+      return q ? cloneObj(q) : { id: ed.qId, type: 'essay', points: Number(ed.maxPts || 1), text: ed.text || '', rubric: [] };
+    });
+    if (mcq.length || tf.length || sa.length || essay.length) qsets = { mcq, tf, sa, essay };
+  }
+  if (!qsets) {
+    const offM = String(sb.examTitle || '').match(/(?:MÃ\s*10([1-5])|SỐ\s*0?([1-5]))/i);
+    if (offM) {
+      const srcName = `Đề CK1 #0${offM[1] || offM[2]}`;
+      const sub = QUESTIONS.filter(q => q.source === srcName);
+      if (sub.length) {
+        qsets = {
+          mcq: sub.filter(q => q.type === 'mcq').map(cloneObj),
+          tf: sub.filter(q => q.type === 'tf').map(cloneObj),
+          sa: sub.filter(q => q.type === 'sa').map(cloneObj),
+          essay: sub.filter(q => q.type === 'essay').map(cloneObj)
+        };
+      }
+    }
+  }
+  if (!qsets) return null;
+
+  const compactQ = (arr) => (arr || []).map(q => ({
+    id: q.id,
+    optOrder: Array.isArray(q.optOrder) ? q.optOrder : null,
+    stmtOrder: Array.isArray(q.stmtOrder) ? q.stmtOrder : null,
+    points: q.type === 'essay' ? Number(q.points || 1) : undefined
+  }));
+  const choicesMap = sb.itemChoices || {};
+  const mcqAns = qsets.mcq.map(q => {
+    const origCh = choicesMap[q.id];
+    if (typeof origCh !== 'number' || origCh < 0) return -1;
+    return Array.isArray(q.optOrder) ? q.optOrder.indexOf(origCh) : origCh;
+  });
+  const essayDrafts = qsets.essay.map((q, i) => String(sb.essayData?.[i]?.draft || ''));
+  const essaySteps = qsets.essay.map((q, i) => Array.isArray(sb.essayData?.[i]?.rubricChecked) ? sb.essayData[i].rubricChecked : (q.rubric || []).map(() => false));
+
+  // ZERO-PII: Tuyệt đối không chứa studentName!
+  return {
+    subId: sb.subId || sb.id,
+    reviewCode: sb.reviewCode || '',
+    title: sb.examTitle || '',
+    assignId: resolvedAssignId || '',
+    examCode: sb.examCode || '',
+    matrixId: sb.matrixId || resolvedAssignId || '',
+    tfMode: assignObj?.matrixConfig?.tfMode || 'cv7991',
+    answerPolicy: assignObj?.answerPolicy || 'IMMEDIATE',
+    due: assignObj?.due || '',
+    maxRaw: Number(sb.maxRaw || 10),
+    isLegacyMigrated: true,
+    qOrder: { mcq: compactQ(qsets.mcq), tf: compactQ(qsets.tf), sa: compactQ(qsets.sa), essay: compactQ(qsets.essay) },
+    ans: { mcq: mcqAns, tf: qsets.tf.map(() => [null, null, null, null]), sa: qsets.sa.map(() => ''), essayDrafts, essaySteps },
+    scores: { total: Number(sb.score || 0), p1: Number(sb.p1 || 0), p2: Number(sb.p2 || 0), p3: Number(sb.p3 || 0), p4: Number(sb.p4 || 0) },
+    nlPct: sb.nlPct || { NL1: 0, NL2: 0, NL3: 0 },
+    errCounts: sb.errCounts || {},
+    wrongIds: sb.wrongIds || [],
+    submittedAt: sb.submittedAt || new Date().toISOString()
+  };
+}
+
+let _v8Migrating = false;
+async function migrateLegacyHistoryToV8State() {
+  if (_v8Migrating) return;
+  const scope = teacherCache.loadedScope || 'ALL';
+  const stus = teacherCache.students || [];
+  const subs = teacherCache.submissions || [];
+  if (!stus.length && !subs.length) {
+    toast('⚠️ Chưa có dữ liệu học sinh/bài nộp! Cô bấm "🔄 Tải dữ liệu mới nhất" trước nhé.');
+    return;
+  }
+
+  // Nhóm toàn bộ hồ sơ + bài nộp theo (Lớp chuẩn, Tên chuẩn)
+  const grouped = new Map();
+  const resolveOfficialName = (clsNorm, rawName) => {
+    const rNames = getRosterNamesCI(clsNorm);
+    const k = normStudentName(rawName);
+    const hit = rNames.find(n => normStudentName(n) === k);
+    return hit || formatVietnameseName(rawName);
+  };
+  const ensureBucket = (clsRaw, nameRaw) => {
+    const clsNorm = normClassKey(clsRaw);
+    const nameNorm = normStudentName(nameRaw);
+    if (!clsNorm || !nameNorm || nameNorm.split(' ').length < 2) return null;
+    const key = `${clsNorm}__${nameNorm}`;
+    if (!grouped.has(key)) {
+      const dispName = resolveOfficialName(clsNorm, nameRaw);
+      grouped.set(key, {
+        clsNorm,
+        cKey: slugKey(clsNorm).toUpperCase(),
+        dispName,
+        stuHash: rosterNameHash(clsNorm, dispName),
+        profiles: [],
+        subs: []
+      });
+    }
+    return grouped.get(key);
+  };
+
+  stus.forEach(s => { const b = ensureBucket(s.cls || s.cKey, s.name); if (b) b.profiles.push(s); });
+  subs.forEach(sb => { const b = ensureBucket(sb.studentClass || sb.cKey, sb.studentName); if (b) b.subs.push(sb); });
+
+  const buckets = [...grouped.values()];
+  if (!buckets.length) { toast('⚠️ Không tìm thấy học sinh hợp lệ để đồng bộ.'); return; }
+
+  const scopeNote = scope === 'ALL' ? 'TOÀN KHỐI (Tất cả các lớp)' : `chỉ Lớp ${scope} (muốn đồng bộ cả khối thì chọn "Tất cả các lớp" ở thanh trên trước)`;
+  const ok = await uiConfirm(
+    `Đồng bộ lịch sử bài thi & tiến trình cũ từ bản v7.9.2 sang nhánh đa thiết bị v8?\n\n` +
+    `• Phạm vi hiện tại: ${scopeNote}\n` +
+    `• Tổng số học sinh sẽ đồng bộ: ${buckets.length} HS (${subs.length} bài nộp)\n` +
+    `• An toàn tuyệt đối: Tự gộp (KHÔNG ghi đè mất tiến trình mới) và ẩn danh 100% Zero-PII!\n` +
+    `• Sau khi chạy xong, học sinh mở trên bất kỳ thiết bị nào sẽ thấy ngay toàn bộ bài đã làm!`,
+    { title: '☁️ Đồng bộ lịch sử v7.9.2 → Đa thiết bị v8', okText: `🚀 Đồng bộ ngay ${buckets.length} HS` }
+  );
+  if (!ok) return;
+
+  _v8Migrating = true;
+  const btn = document.getElementById('btnMigrateV7ToV8State');
+  if (btn) { btn.disabled = true; btn.textContent = `⏳ 0/${buckets.length} HS...`; }
+
+  let doneStu = 0, syncedSubs = 0, createdSnaps = 0, failedStu = 0;
+
+  const processOneBucket = async (b) => {
+    try {
+      const statePath = `student_state/${encodeURIComponent(b.cKey)}/${encodeURIComponent(b.stuHash)}`;
+      const existing = await fbRequest(statePath, 'GET', null, true).catch(() => null);
+      const ex = (existing && typeof existing === 'object') ? existing : {};
+
+      const maxXp = Math.max(Number(ex.xp || 0), ...b.profiles.map(p => Number(p.xp || 0)), 0);
+      const maxSpeed = Math.max(Number(ex.speedBest || 0), ...b.profiles.map(p => Number(p.speedBest || 0)), 0);
+
+      const dateSet = new Set(Array.isArray(ex.activeDates) ? ex.activeDates : []);
+      const solvedSet = new Set(Array.isArray(ex.solvedIds) ? ex.solvedIds : []);
+      const mistakeSet = new Set(Array.isArray(ex.mistakes) ? ex.mistakes : []);
+      const histMap = new Map();
+      (ex.examIndex || []).forEach(item => { if (item && item.id) histMap.set(item.id, item); });
+
+      b.profiles.forEach(p => {
+        if (p.updatedAt && /^\d{4}-\d{2}-\d{2}/.test(p.updatedAt)) dateSet.add(p.updatedAt.slice(0, 10));
+      });
+
+      for (const sb of b.subs) {
+        const sid = sb.subId || sb.id;
+        if (!sid) continue;
+        const resolvedAssignId = _v81ResolveAssignIdForLegacySub(sb);
+        if (sb.submittedAt && /^\d{4}-\d{2}-\d{2}/.test(sb.submittedAt)) dateSet.add(sb.submittedAt.slice(0, 10));
+
+        const wrongSet = new Set(sb.wrongIds || []);
+        (sb.examQIds || []).forEach(qid => {
+          if (wrongSet.has(qid)) mistakeSet.add(qid);
+          else { solvedSet.add(qid); mistakeSet.delete(qid); }
+        });
+        wrongSet.forEach(qid => { if (!solvedSet.has(qid)) mistakeSet.add(qid); });
+
+        // Tạo bản chụp xem lại exam_snapshots (nếu chưa có)
+        let hasSnap = !!histMap.get(sid)?.hasSnapshot;
+        if (!hasSnap) {
+          const snapObj = _v81BuildLegacySnapshot(sb, resolvedAssignId, b.clsNorm);
+          if (snapObj) {
+            const snapPath = `exam_snapshots/${encodeURIComponent(b.cKey)}/${encodeURIComponent(sid)}`;
+            const curSnap = await fbRequest(snapPath, 'GET', null, true).catch(() => null);
+            if (!curSnap) {
+              await fbRequest(snapPath, 'PUT', snapObj, true).catch(() => {});
+              createdSnaps++;
+            }
+            hasSnap = true;
+          }
+        }
+
+        const lightEssayMeta = (sb.essayData || []).map(ed => ({
+          qId: String(ed.qId || ''),
+          lessonId: String(ed.lessonId || ''),
+          maxPts: Number(ed.maxPts || 1),
+          text: String(ed.text || ''),
+          draft: String(ed.draft || ''),
+          photoCount: Number(ed.photoCount ?? (ed.photos?.length || 0)),
+          photoSplit: true
+        }));
+        const lightEssayReviews = (sb.essayReviews || []).map(rv => ({
+          qId: String(rv.qId || ''),
+          maxPts: Number(rv.maxPts || 1),
+          aiScore: rv.aiScore ?? null,
+          teacherScore: Number(rv.teacherScore || 0),
+          teacherComment: String(rv.teacherComment || ''),
+          annotatedCount: Number(rv.annotatedCount ?? (rv.annotatedPhotos?.length || 0))
+        }));
+
+        const prevH = histMap.get(sid) || {};
+        histMap.set(sid, {
+          ...prevH,
+          id: sid,
+          reviewCode: sb.reviewCode || prevH.reviewCode || '',
+          title: sb.examTitle || prevH.title || '',
+          assignId: resolvedAssignId || prevH.assignId || '',
+          examCode: sb.examCode || prevH.examCode || '',
+          matrixId: sb.matrixId || resolvedAssignId || prevH.matrixId || '',
+          studentClass: b.clsNorm,
+          score: Number(sb.score || 0),
+          p1: Number(sb.p1 || 0), p2: Number(sb.p2 || 0), p3: Number(sb.p3 || 0), p4: Number(sb.p4 || 0),
+          maxRaw: Number(sb.maxRaw || 10),
+          reviewStatus: sb.reviewStatus || prevH.reviewStatus || 'SELF_CHECKED',
+          teacherComment: sb.teacherComment || prevH.teacherComment || '',
+          allowEssayResubmit: !!sb.allowEssayResubmit,
+          allowEssayResubmitAt: sb.allowEssayResubmitAt || '',
+          essayResubmitCount: Number(sb.essayResubmitCount || 0),
+          essayResubmittedAt: sb.essayResubmittedAt || '',
+          reviewedAt: sb.reviewedAt || prevH.reviewedAt || '',
+          hasSnapshot: hasSnap,
+          totalPhotos: lightEssayMeta.reduce((s, e) => s + e.photoCount, 0),
+          nlPct: sb.nlPct || prevH.nlPct || null,
+          errCounts: sb.errCounts || prevH.errCounts || null,
+          wrongIds: (sb.wrongIds || []).slice(0, 60),
+          examQIds: (sb.examQIds || []).slice(0, 60),
+          essayDataMeta: lightEssayMeta,
+          essayReviews: lightEssayReviews,
+          date: sb.submittedAt ? new Date(sb.submittedAt).toLocaleString('vi-VN') : (prevH.date || ''),
+          iso: sb.submittedAt || prevH.iso || new Date().toISOString(),
+          cloudSynced: true
+        });
+        syncedSubs++;
+      }
+
+      const mergedExamIndex = [...histMap.values()].sort((a, b2) => new Date(a.iso || 0) - new Date(b2.iso || 0)).slice(-60);
+      const payload = {
+        v: 8,
+        xp: Math.max(0, Math.min(200000, Math.round(maxXp))),
+        speedBest: maxSpeed,
+        audioCount: Number(ex.audioCount || 0),
+        activeDates: [...dateSet].sort().slice(-180),
+        daily: ex.daily || { date: todayStr(), count: 0, labHits: 0 },
+        solvedIds: [...solvedSet],
+        mistakes: [...mistakeSet],
+        mistakeTs: ex.mistakeTs || {},
+        masteredFlash: Array.isArray(ex.masteredFlash) ? ex.masteredFlash : [],
+        flashSRS: ex.flashSRS || {},
+        labExplored: Array.isArray(ex.labExplored) ? ex.labExplored : [],
+        guideReadIds: Array.isArray(ex.guideReadIds) ? ex.guideReadIds : [],
+        examIndex: mergedExamIndex,
+        migratedFromV7At: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      await fbRequest(statePath, 'PUT', payload, true);
+      doneStu++;
+    } catch (err) {
+      failedStu++;
+      console.error('migrateLegacyHistoryToV8State error:', b.dispName, err);
+    } finally {
+      if (btn) btn.textContent = `⏳ ${doneStu + failedStu}/${buckets.length} HS...`;
+    }
+  };
+
+  // Chạy song song 5 luồng để đồng bộ siêu nhanh (~8-15 giây cho cả khối)
+  const queue = buckets.slice();
+  const workers = Array.from({ length: Math.min(5, queue.length) }, async () => {
+    while (queue.length) {
+      const next = queue.shift();
+      if (next) await processOneBucket(next);
+    }
+  });
+  await Promise.all(workers);
+
+  _v8Migrating = false;
+  if (btn) { btn.disabled = false; btn.textContent = '☁️ Đồng bộ bài cũ v7 → v8'; }
+  toast(`✅ Đồng bộ thành công ${doneStu}/${buckets.length} HS (${syncedSubs} bài thi • ${createdSnaps} bản xem lại)${failedStu ? ` • ${failedStu} lỗi` : ''}!`);
+}
 
 /* --- 1. ROSTER NAME PICKER + PRIVACY MODE --- */
 const _v7_buildZeroPiiVerifyPayload = buildZeroPiiVerifyPayload;
@@ -8302,8 +8623,7 @@ saveClassRoster = async function(overrideNames = null, overridePinOpts = null) {
     cls, names,
     pins: Object.keys(nextPins).length ? nextPins : null,
     pinRequired: pinRequired && Object.keys(nextPins).length > 0,
-    allowNamePicker,
-    pickerPrivacy,
+    allowNamePicker, pickerPrivacy,
     updatedAt: new Date().toISOString()
   };
   const verifyPayload = buildZeroPiiVerifyPayload(cls, names, {
@@ -8335,13 +8655,11 @@ async function toggleClassNamePicker() {
   const cls = getActiveRosterClass();
   const obj = teacherCache.rosters?.[cls];
   if (!cls || cls === 'ALL_CLASSES' || !obj?.names?.length) { toast('⚠️ Hãy lưu sổ lớp trước!'); return; }
-  const nextVal = !(obj.allowNamePicker !== false);
   await saveClassRoster(obj.names, {
     pins: obj.pins || {}, pinRequired: !!obj.pinRequired,
-    allowNamePicker: nextVal, pickerPrivacy: obj.pickerPrivacy || 'FULL'
+    allowNamePicker: !(obj.allowNamePicker !== false), pickerPrivacy: obj.pickerPrivacy || 'FULL'
   });
 }
-
 async function setClassPickerPrivacy(mode) {
   const cls = getActiveRosterClass();
   const obj = teacherCache.rosters?.[cls];
@@ -8373,14 +8691,14 @@ renderTeacherRoster = function() {
       <button type="button" class="btn ${allow ? 'btn-emerald' : 'btn-ghost'} btn-sm" onclick="toggleClassNamePicker()">
         ${allow ? '✅ Đang BẬT chọn tên' : '🔒 Đang TẮT (HS tự gõ)'}
       </button>
-      ${allow ? `<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="setClassPickerPrivacy(this.value)" title="Chế độ hiển thị tên trong danh sách chọn">
+      ${allow ? `<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="setClassPickerPrivacy(this.value)">
         <option value="FULL" ${priv === 'FULL' ? 'selected' : ''}>Hiển thị đầy đủ (05. Nguyễn Văn An)</option>
         <option value="MASKED" ${priv === 'MASKED' ? 'selected' : ''}>Rút gọn bảo mật (05. Nguyễn V. An)</option>
       </select>` : ''}
     </div>`;
 };
 
-/* --- 2. CMS OPEN LAB STUDIO + ENHANCED LESSONS (HK1 / HK2 / CDLC) --- */
+/* --- 2. CMS OPEN LAB STUDIO + ENHANCED LESSONS --- */
 switchCmsRepo = function(repo) {
   cmsRepo = repo; cmsPage = 1;
   ['questions','flashcards','guides','lessons','labs'].forEach(k => {
@@ -8417,10 +8735,7 @@ renderCmsPanel = function() {
 
 const _v7_renderCmsList = renderCmsList;
 renderCmsList = function() {
-  if (cmsRepo !== 'labs' && cmsRepo !== 'lessons') {
-    _v7_renderCmsList();
-    return;
-  }
+  if (cmsRepo !== 'labs' && cmsRepo !== 'lessons') { _v7_renderCmsList(); return; }
   const thead = document.getElementById('cmsTableHead');
   const tbody = document.getElementById('cmsTableBody');
   const pager = document.getElementById('cmsPager');
@@ -8449,11 +8764,9 @@ renderCmsList = function() {
           : `<button class="btn btn-danger btn-sm" onclick="cmsSoftDelete('lessons','${escJsAttr(l.id)}')">🗑️</button>`) : ''}
       </td>
     </tr>`).join('');
-    pager.innerHTML = '';
-    return;
+    pager.innerHTML = ''; return;
   }
 
-  // CMS REPO: LABS
   const list = getCmsAllItemsWithStatus('labs');
   info.textContent = `Tổng ${list.length} Phòng thí nghiệm ảo (${list.filter(x => x.enabled !== false && x._status !== 'trash').length} đang bật cho học sinh)`;
   thead.innerHTML = `<tr><th>Thứ tự</th><th>Mã / HK</th><th>Tên Phòng Lab &amp; Chuyên đề</th><th>Chế độ nạp</th><th>Bật cho HS</th><th>Trạng thái</th><th>Thao tác</th></tr>`;
@@ -8461,17 +8774,9 @@ renderCmsList = function() {
   tbody.innerHTML = list.map((lb, i) => `<tr>
     <td>${lb._order ?? i + 1}</td>
     <td><code><b>${esc(lb.id)}</b></code><div style="margin-top:2px;"><span class="tag ${lb.semester === 'HK2' ? 't-essay' : 't-mcq'}">${esc(lb.semester || 'HK1')}</span></div></td>
-    <td>
-      <b>${lb.icon || '🔬'} ${esc(lb.title || '')}</b>
-      <div style="font-size:11.2px; color:var(--muted);">Gắn bài: <b>${esc(lb.lessonId || '—')}</b>${lb.stemTag ? ` • ${esc(lb.stemTag)}` : ''}${lb.mode === 'file_url' && lb.url ? ` • <code>${esc(lb.url.slice(0, 42))}</code>` : ''}</div>
-    </td>
+    <td><b>${lb.icon || '🔬'} ${esc(lb.title || '')}</b><div style="font-size:11.2px; color:var(--muted);">Gắn bài: <b>${esc(lb.lessonId || '—')}</b>${lb.stemTag ? ` • ${esc(lb.stemTag)}` : ''}${lb.mode === 'file_url' && lb.url ? ` • <code>${esc(lb.url.slice(0, 42))}</code>` : ''}</div></td>
     <td><span class="tag t-comp">${modeMap[lb.mode] || esc(lb.mode)}</span></td>
-    <td>
-      <label class="resub-toggle-pill ${lb.enabled !== false ? 'is-on' : ''}" style="padding:2px 8px; font-size:11px;">
-        <input type="checkbox" ${lb.enabled !== false ? 'checked' : ''} onchange="toggleCmsLabEnabled('${escJsAttr(lb.id)}', this.checked)">
-        ${lb.enabled !== false ? 'Đang BẬT' : 'Đang ẨN'}
-      </label>
-    </td>
+    <td><label class="resub-toggle-pill ${lb.enabled !== false ? 'is-on' : ''}" style="padding:2px 8px; font-size:11px;"><input type="checkbox" ${lb.enabled !== false ? 'checked' : ''} onchange="toggleCmsLabEnabled('${escJsAttr(lb.id)}', this.checked)"> ${lb.enabled !== false ? 'Đang BẬT' : 'Đang ẨN'}</label></td>
     <td>${stBadge(lb._status)}</td>
     <td style="white-space:nowrap;">
       <button class="btn btn-outline btn-sm" onclick="openCmsEditModal('labs','${escJsAttr(lb.id)}')">✏️ Sửa / Nạp code</button>
@@ -8499,42 +8804,32 @@ const _v7_openCmsCreateModal = openCmsCreateModal;
 openCmsCreateModal = function() {
   if (cmsRepo === 'labs') {
     const newId = 'LAB_' + String(LABS.length + 1).padStart(2, '0') + '_' + Date.now().toString(36).slice(-3).toUpperCase();
-    openCmsEditModal('labs', newId, true);
-    return;
+    openCmsEditModal('labs', newId, true); return;
   }
   _v7_openCmsCreateModal();
 };
 
-let _pendingLabHtmlCode = '';
 function onCmsLabModeChange() {
   const mode = document.getElementById('ceLabMode')?.value || 'file_url';
-  const urlW = document.getElementById('ceLabUrlWrap');
-  const htmlW = document.getElementById('ceLabHtmlWrap');
+  const urlW = document.getElementById('ceLabUrlWrap'), htmlW = document.getElementById('ceLabHtmlWrap');
   if (urlW) urlW.style.display = mode === 'file_url' ? 'block' : 'none';
   if (htmlW) htmlW.style.display = mode === 'inline_html' ? 'block' : 'none';
 }
 function loadCmsLabHtmlFile(ev) {
   const f = ev.target.files?.[0]; if (!f) return;
-  if (f.size > 450000) {
-    toast('⚠️ Tệp HTML lớn hơn 450 KB — cô nên thả vào thư mục assets/labs/ trên GitHub và dùng chế độ "File URL" để tải siêu nhanh!');
-  }
+  if (f.size > 450000) toast('⚠️ Tệp HTML > 450 KB — nên thả vào assets/labs/ trên GitHub và dùng chế độ File URL!');
   const r = new FileReader();
   r.onload = e => {
     const txt = String(e.target.result || '');
-    const ta = document.getElementById('ceLabHtmlCode');
-    if (ta) ta.value = txt;
-    _pendingLabHtmlCode = txt;
-    toast(`📂 Đã nạp tệp "${f.name}" (${(txt.length / 1024).toFixed(1)} KB) — bấm Lưu để xuất bản!`);
+    const ta = document.getElementById('ceLabHtmlCode'); if (ta) ta.value = txt;
+    toast(`📂 Đã nạp "${f.name}" (${(txt.length / 1024).toFixed(1)} KB) — bấm Lưu để xuất bản!`);
   };
-  r.readAsText(f, 'UTF-8');
-  ev.target.value = '';
+  r.readAsText(f, 'UTF-8'); ev.target.value = '';
 }
 
 const _v7_openCmsEditModal = openCmsEditModal;
 openCmsEditModal = async function(repo, id, isNew = false) {
-  if (repo !== 'labs' && repo !== 'lessons') {
-    return _v7_openCmsEditModal(repo, id, isNew);
-  }
+  if (repo !== 'labs' && repo !== 'lessons') return _v7_openCmsEditModal(repo, id, isNew);
   _cmsEditing = { repo, id, isNew };
   const item = isNew ? { id } : (getCmsAllItemsWithStatus(repo).find(x => x.id === id) || { id });
   document.getElementById('cmsEditTitle').textContent = (isNew ? '➕ Thêm mới ' : '✏️ Chỉnh sửa ') + `[${id}]`;
@@ -8543,95 +8838,63 @@ openCmsEditModal = async function(repo, id, isNew = false) {
   if (repo === 'lessons') {
     body.innerHTML = `
       <div class="g4" style="margin-bottom:10px;">
-        <div><label class="lbl">Mã Chuyên đề (VD: L15, CD4)</label><input type="text" id="ceId" value="${esc(item.id)}" ${isNew ? '' : 'readonly'}></div>
-        <div><label class="lbl">Học kì / Nhóm</label><select id="ceLSem">
-          <option value="HK1" ${(item.semester || 'HK1') === 'HK1' ? 'selected' : ''}>📘 Học kì I</option>
-          <option value="HK2" ${item.semester === 'HK2' ? 'selected' : ''}>📗 Học kì II</option>
-          <option value="CDLC" ${item.semester === 'CDLC' ? 'selected' : ''}>🌟 Chuyên đề lựa chọn</option>
-        </select></div>
-        <div><label class="lbl">Thứ tự hiển thị</label><input type="number" id="ceLOrder" value="${item._order ?? (LESSONS.length + 1)}"></div>
-        <div><label class="lbl">Tuần PPCT</label><input type="text" id="ceLWeeks" value="${esc(item.weeks || '')}" placeholder="VD: Tuần 21–22"></div>
+        <div><label class="lbl">Mã Chuyên đề</label><input type="text" id="ceId" value="${esc(item.id)}" ${isNew ? '' : 'readonly'}></div>
+        <div><label class="lbl">Học kì / Nhóm</label><select id="ceLSem"><option value="HK1" ${(item.semester || 'HK1') === 'HK1' ? 'selected' : ''}>📘 Học kì I</option><option value="HK2" ${item.semester === 'HK2' ? 'selected' : ''}>📗 Học kì II</option><option value="CDLC" ${item.semester === 'CDLC' ? 'selected' : ''}>🌟 Chuyên đề</option></select></div>
+        <div><label class="lbl">Thứ tự</label><input type="number" id="ceLOrder" value="${item._order ?? (LESSONS.length + 1)}"></div>
+        <div><label class="lbl">Tuần PPCT</label><input type="text" id="ceLWeeks" value="${esc(item.weeks || '')}"></div>
       </div>
       <div class="g2" style="margin-bottom:8px;">
         <div><label class="lbl">Tên Chương</label><input type="text" id="ceLChap" value="${esc(item.chapter || 'Chương mới')}"></div>
-        <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
-          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer; font-size:13px;">
-            <input type="checkbox" id="ceLVisible" style="width:auto;" ${item.visible !== false ? 'checked' : ''}> Hiển thị chuyên đề này cho học sinh
-          </label>
-        </div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:6px;"><label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;"><input type="checkbox" id="ceLVisible" style="width:auto;" ${item.visible !== false ? 'checked' : ''}> Hiển thị cho học sinh</label></div>
       </div>
       <div style="margin-bottom:8px;"><label class="lbl">Tên Chuyên đề đầy đủ</label><input type="text" id="ceLName" value="${esc(item.name || '')}"></div>
-      <div style="margin-bottom:8px;"><label class="lbl">Dự án STEM / Thiết bị thực nghiệm</label><input type="text" id="ceLStem" value="${esc(item.stemProject || '')}" placeholder="VD: STEM Thiết kế xe thế năng (PASCO/SPARKvue)"></div>
-      <div><label class="lbl">Từ khóa nhận diện Ma trận ngoại tuyến (cách nhau bằng dấu phẩy)</label><input type="text" id="ceLKeywords" value="${esc((item.keywords || []).join(', '))}" placeholder="VD: bài 25, động năng, thế năng, cơ năng, l11"></div>
-    `;
-    document.getElementById('cmsEditModal').classList.add('open');
-    return;
+      <div style="margin-bottom:8px;"><label class="lbl">Dự án STEM / Thiết bị</label><input type="text" id="ceLStem" value="${esc(item.stemProject || '')}"></div>
+      <div><label class="lbl">Từ khóa nhận diện Ma trận (cách nhau dấu phẩy)</label><input type="text" id="ceLKeywords" value="${esc((item.keywords || []).join(', '))}"></div>`;
+    document.getElementById('cmsEditModal').classList.add('open'); return;
   }
 
-  // REPO === 'labs'
-  _pendingLabHtmlCode = '';
   const mode = item.mode || (isNew ? 'file_url' : 'builtin');
   body.innerHTML = `
     <div class="g4" style="margin-bottom:10px;">
       <div><label class="lbl">Mã Phòng Lab</label><input type="text" id="ceId" value="${esc(item.id)}" ${isNew ? '' : 'readonly'}></div>
-      <div><label class="lbl">Học kì</label><select id="ceLabSem">
-        <option value="HK1" ${(item.semester || 'HK1') === 'HK1' ? 'selected' : ''}>📘 Học kì I</option>
-        <option value="HK2" ${item.semester === 'HK2' ? 'selected' : ''}>📗 Học kì II</option>
-        <option value="CDLC" ${item.semester === 'CDLC' ? 'selected' : ''}>🌟 Chuyên đề</option>
-      </select></div>
-      <div><label class="lbl">Gắn với Chuyên đề</label><select id="ceLabLesson">
-        ${LESSONS.map(l => `<option value="${esc(l.id)}" ${(item.lessonId || 'L9') === l.id ? 'selected' : ''}>${esc(l.id)} – ${esc(l.name.slice(0, 26))}</option>`).join('')}
-      </select></div>
-      <div><label class="lbl">Thứ tự / Chiều cao (px)</label>
-        <div style="display:flex; gap:4px;">
-          <input type="number" id="ceLabOrder" value="${item._order ?? (LABS.length + 1)}" style="width:65px;">
-          <input type="number" id="ceLabHeight" value="${item.heightPx ?? 560}" min="420" max="920" step="20">
-        </div>
-      </div>
+      <div><label class="lbl">Học kì</label><select id="ceLabSem"><option value="HK1" ${(item.semester || 'HK1') === 'HK1' ? 'selected' : ''}>📘 HK1</option><option value="HK2" ${item.semester === 'HK2' ? 'selected' : ''}>📗 HK2</option><option value="CDLC" ${item.semester === 'CDLC' ? 'selected' : ''}>🌟 CĐ</option></select></div>
+      <div><label class="lbl">Chuyên đề</label><select id="ceLabLesson">${LESSONS.map(l => `<option value="${esc(l.id)}" ${(item.lessonId || 'L9') === l.id ? 'selected' : ''}>${esc(l.id)} – ${esc(l.name.slice(0, 26))}</option>`).join('')}</select></div>
+      <div><label class="lbl">Thứ tự / Cao (px)</label><div style="display:flex; gap:4px;"><input type="number" id="ceLabOrder" value="${item._order ?? (LABS.length + 1)}" style="width:65px;"><input type="number" id="ceLabHeight" value="${item.heightPx ?? 560}" min="420" max="920" step="20"></div></div>
     </div>
     <div class="g3" style="margin-bottom:8px;">
       <div><label class="lbl">Icon</label><input type="text" id="ceLabIcon" value="${esc(item.icon || '🔬')}"></div>
-      <div style="grid-column:span 2;"><label class="lbl">Tên Phòng thí nghiệm ảo</label><input type="text" id="ceLabTitle" value="${esc(item.title || '')}" placeholder="VD: Lab 4: Quy tắc Moment lực & Cây cầu cân bằng"></div>
+      <div style="grid-column:span 2;"><label class="lbl">Tên Phòng Lab</label><input type="text" id="ceLabTitle" value="${esc(item.title || '')}"></div>
     </div>
     <div class="g2" style="margin-bottom:10px;">
-      <div><label class="lbl">Chế độ nạp mô phỏng (Mode)</label><select id="ceLabMode" onchange="onCmsLabModeChange()">
-        <option value="file_url" ${mode === 'file_url' ? 'selected' : ''}>🔗 File URL (./assets/labs/*.html hoặc PhET/GeoGebra/Stellarium)</option>
-        <option value="inline_html" ${mode === 'inline_html' ? 'selected' : ''}>💻 Tải / Dán trực tiếp mã nguồn HTML lên Firebase</option>
-        ${item.mode === 'builtin' ? `<option value="builtin" selected>⚡ Tích hợp sẵn (Built-in Slot ${item.builtinSlot || 1})</option>` : ''}
+      <div><label class="lbl">Chế độ nạp</label><select id="ceLabMode" onchange="onCmsLabModeChange()">
+        <option value="file_url" ${mode === 'file_url' ? 'selected' : ''}>🔗 File URL (./assets/labs/*.html / PhET / Stellarium)</option>
+        <option value="inline_html" ${mode === 'inline_html' ? 'selected' : ''}>💻 Tải / Dán mã HTML lên Firebase</option>
+        ${item.mode === 'builtin' ? `<option value="builtin" selected>⚡ Tích hợp sẵn (Slot ${item.builtinSlot || 1})</option>` : ''}
       </select></div>
-      <div style="display:flex; align-items:flex-end; gap:10px; padding-bottom:6px;">
-        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; color:var(--primary); cursor:pointer;">
-          <input type="checkbox" id="ceLabEnabled" style="width:auto;" ${item.enabled !== false ? 'checked' : ''}> ✅ Bật hiển thị cho học sinh
-        </label>
-      </div>
+      <div style="display:flex; align-items:flex-end; padding-bottom:6px;"><label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; color:var(--primary); cursor:pointer;"><input type="checkbox" id="ceLabEnabled" style="width:auto;" ${item.enabled !== false ? 'checked' : ''}> ✅ Bật hiển thị cho HS</label></div>
     </div>
     <div id="ceLabUrlWrap" style="display:${mode === 'file_url' ? 'block' : 'none'}; margin-bottom:10px; padding:10px 12px; border-radius:10px; background:var(--primary-soft); border:1px solid var(--primary);">
-      <label class="lbl">🔗 Đường dẫn tệp Lab hoặc Link mô phỏng (Khuyên dùng cho Lab 3D nặng)</label>
-      <input type="text" id="ceLabUrl" value="${esc(item.url || './assets/labs/lab-template-sdk.html')}" placeholder="./assets/labs/ten-lab.html hoặc https://phet.colorado.edu/...">
-      <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">💡 Cô có thể dùng mẫu có sẵn <code>./assets/labs/lab-template-sdk.html</code> (Lab Định luật Hooke) hoặc thả file HTML mới vào thư mục <code>assets/labs/</code> trên GitHub.</div>
+      <label class="lbl">🔗 Đường dẫn tệp Lab hoặc Link mô phỏng</label>
+      <input type="text" id="ceLabUrl" value="${esc(item.url || './assets/labs/lab-template-sdk.html')}">
     </div>
     <div id="ceLabHtmlWrap" style="display:${mode === 'inline_html' ? 'block' : 'none'}; margin-bottom:10px; padding:10px 12px; border-radius:10px; background:var(--indigo-soft); border:1px solid var(--indigo);">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <label class="lbl" style="margin:0;">💻 Mã nguồn HTML5 đơn tệp (Lưu tách tại cms_lab_code — 0 KB lúc mở trang)</label>
-        <label class="btn btn-indigo btn-sm" style="margin:0; cursor:pointer;">📂 Tải tệp .HTML từ máy <input type="file" accept=".html,.htm" style="display:none;" onchange="loadCmsLabHtmlFile(event)"></label>
+        <label class="lbl" style="margin:0;">💻 Mã nguồn HTML5 đơn tệp</label>
+        <label class="btn btn-indigo btn-sm" style="margin:0; cursor:pointer;">📂 Tải .HTML từ máy <input type="file" accept=".html,.htm" style="display:none;" onchange="loadCmsLabHtmlFile(event)"></label>
       </div>
-      <textarea id="ceLabHtmlCode" rows="7" style="font-family:monospace; font-size:11.5px;" placeholder="Dán trọn bộ <!DOCTYPE html>...</html> hoặc bấm Tải tệp .HTML từ máy..."></textarea>
+      <textarea id="ceLabHtmlCode" rows="7" style="font-family:monospace; font-size:11.5px;"></textarea>
     </div>
     <div class="g2" style="margin-bottom:8px;">
-      <div><label class="lbl">Nhãn STEM / Thiết bị</label><input type="text" id="ceLabStem" value="${esc(item.stemTag || '')}" placeholder="VD: STEM Cây cầu cân bằng • PASCO"></div>
-      <div><label class="lbl">Ghi chú kết nối thực nghiệm (PASCO/SPARKvue)</label><input type="text" id="ceLabPasco" value="${esc(item.pascoNote || '')}"></div>
+      <div><label class="lbl">Nhãn STEM</label><input type="text" id="ceLabStem" value="${esc(item.stemTag || '')}"></div>
+      <div><label class="lbl">Kết nối thực nghiệm</label><input type="text" id="ceLabPasco" value="${esc(item.pascoNote || '')}"></div>
     </div>
-    <div><label class="lbl">📋 Phiếu nhiệm vụ khám phá 3 bước (mỗi dòng 1 bước: Dự đoán → Thí nghiệm → Kết luận)</label>
-      <textarea id="ceLabSteps" rows="3">${esc((item.inquirySteps || []).join('\n'))}</textarea>
-    </div>
-  `;
+    <div><label class="lbl">📋 Phiếu nhiệm vụ 3 bước (mỗi dòng 1 bước)</label><textarea id="ceLabSteps" rows="3">${esc((item.inquirySteps || []).join('\n'))}</textarea></div>`;
   document.getElementById('cmsEditModal').classList.add('open');
 
   if (mode === 'inline_html' && !isNew) {
-    const ta = document.getElementById('ceLabHtmlCode');
-    if (ta) ta.placeholder = '⏳ Đang tải mã nguồn hiện có từ cms_lab_code...';
     try {
       const code = await fbRequest(`cms_lab_code/${encodeURIComponent(id)}`, 'GET', null, true);
+      const ta = document.getElementById('ceLabHtmlCode');
       if (typeof code === 'string' && ta) ta.value = code;
     } catch {}
   }
@@ -8641,9 +8904,7 @@ const _v7_saveCmsEditModal = saveCmsEditModal;
 saveCmsEditModal = async function() {
   if (!_cmsEditing) return;
   const { repo, isNew } = _cmsEditing;
-  if (repo !== 'labs' && repo !== 'lessons') {
-    return _v7_saveCmsEditModal();
-  }
+  if (repo !== 'labs' && repo !== 'lessons') return _v7_saveCmsEditModal();
   const id = (document.getElementById('ceId')?.value || '').trim().replace(/[^a-zA-Z0-9_\-]/g, '_');
   if (!id) { toast('⚠️ Mã ID không được để trống!'); return; }
 
@@ -8651,39 +8912,30 @@ saveCmsEditModal = async function() {
     const name = (document.getElementById('ceLName')?.value || '').trim();
     if (!name) { toast('⚠️ Nhập tên Chuyên đề!'); return; }
     const payload = {
-      id,
-      semester: document.getElementById('ceLSem')?.value || 'HK1',
+      id, semester: document.getElementById('ceLSem')?.value || 'HK1',
       _order: parseInt(document.getElementById('ceLOrder')?.value, 10) || 99,
       weeks: (document.getElementById('ceLWeeks')?.value || '').trim(),
       chapter: (document.getElementById('ceLChap')?.value || '').trim(),
-      name,
-      stemProject: (document.getElementById('ceLStem')?.value || '').trim(),
+      name, stemProject: (document.getElementById('ceLStem')?.value || '').trim(),
       keywords: (document.getElementById('ceLKeywords')?.value || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-      visible: !!document.getElementById('ceLVisible')?.checked,
-      updatedAt: new Date().toISOString()
+      visible: !!document.getElementById('ceLVisible')?.checked, updatedAt: new Date().toISOString()
     };
     if (!CMS_DATA.lessons) CMS_DATA.lessons = {};
-    CMS_DATA.lessons[id] = payload;
-    closeModal('cmsEditModal');
-    const ok = await persistCmsNode(`lessons/${encodeURIComponent(id)}`, payload, 'PUT');
-    if (ok) toast(`✅ Đã lưu Chuyên đề "${id}" lên Firebase!`);
+    CMS_DATA.lessons[id] = payload; closeModal('cmsEditModal');
+    if (await persistCmsNode(`lessons/${encodeURIComponent(id)}`, payload, 'PUT')) toast(`✅ Đã lưu Chuyên đề "${id}"!`);
     return;
   }
 
-  // SAVE LAB
   const title = (document.getElementById('ceLabTitle')?.value || '').trim();
   if (!title) { toast('⚠️ Nhập tên Phòng thí nghiệm!'); return; }
   const mode = document.getElementById('ceLabMode')?.value || 'file_url';
   const prev = getCmsAllItemsWithStatus('labs').find(x => x.id === id) || {};
   const payload = {
-    id,
-    _order: parseInt(document.getElementById('ceLabOrder')?.value, 10) || 99,
+    id, _order: parseInt(document.getElementById('ceLabOrder')?.value, 10) || 99,
     semester: document.getElementById('ceLabSem')?.value || 'HK1',
     lessonId: document.getElementById('ceLabLesson')?.value || 'L1',
     icon: (document.getElementById('ceLabIcon')?.value || '🔬').trim(),
-    title,
-    mode,
-    builtinSlot: prev.builtinSlot || null,
+    title, mode, builtinSlot: prev.builtinSlot || null,
     url: mode === 'file_url' ? (document.getElementById('ceLabUrl')?.value || '').trim() : '',
     heightPx: Math.max(420, Math.min(920, parseInt(document.getElementById('ceLabHeight')?.value, 10) || 560)),
     enabled: !!document.getElementById('ceLabEnabled')?.checked,
@@ -8693,128 +8945,96 @@ saveCmsEditModal = async function() {
     codeVersion: mode === 'inline_html' ? Date.now() : (prev.codeVersion || 0),
     updatedAt: new Date().toISOString()
   };
-
   if (mode === 'inline_html') {
     const htmlCode = (document.getElementById('ceLabHtmlCode')?.value || '').trim();
-    if (!htmlCode || htmlCode.length < 40) { toast('⚠️ Vui lòng tải tệp .HTML hoặc dán mã nguồn mô phỏng!'); return; }
+    if (!htmlCode || htmlCode.length < 40) { toast('⚠️ Hãy tải tệp .HTML hoặc dán mã nguồn mô phỏng!'); return; }
     try {
       await fbRequest(`cms_lab_code/${encodeURIComponent(id)}`, 'PUT', htmlCode, true);
-      if (typeof _inlineLabCodeMem !== 'undefined') {
-        _inlineLabCodeMem[id] = htmlCode;
-        _inlineLabCodeMem[id + '_v'] = payload.codeVersion;
-      }
+      if (typeof _inlineLabCodeMem !== 'undefined') { _inlineLabCodeMem[id] = htmlCode; _inlineLabCodeMem[id + '_v'] = payload.codeVersion; }
       VL10_IDB.set('lab_code_' + id, htmlCode);
-    } catch (e) {
-      toast('❌ Lỗi ghi mã nguồn lên cms_lab_code: ' + e.message);
-      return;
-    }
+    } catch (e) { toast('❌ Lỗi ghi cms_lab_code: ' + e.message); return; }
   }
-
   if (!CMS_DATA.labs) CMS_DATA.labs = {};
-  CMS_DATA.labs[id] = payload;
-  closeModal('cmsEditModal');
-  const ok = await persistCmsNode(`labs/${encodeURIComponent(id)}`, payload, 'PUT');
-  if (ok) {
+  CMS_DATA.labs[id] = payload; closeModal('cmsEditModal');
+  if (await persistCmsNode(`labs/${encodeURIComponent(id)}`, payload, 'PUT')) {
     if (typeof renderLabStudioTabs === 'function') renderLabStudioTabs();
-    toast(`✅ Đã ${isNew ? 'thêm mới' : 'cập nhật'} Phòng Lab "${title}" lên Firebase!`);
+    toast(`✅ Đã ${isNew ? 'thêm mới' : 'cập nhật'} Phòng Lab "${title}"!`);
   }
 };
 
-/* --- 3. MATRIX ANTI-LEAK ANSWER POLICY + DYNAMIC KEYWORDS OFFLINE PARSER --- */
-const _v7_publishMatrixBlueprintExam = publishMatrixBlueprintExam;
+/* --- 3. MATRIX ANTI-LEAK ANSWER POLICY + DYNAMIC KEYWORDS PARSER --- */
 publishMatrixBlueprintExam = async function() {
   const sum = computeMatrixSummary();
   if (sum.totalQ === 0) { toast('⚠️ Bảng Ma trận đang có 0 câu!'); return; }
   const cfg = getCurrentMatrixConfigFromUI();
-  if (!cfg.title) { toast('⚠️ Nhập tên Đề kiểm tra theo Ma trận!'); return; }
+  if (!cfg.title) { toast('⚠️ Nhập tên Đề kiểm tra!'); return; }
   const cls = (document.getElementById('mxClass')?.value || 'Khối 10').trim();
   const due = document.getElementById('mxDue')?.value || '';
   const answerPolicy = document.getElementById('mxAnswerPolicy')?.value || 'IMMEDIATE';
   const id = 'AS_MX_' + Date.now().toString(36).toUpperCase();
-
   const payload = {
-    id, title: cfg.title, cls, due,
-    mode: 'MATRIX_BLUEPRINT',
-    showInLobby: cfg.showInLobby,
+    id, title: cfg.title, cls, due, mode: 'MATRIX_BLUEPRINT', showInLobby: cfg.showInLobby,
     allowEssayResubmit: !!document.getElementById('mxAllowEssayResubmit')?.checked,
-    answerPolicy,
-    answersUnlocked: answerPolicy === 'IMMEDIATE',
-    matrixConfig: cfg,
+    answerPolicy, answersUnlocked: answerPolicy === 'IMMEDIATE', matrixConfig: cfg,
     summary: { totalQ: sum.totalQ, totalPts: sum.totalPts, cP1: sum.cP1, cP2: sum.cP2, cP3: sum.cP3, cP4: sum.cP4, pctNB: sum.pctNB, pctTH: sum.pctTH, pctVD: sum.pctVD },
     createdAt: new Date().toISOString()
   };
   try {
     await fbRequest(`assignments/${id}`, 'PUT', payload, true);
     teacherCache.assignments[id] = payload;
-    renderMatrixPublishedList();
-    renderTeacherAssignments();
-    loadPublicMatrixExams(false);
+    renderMatrixPublishedList(); renderTeacherAssignments(); loadPublicMatrixExams(false);
     copyText(`${window.location.href.split('?')[0]}?assign=${encodeURIComponent(id)}`);
-    toast(`☁️ Đã xuất bản Đề Ma trận (${sum.totalQ} câu • ${answerPolicy === 'AFTER_DUE' ? 'Chống lộ ĐA đến hạn nộp' : 'Mở ĐA ngay'})!`);
-  } catch (e) { toast('❌ Lỗi xuất bản Đề Ma trận: ' + e.message); }
+    toast(`☁️ Đã xuất bản Đề Ma trận (${sum.totalQ} câu)!`);
+  } catch (e) { toast('❌ Lỗi xuất bản: ' + e.message); }
 };
 
 async function toggleMatrixAnswersUnlock(assignId, unlocked) {
-  const a = teacherCache.assignments?.[assignId];
-  if (!a) return;
+  const a = teacherCache.assignments?.[assignId]; if (!a) return;
   try {
     await fbRequest(`assignments/${encodeURIComponent(assignId)}`, 'PATCH', { answersUnlocked: !!unlocked }, true);
-    a.answersUnlocked = !!unlocked;
-    renderMatrixPublishedList();
-    loadPublicMatrixExams(false);
-    toast(unlocked ? `🔓 Đã MỞ xem đáp án chi tiết cho "${a.title}"!` : `🔒 Đã KHÓA đáp án chi tiết (chỉ mở sau hạn nộp).`);
-  } catch (e) { toast('❌ Lỗi cập nhật khóa đáp án: ' + e.message); }
+    a.answersUnlocked = !!unlocked; renderMatrixPublishedList(); loadPublicMatrixExams(false);
+    toast(unlocked ? `🔓 Đã MỞ xem đáp án chi tiết!` : `🔒 Đã KHÓA đáp án đến hạn nộp.`);
+  } catch (e) { toast('❌ Lỗi cập nhật: ' + e.message); }
 }
 
 const _v7_renderMatrixPublishedList = renderMatrixPublishedList;
 renderMatrixPublishedList = function() {
   _v7_renderMatrixPublishedList();
-  const box = document.getElementById('mxPublishedList');
-  if (!box) return;
-  const items = Object.values(teacherCache.assignments || {})
-    .filter(a => a && a.mode === 'MATRIX_BLUEPRINT' && a.matrixConfig && a.answerPolicy === 'AFTER_DUE')
-    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-  if (!items.length) return;
-  // Inject quick unlock/lock answer toggle into matching cards
-  items.forEach(a => {
-    const cards = box.querySelectorAll('div[style*="border-radius:10px"]');
-    cards.forEach(card => {
-      if (card.innerHTML.includes(a.id) && !card.dataset.v8AnsToggle) {
-        card.dataset.v8AnsToggle = '1';
-        const row = card.querySelector('.btn-row');
-        if (row) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = a.answersUnlocked ? 'btn btn-emerald btn-sm' : 'btn btn-amber btn-sm';
-          btn.textContent = a.answersUnlocked ? '🔓 Đang mở ĐA' : '🔒 Khóa ĐA (đến hạn)';
-          btn.onclick = () => toggleMatrixAnswersUnlock(a.id, !a.answersUnlocked);
-          row.appendChild(btn);
+  const box = document.getElementById('mxPublishedList'); if (!box) return;
+  Object.values(teacherCache.assignments || {})
+    .filter(a => a && a.mode === 'MATRIX_BLUEPRINT' && a.answerPolicy === 'AFTER_DUE')
+    .forEach(a => {
+      box.querySelectorAll('div[style*="border-radius:10px"]').forEach(card => {
+        if (card.innerHTML.includes(a.id) && !card.dataset.v8AnsToggle) {
+          card.dataset.v8AnsToggle = '1';
+          const row = card.querySelector('.btn-row');
+          if (row) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = a.answersUnlocked ? 'btn btn-emerald btn-sm' : 'btn btn-amber btn-sm';
+            btn.textContent = a.answersUnlocked ? '🔓 Đang mở ĐA' : '🔒 Khóa ĐA (đến hạn)';
+            btn.onclick = () => toggleMatrixAnswersUnlock(a.id, !a.answersUnlocked);
+            row.appendChild(btn);
+          }
         }
-      }
+      });
     });
-  });
 };
 
 parseMatrixOfflineSmart = function() {
   const raw = (document.getElementById('mxRawText')?.value || '').trim();
   const stEl = document.getElementById('mxParseStatus');
-  if (!raw) { toast('⚠️ Chưa có văn bản hoặc JSON Ma trận để đọc!'); return; }
+  if (!raw) { toast('⚠️ Chưa có văn bản/JSON Ma trận!'); return; }
   try {
     const cleanJson = raw.replace(/^=== TỆP:.*?===\n/, '').trim();
-    if (cleanJson.startsWith('{')) {
-      applyParsedMatrixObject(JSON.parse(cleanJson));
-      if (stEl) { stEl.style.display = 'block'; stEl.style.background = 'var(--emerald-soft)'; stEl.style.color = '#065F46'; stEl.textContent = '✅ Đã nhập thành công Ma trận từ JSON!'; }
-      return;
-    }
+    if (cleanJson.startsWith('{')) { applyParsedMatrixObject(JSON.parse(cleanJson)); return; }
   } catch {}
-
   const fresh = makeEmptyMatrixRows();
   let matchedRows = 0;
-  const dynamicMatchers = LESSONS.map(l => {
-    const kws = Array.isArray(l.keywords) && l.keywords.length ? l.keywords : [l.id.toLowerCase(), l.name.toLowerCase()];
-    return { id: l.id, kws: kws.map(k => normStudentName(k)).filter(Boolean) };
-  });
-
+  const dynamicMatchers = LESSONS.map(l => ({
+    id: l.id,
+    kws: (Array.isArray(l.keywords) && l.keywords.length ? l.keywords : [l.id, l.name]).map(k => normStudentName(k)).filter(Boolean)
+  }));
   raw.split(/\r?\n/).forEach(line => {
     const clean = line.trim();
     if (!clean || /^tổng|^cộng|^tỉ lệ|^điểm/i.test(clean)) return;
@@ -8823,27 +9043,23 @@ parseMatrixOfflineSmart = function() {
     if (!hit) return;
     const cells = clean.includes('|') ? clean.split('|').map(x => x.trim()) : clean.split(',').map(x => x.trim());
     const nums = [];
-    cells.forEach((c, ci) => {
-      if (ci === 0 && /^\d+$/.test(c)) return;
-      const m = c.match(/^(\d{1,2})(?:\s*(?:câu|ý|bài))?$/i);
-      if (m) nums.push(parseInt(m[1], 10));
-    });
+    cells.forEach((c, ci) => { if (!(ci === 0 && /^\d+$/.test(c))) { const m = c.match(/^(\d{1,2})(?:\s*(?:câu|ý|bài))?$/i); if (m) nums.push(parseInt(m[1], 10)); } });
     if (nums.length >= 12) {
-      const target = fresh.find(x => x.lessonId === hit.id);
-      if (target) {
-        target.mcq.NB += nums[0]; target.mcq.TH += nums[1]; target.mcq.VD += nums[2];
-        target.tf.NB  += nums[3]; target.tf.TH  += nums[4]; target.tf.VD  += nums[5];
-        target.sa.NB  += nums[6]; target.sa.TH  += nums[7]; target.sa.VD  += nums[8];
-        target.essay.NB += nums[9]; target.essay.TH += nums[10]; target.essay.VD += nums[11];
+      const t = fresh.find(x => x.lessonId === hit.id);
+      if (t) {
+        t.mcq.NB += nums[0]; t.mcq.TH += nums[1]; t.mcq.VD += nums[2];
+        t.tf.NB  += nums[3]; t.tf.TH  += nums[4]; t.tf.VD  += nums[5];
+        t.sa.NB  += nums[6]; t.sa.TH  += nums[7]; t.sa.VD  += nums[8];
+        t.essay.NB += nums[9]; t.essay.TH += nums[10]; t.essay.VD += nums[11];
         matchedRows++;
       }
     }
   });
   if (matchedRows > 0) {
     MX_STATE.rows = fresh; renderMatrixGrid();
-    if (stEl) { stEl.style.display = 'block'; stEl.style.background = 'var(--emerald-soft)'; stEl.style.color = '#065F46'; stEl.textContent = `⚡ Đọc nhanh ngoại tuyến khớp ${matchedRows} dòng (tự nhận diện động HK1–HK2–CĐLC)!`; }
-  } else {
-    if (stEl) { stEl.style.display = 'block'; stEl.style.background = 'var(--amber-soft)'; stEl.style.color = '#92400E'; stEl.textContent = '⚠️ Bảng có nhiều ô gộp — bấm "🤖 AI Đọc Ma trận & Đặc tả" để bóc tách chuẩn 100%!'; }
+    if (stEl) { stEl.style.display = 'block'; stEl.style.background = 'var(--emerald-soft)'; stEl.style.color = '#065F46'; stEl.textContent = `⚡ Đọc ngoại tuyến khớp ${matchedRows} dòng!`; }
+  } else if (stEl) {
+    stEl.style.display = 'block'; stEl.style.background = 'var(--amber-soft)'; stEl.style.color = '#92400E'; stEl.textContent = '⚠️ Bảng có ô gộp — hãy bấm "🤖 AI Đọc Ma trận"!';
   }
 };
 
@@ -8857,22 +9073,14 @@ commitTeacherRenameStudent = async function() {
   await _v7_commitTeacherRenameStudent();
 
   if (ctxSnap && scope === 'ALL' && newName && newCls && (newName !== ctxSnap.oldName || newCls !== ctxSnap.oldCls)) {
-    const oldCKey = slugKey(ctxSnap.oldCls).toUpperCase();
-    const oldHash = rosterNameHash(ctxSnap.oldCls, ctxSnap.oldName);
-    const newCKey = slugKey(newCls).toUpperCase();
-    const newHash = rosterNameHash(newCls, newName);
+    const oldCKey = slugKey(ctxSnap.oldCls).toUpperCase(), oldHash = rosterNameHash(ctxSnap.oldCls, ctxSnap.oldName);
+    const newCKey = slugKey(newCls).toUpperCase(), newHash = rosterNameHash(newCls, newName);
     try {
-      // Write redirect pointer so student's old browser automatically switches to clean name
-      await fbRequest(`profile_redirects/${encodeURIComponent(oldCKey + '_' + oldHash)}`, 'PUT', {
-        newName, newCls, newHash, updatedAt: new Date().toISOString()
-      }, true);
-      // Also copy student_state if old hash has state and new hash doesn't
+      await fbRequest(`profile_redirects/${encodeURIComponent(oldCKey + '_' + oldHash)}`, 'PUT', { newName, newCls, newHash, updatedAt: new Date().toISOString() }, true);
       const oldState = await fbRequest(`student_state/${encodeURIComponent(oldCKey)}/${encodeURIComponent(oldHash)}`, 'GET', null, true).catch(() => null);
       if (oldState && (oldCKey !== newCKey || oldHash !== newHash)) {
         const curNew = await fbRequest(`student_state/${encodeURIComponent(newCKey)}/${encodeURIComponent(newHash)}`, 'GET', null, true).catch(() => null);
-        if (!curNew) {
-          await fbRequest(`student_state/${encodeURIComponent(newCKey)}/${encodeURIComponent(newHash)}`, 'PUT', oldState, true).catch(() => {});
-        }
+        if (!curNew) await fbRequest(`student_state/${encodeURIComponent(newCKey)}/${encodeURIComponent(newHash)}`, 'PUT', oldState, true).catch(() => {});
       }
     } catch {}
   }
