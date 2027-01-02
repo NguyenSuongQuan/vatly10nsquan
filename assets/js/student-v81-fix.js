@@ -798,3 +798,150 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   ensureCleanSwitchButton();
 });
+
+/* ==================== V8.3.1: LAB FULLSCREEN + THEATER FALLBACK + WIDTH FIX ==================== */
+(function () {
+  let _labTheaterActive = false;
+  let _labTheaterBackdrop = null;
+
+  function ensureLabIframeFullscreenAttrs() {
+    document.querySelectorAll('iframe').forEach((ifr) => {
+      const src = ifr.getAttribute('src') || '';
+      const isLabFrame =
+        ifr.closest('#view-guides, #labStudioMount, [id*="lab"], [class*="lab"]') ||
+        /lab|phao|mohinh/i.test(src) ||
+        ifr.hasAttribute('srcdoc');
+      if (!isLabFrame) return;
+      ifr.setAttribute('allowfullscreen', '');
+      ifr.setAttribute('webkitallowfullscreen', '');
+      ifr.setAttribute('mozallowfullscreen', '');
+      const allow = ifr.getAttribute('allow') || '';
+      if (!allow.includes('fullscreen')) {
+        ifr.setAttribute('allow', (allow ? allow + '; ' : '') + 'fullscreen; autoplay');
+      }
+      ifr.style.width = '100%';
+      ifr.style.minHeight = '640px';
+    });
+  }
+
+  function findLabStageContainer(triggerEl) {
+    const candidates = [
+      triggerEl?.closest('.lab-stage, .lab-frame-wrap, .lab-card, .card'),
+      document.getElementById('labStudioMount'),
+      document.querySelector('#view-guides .lab-container, #view-guides .card, #view-guides')
+    ];
+    for (const el of candidates) {
+      if (el && el.querySelector('iframe')) return el;
+    }
+    const ifr = document.querySelector('#view-guides iframe, iframe');
+    return ifr ? ifr.parentElement : null;
+  }
+
+  function setTheaterMode(stage, enable) {
+    if (!stage) return;
+    if (enable) {
+      if (!stage.dataset.prevStyle) {
+        stage.dataset.prevStyle = stage.getAttribute('style') || '';
+      }
+      _labTheaterBackdrop = document.createElement('div');
+      _labTheaterBackdrop.id = 'vl10LabTheaterBackdrop';
+      _labTheaterBackdrop.style.cssText =
+        'position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.92);backdrop-filter:blur(4px);';
+      document.body.appendChild(_labTheaterBackdrop);
+
+      stage.classList.add('vl10-lab-theater');
+      stage.style.cssText =
+        'position:fixed;inset:12px;z-index:9995;width:calc(100vw - 24px);height:calc(100vh - 24px);max-width:none;max-height:none;margin:0;background:#0b1120;border-radius:14px;overflow:auto;display:flex;flex-direction:column;';
+      const ifr = stage.querySelector('iframe');
+      if (ifr) {
+        ifr.style.flex = '1';
+        ifr.style.width = '100%';
+        ifr.style.height = '100%';
+        ifr.style.minHeight = '0';
+      }
+      _labTheaterActive = true;
+      if (typeof toast === 'function') {
+        toast('🖥️ Đã bật chế độ Chiếu mở rộng (nhấn ESC để thoát).');
+      }
+    } else {
+      stage.classList.remove('vl10-lab-theater');
+      if (stage.dataset.prevStyle !== undefined) {
+        stage.setAttribute('style', stage.dataset.prevStyle);
+        delete stage.dataset.prevStyle;
+      }
+      const ifr = stage.querySelector('iframe');
+      if (ifr) {
+        ifr.style.width = '100%';
+        ifr.style.height = '';
+        ifr.style.minHeight = '640px';
+      }
+      if (_labTheaterBackdrop) {
+        _labTheaterBackdrop.remove();
+        _labTheaterBackdrop = null;
+      }
+      _labTheaterActive = false;
+    }
+  }
+
+  async function toggleLabFullscreenSafe(ev) {
+    const btn = ev.currentTarget;
+    const stage = findLabStageContainer(btn);
+    if (!stage) return;
+    ensureLabIframeFullscreenAttrs();
+
+    if (_labTheaterActive) {
+      setTheaterMode(stage, false);
+      return;
+    }
+    if (document.fullscreenElement) {
+      try { await document.exitFullscreen(); } catch {}
+      return;
+    }
+
+    const target = stage.querySelector('iframe') || stage;
+    const req =
+      stage.requestFullscreen ||
+      stage.webkitRequestFullscreen ||
+      target.requestFullscreen ||
+      target.webkitRequestFullscreen;
+
+    if (req) {
+      try {
+        await req.call(stage.requestFullscreen ? stage : target);
+        return;
+      } catch {
+        // Trình duyệt/khung nhúng chặn Fullscreen API -> chuyển sang chế độ mở rộng
+      }
+    }
+    setTheaterMode(stage, true);
+  }
+
+  function hookFullscreenButtons() {
+    ensureLabIframeFullscreenAttrs();
+    document.querySelectorAll('button, [role="button"]').forEach((el) => {
+      if (el.dataset.vl10FsHooked) return;
+      const txt = (el.textContent || '').trim();
+      if (/chiếu toàn màn hình|toàn màn hình|fullscreen/i.test(txt)) {
+        el.dataset.vl10FsHooked = '1';
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          toggleLabFullscreenSafe(e);
+        }, true);
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && _labTheaterActive) {
+      const stage = document.querySelector('.vl10-lab-theater');
+      setTheaterMode(stage, false);
+    }
+  });
+
+  const obs = new MutationObserver(() => hookFullscreenButtons());
+  window.addEventListener('DOMContentLoaded', () => {
+    hookFullscreenButtons();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
