@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Định luật Hooke (F - Δl) • Vật Lí 10 SDK</title>
+<style>
+:root {
+  --bg: #FDFBF7; --card: #FFFFFF; --alt: #F1F5F9; --text: #1E293B; --muted: #64748B;
+  --primary: #004D40; --accent: #FF9800; --emerald: #059669; --danger: #DC2626; --border: #CBD5E1;
+}
+body.dark {
+  --bg: #0B1220; --card: #111C2D; --alt: #18253A; --text: #E2E8F0; --muted: #94A3B8;
+  --primary: #14B8A6; --border: #25344D;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.grid { display: grid; grid-template-columns: 290px 1fr; gap: 12px; align-items: start; }
+@media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+.panel { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+h3 { margin: 0 0 8px; font-size: 14.5px; color: var(--primary); }
+label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 7px 0 3px; }
+input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+button {
+  border: none; border-radius: 8px; padding: 7px 11px; font-size: 12.2px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+.b-p { background: #004D40; color: #fff; }
+.b-e { background: #059669; color: #fff; }
+.b-a { background: #D97706; color: #fff; }
+.b-g { background: var(--alt); color: var(--text); border: 1px solid var(--border); }
+canvas { width: 100%; height: auto; display: block; border-radius: 9px; border: 1px solid var(--border); background: #fff; }
+body.dark canvas { background: #0F172A; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 7px; margin-top: 9px; }
+.st { background: var(--alt); border-radius: 8px; padding: 7px 9px; font-size: 11.5px; border-left: 3px solid var(--primary); }
+.st b { display: block; font-size: 15px; color: var(--primary); margin-top: 2px; }
+.tbl-wrap { max-height: 120px; overflow: auto; margin-top: 9px; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 11.8px; }
+th { background: #004D40; color: #fff; padding: 4px 6px; position: sticky; top: 0; }
+td { padding: 4px 6px; border-top: 1px solid var(--border); text-align: center; }
+.status { margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #E0F2F1; color: #004D40; }
+body.dark .status { background: #113432; color: #5EEAD4; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="panel">
+    <h3>🌀 Thí nghiệm Định luật Hooke (SPARKvue Style)</h3>
+    <label>Độ cứng thật của lò xo k: <b id="kLbl">50</b> N/m</label>
+    <input type="range" id="rK" min="20" max="100" step="5" value="50" oninput="onParamChange(true)">
+    <label>Khối lượng quả nặng m: <b id="mLbl">200</b> g</label>
+    <input type="range" id="rM" min="0" max="1200" step="50" value="200" oninput="onParamChange(false)">
+    <label>Gia tốc rơi tự do g: <b id="gLbl">9.8</b> m/s²</label>
+    <input type="range" id="rG" min="9.7" max="10.0" step="0.1" value="9.8" oninput="onParamChange(false)">
+    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-top:8px;">
+      <input type="checkbox" id="chkNoise" checked onchange="draw()"> Bật sai số thực nghiệm cảm biến (±1,5%)
+    </label>
+    <div class="btn-row">
+      <button class="b-p" onclick="recordPoint()">📌 Ghi điểm đo</button>
+      <button class="b-a" onclick="autoSample5()">⚡ Đo 5 mức mẫu</button>
+      <button class="b-g" onclick="clearPoints()">🗑️ Xóa bảng</button>
+      <button class="b-e" onclick="exportCsv()">📥 CSV</button>
+    </div>
+    <div class="status" id="msgBox">Ghi ít nhất 4 điểm đo (m khác nhau) trong giới hạn đàn hồi để hồi quy OLS tìm độ cứng k và nhận +15 XP!</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Lần</th><th>m (kg)</th><th>F (N)</th><th>Δl (cm)</th></tr></thead>
+        <tbody id="tblBody"><tr><td colspan="4" style="color:var(--muted);">Chưa ghi số liệu</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <canvas id="cv" width="680" height="360"></canvas>
+    <div class="stats" id="statsBar"></div>
+  </div>
+</div>
+
+<script>
+let points = [];
+let xpSent = false;
+const L0_CM = 12.0; // Chiều dài tự nhiên 12 cm
+const ELASTIC_LIMIT_N = 10.0; // Giới hạn đàn hồi mẫu 10 N
+
+function getParams() {
+  const k = Number(document.getElementById('rK').value);
+  const mG = Number(document.getElementById('rM').value);
+  const g = Number(document.getElementById('rG').value);
+  const noise = document.getElementById('chkNoise').checked;
+  const F = (mG / 1000) * g;
+  const overLimit = F > ELASTIC_LIMIT_N;
+  const dlM = overLimit ? (ELASTIC_LIMIT_N / k + ((F - ELASTIC_LIMIT_N) / (k * 0.45))) : (F / k);
+  return { k, mKg: mG / 1000, g, F, dlCm: dlM * 100, overLimit, noise };
+}
+
+function onParamChange(resetTable) {
+  if (resetTable && points.length) { points = []; xpSent = false; renderTable(); }
+  draw();
+}
+
+function recordPoint() {
+  const p = getParams();
+  if (p.mKg <= 0) { document.getElementById('msgBox').textContent = '⚠️ Tăng khối lượng m > 0 g trước khi ghi điểm đo!'; return; }
+  const jitter = p.noise ? (1 + (Math.random() - 0.5) * 0.03) : 1;
+  const dlMeasured = +(p.dlCm * jitter).toFixed(2);
+  points.push({ mKg: p.mKg, F: +p.F.toFixed(3), dlCm: dlMeasured, overLimit: p.overLimit });
+  renderTable();
+  draw();
+  checkLabMission();
+}
+
+function autoSample5() {
+  points = [];
+  const p0 = getParams();
+  [100, 250, 400, 600, 800].forEach(mg => {
+    const F = (mg / 1000) * p0.g;
+    const jitter = p0.noise ? (1 + (Math.random() - 0.5) * 0.025) : 1;
+    const dlCm = +((F / p0.k) * 100 * jitter).toFixed(2);
+    points.push({ mKg: mg / 1000, F: +F.toFixed(3), dlCm, overLimit: F > ELASTIC_LIMIT_N });
+  });
+  renderTable();
+  draw();
+  checkLabMission();
+}
+
+function clearPoints() { points = []; xpSent = false; renderTable(); draw(); }
+
+function computeOLS() {
+  const valid = points.filter(pt => !pt.overLimit);
+  if (valid.length < 2) return null;
+  let sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
+  valid.forEach(pt => {
+    const x = pt.dlCm / 100; // m
+    const y = pt.F;          // N
+    sx += x; sy += y; sxx += x * x; sxy += x * y; syy += y * y;
+  });
+  const n = valid.length;
+  const den = n * sxx - sx * sx;
+  if (Math.abs(den) < 1e-9) return null;
+  const slope = (n * sxy - sx * sy) / den; // k (N/m)
+  const intercept = (sy - slope * sx) / n;
+  const rDen = Math.sqrt(Math.max(1e-12, den * (n * syy - sy * sy)));
+  const r2 = Math.pow((n * sxy - sx * sy) / rDen, 2);
+  return { slope, intercept, r2, n };
+}
+
+function checkLabMission() {
+  const ols = computeOLS();
+  const box = document.getElementById('msgBox');
+  if (ols && ols.n >= 4 && ols.r2 >= 0.98) {
+    box.textContent = `✅ Xuất sắc! Hồi quy OLS tìm được k ≈ ${ols.slope.toFixed(2)} N/m (R² = ${ols.r2.toFixed(4)}).`;
+    if (!xpSent) {
+      xpSent = true;
+      window.parent.postMessage({
+        type: 'VL10_LAB_COMPLETE',
+        labId: 'LAB_08_HOOKE_FLUID',
+        xp: 15,
+        note: `Đo thành công độ cứng lò xo k ≈ ${ols.slope.toFixed(1)} N/m (R² = ${ols.r2.toFixed(3)})!`
+      }, '*');
+    }
+  }
+}
+
+function renderTable() {
+  const tb = document.getElementById('tblBody');
+  if (!points.length) { tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Chưa ghi số liệu</td></tr>'; return; }
+  tb.innerHTML = points.map((pt, i) => `<tr><td>${i + 1}</td><td>${pt.mKg.toFixed(2)}</td><td>${pt.F.toFixed(2)}</td><td>${pt.dlCm.toFixed(2)}${pt.overLimit ? ' ⚠️' : ''}</td></tr>`).join('');
+}
+
+function exportCsv() {
+  if (!points.length) return;
+  const lines = ['Lan,Khoi_luong_kg,Luc_dan_hoi_N,Do_gian_cm', ...points.map((p, i) => `${i + 1},${p.mKg},${p.F},${p.dlCm}`)];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'So_lieu_Hooke_VL10.csv';
+  a.click();
+}
+
+function draw() {
+  const p = getParams();
+  document.getElementById('kLbl').textContent = p.k;
+  document.getElementById('mLbl').textContent = Math.round(p.mKg * 1000);
+  document.getElementById('gLbl').textContent = p.g.toFixed(1);
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const dark = document.body.classList.contains('dark');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = dark ? '#0F172A' : '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+  const fg = dark ? '#E2E8F0' : '#1E293B';
+
+  // Left side: Spring apparatus + ruler
+  const sx = 105, topY = 36;
+  ctx.fillStyle = '#004D40';
+  ctx.fillRect(45, topY - 12, 120, 12);
+  // Ruler
+  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(165, topY); ctx.lineTo(165, H - 24); ctx.stroke();
+  for (let cm = 0; cm <= 45; cm += 5) {
+    const ry = topY + cm * 6.2;
+    if (ry > H - 24) break;
+    ctx.beginPath(); ctx.moveTo(165, ry); ctx.lineTo(174, ry); ctx.stroke();
+    ctx.fillStyle = fg; ctx.font = '10px Segoe UI'; ctx.fillText(cm + 'cm', 177, ry + 3);
+  }
+  const lenPx = Math.min(240, (L0_CM + p.dlCm) * 6.2);
+  const coils = 12;
+  ctx.strokeStyle = p.overLimit ? '#DC2626' : '#0D9488';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(sx, topY);
+  ctx.lineTo(sx, topY + 14);
+  const usable = Math.max(30, lenPx - 28);
+  for (let i = 0; i <= coils; i++) {
+    const y = topY + 14 + (usable * i) / coils;
+    const x = sx + (i === 0 || i === coils ? 0 : (i % 2 === 0 ? -15 : 15));
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(sx, topY + lenPx);
+  ctx.stroke();
+
+  // Mass hanger
+  if (p.mKg > 0) {
+    ctx.fillStyle = '#D97706';
+    ctx.fillRect(sx - 20, topY + lenPx, 40, 26);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Segoe UI';
+    ctx.fillText(Math.round(p.mKg * 1000) + 'g', sx - 14, topY + lenPx + 17);
+  }
+  ctx.fillStyle = fg; ctx.font = 'bold 12px Segoe UI';
+  ctx.fillText(`l = ${(L0_CM + p.dlCm).toFixed(1)} cm (Δl = ${p.dlCm.toFixed(1)} cm)`, 24, H - 8);
+
+  // Right side: F(N) vs Δl(cm) OLS Graph
+  const gx = 265, gy = 34, gw = 385, gh = 278;
+  ctx.strokeStyle = dark ? '#1E293B' : '#E2E8F0'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const yy = gy + (gh * i) / 5, xx = gx + (gw * i) / 5;
+    ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + gw, yy); ctx.moveTo(xx, gy); ctx.lineTo(xx, gy + gh); ctx.stroke();
+  }
+  ctx.strokeStyle = fg; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+  ctx.fillStyle = fg; ctx.font = 'bold 12px Segoe UI';
+  ctx.fillText('Đồ thị F_đh (N) theo độ dãn Δl (cm) — Độ dốc = k', gx + 16, 20);
+  ctx.font = '11px Segoe UI';
+  ctx.fillText('F (N)', gx - 34, gy + 10);
+  ctx.fillText('Δl (cm)', gx + gw - 36, gy + gh + 22);
+
+  const maxX = Math.max(25, ...points.map(pt => pt.dlCm * 1.15), p.dlCm * 1.2);
+  const maxY = Math.max(12, ...points.map(pt => pt.F * 1.15), p.F * 1.2);
+  const mx = v => gx + (v / maxX) * gw;
+  const my = v => gy + gh - (v / maxY) * gh;
+
+  // OLS fit line
+  const ols = computeOLS();
+  if (ols) {
+    ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(mx(0), my(Math.max(0, ols.intercept)));
+    const yEnd = ols.slope * (maxX / 100) + ols.intercept;
+    ctx.lineTo(mx(maxX), my(Math.min(maxY, yEnd)));
+    ctx.stroke();
+  }
+  // Plotted points
+  points.forEach(pt => {
+    ctx.fillStyle = pt.overLimit ? '#DC2626' : '#2563EB';
+    ctx.beginPath(); ctx.arc(mx(pt.dlCm), my(pt.F), 5, 0, Math.PI * 2); ctx.fill();
+  });
+  // Live indicator
+  ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(mx(p.dlCm), my(p.F), 7, 0, Math.PI * 2); ctx.stroke();
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="st">Lực đàn hồi F = P<b>${p.F.toFixed(2)} N</b></div>
+    <div class="st">Độ dãn Δl<b>${p.dlCm.toFixed(2)} cm</b></div>
+    <div class="st">Độ cứng đo (OLS)<b>${ols ? ols.slope.toFixed(2) + ' N/m' : 'Cần ≥2 điểm'}</b></div>
+    <div class="st">Hệ số tương quan R²<b>${ols ? ols.r2.toFixed(4) : '—'}</b></div>
+  `;
+}
+
+// SDK Theme Bridge
+window.addEventListener('message', (ev) => {
+  if (ev.data && ev.data.type === 'VL10_THEME') {
+    document.body.classList.toggle('dark', !!ev.data.dark);
+    draw();
+  }
+});
+window.addEventListener('load', () => {
+  draw();
+  try { window.parent.postMessage({ type: 'VL10_LAB_READY', labId: 'LAB_08_HOOKE_FLUID' }, '*'); } catch {}
+});
+</script>
+</body>
+</html>
