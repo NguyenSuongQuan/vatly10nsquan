@@ -9318,7 +9318,6 @@ function _v82EnsureToolbarAndHeader(realFilter, blankPendingCnt) {
   const tblWrap = tbl?.parentElement;
   if (!tbl || !tblWrap) return;
 
-  // Chèn checkbox Chọn tất cả ngay trong cột # đầu bảng
   const firstTh = tbl.querySelector('thead th:first-child');
   if (firstTh) {
     if (realFilter === 'PENDING' || realFilter === 'ALL') {
@@ -9332,7 +9331,7 @@ function _v82EnsureToolbarAndHeader(realFilter, blankPendingCnt) {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'tEssayV82Bar';
-    bar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface-alt); border:1.5px solid var(--border); border-radius:11px; padding:8px 12px; margin-bottom:10px;';
+    bar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface-alt); border:1.5px solid var(--border); border-radius:11px; padding:9px 13px; margin-bottom:10px;';
     tblWrap.parentNode.insertBefore(bar, tblWrap);
   }
   const autoHide = _v82GetAutoHideBlank();
@@ -9371,13 +9370,24 @@ function _v82RenderAccurateEssayKpis() {
   `;
 }
 
+/* Chặn Hàng đợi AI chấm nhầm vào bài đã Bỏ qua hoặc bài trắng đang tự ẩn */
+const _v82_origGetBatchAiCandidates = getBatchAiFilteredCandidates;
+getBatchAiFilteredCandidates = function() {
+  const stF = document.getElementById('tEssayStatusFilter')?.value || 'PENDING';
+  if (stF === 'SKIPPED') return [];
+  const base = _v82_origGetBatchAiCandidates();
+  if (stF === 'PENDING') {
+    return base.filter(sb => _v82IsRealPendingEssay(sb));
+  }
+  return base.filter(sb => sb.reviewStatus !== 'SKIPPED');
+};
+
 const _v82_origRenderTeacherEssays = renderTeacherEssays;
 renderTeacherEssays = function() {
   const statusSel = document.getElementById('tEssayStatusFilter');
   _v82EnsureStatusOptions(statusSel);
   const realFilter = statusSel ? statusSel.value : 'PENDING';
 
-  // Tạm chuyển sang ALL khi lọc SKIPPED để hàm gốc lọc đúng Lớp + Từ khóa
   if (statusSel && realFilter === 'SKIPPED') statusSel.value = 'ALL';
   _v82_origRenderTeacherEssays();
   if (statusSel && realFilter === 'SKIPPED') statusSel.value = 'SKIPPED';
@@ -9413,7 +9423,6 @@ renderTeacherEssays = function() {
       const isSkipped = sb.reviewStatus === 'SKIPPED';
       const isAutoHiddenBlank = !isReviewed && !isSkipped && _v82GetAutoHideBlank() && !sb.manualPending && st.isBlank;
 
-      // Lọc hiển thị theo realFilter
       if (realFilter === 'PENDING' && (isReviewed || isSkipped || isAutoHiddenBlank)) {
         tr.remove();
         return;
@@ -9426,8 +9435,8 @@ renderTeacherEssays = function() {
       visIdx++;
       const statusCell = tr.cells[tr.cells.length - 2];
       const actCell = tr.cells[tr.cells.length - 1];
+      const actHost = actCell?.querySelector('.btn-row') || actCell;
 
-      // Cột STT + Checkbox chọn nhiều
       if ((realFilter === 'PENDING' || realFilter === 'ALL') && !isReviewed && !isSkipped) {
         const checked = _v82SelectedEssayIds.has(sid) ? 'checked' : '';
         tr.cells[0].innerHTML = `<label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; margin:0; font-weight:700;"><input type="checkbox" class="v82-row-cb" data-sid="${esc(sid)}" style="width:auto;" ${checked} onchange="_v82ToggleRowSelect('${escJsAttr(sid)}', this.checked)"> ${visIdx}</label>`;
@@ -9435,20 +9444,19 @@ renderTeacherEssays = function() {
         tr.cells[0].textContent = String(visIdx);
       }
 
-      // Nhãn trạng thái & nút hành động nhanh
       if (isSkipped) {
         if (statusCell) statusCell.innerHTML = `<span class="tag t-err">⏭️ Đã bỏ qua</span>`;
-        if (actCell && !actCell.querySelector('.v82-act-btn')) {
-          actCell.insertAdjacentHTML('beforeend', ` <button type="button" class="btn btn-outline btn-sm v82-act-btn" style="padding:3px 8px; font-size:11.2px;" onclick="restoreSingleEssaySub('${escJsAttr(sid)}')" title="Đưa bài này trở lại danh sách Chờ GV chấm">↩️ Chấm lại</button>`);
+        if (actHost && !actCell.querySelector('.v82-act-btn')) {
+          actHost.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-outline btn-sm v82-act-btn" style="padding:3px 8px; font-size:11.2px;" onclick="restoreSingleEssaySub('${escJsAttr(sid)}')" title="Đưa bài này trở lại danh sách Chờ GV chấm">↩️ Chấm lại</button>`);
         }
       } else if (isAutoHiddenBlank) {
         if (statusCell) statusCell.innerHTML = `<span class="tag t-err">⚪ Bài trắng (tự ẩn)</span>`;
-        if (actCell && !actCell.querySelector('.v82-act-btn')) {
-          actCell.insertAdjacentHTML('beforeend', ` <button type="button" class="btn btn-outline btn-sm v82-act-btn" style="padding:3px 8px; font-size:11.2px;" onclick="restoreSingleEssaySub('${escJsAttr(sid)}')">↩️ Chấm lại</button>`);
+        if (actHost && !actCell.querySelector('.v82-act-btn')) {
+          actHost.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-outline btn-sm v82-act-btn" style="padding:3px 8px; font-size:11.2px;" onclick="restoreSingleEssaySub('${escJsAttr(sid)}')">↩️ Chấm lại</button>`);
         }
       } else if (!isReviewed) {
-        if (actCell && !actCell.querySelector('.v82-act-btn')) {
-          actCell.insertAdjacentHTML('beforeend', ` <button type="button" class="btn btn-ghost btn-sm v82-act-btn" style="padding:3px 8px; font-size:11.2px; color:var(--muted);" onclick="skipSingleEssaySub('${escJsAttr(sid)}')" title="Bỏ qua không rà soát bài này (vẫn giữ nguyên điểm P1–P3)">⏭️ Bỏ qua</button>`);
+        if (actHost && !actCell.querySelector('.v82-act-btn')) {
+          actHost.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-ghost btn-sm v82-act-btn" style="padding:3px 8px; font-size:11.2px; color:var(--muted);" onclick="skipSingleEssaySub('${escJsAttr(sid)}')" title="Bỏ qua không rà soát bài này (vẫn giữ nguyên điểm P1–P3)">⏭️ Bỏ qua</button>`);
         }
       }
     });
@@ -9464,6 +9472,7 @@ renderTeacherEssays = function() {
   _v82RenderAccurateEssayKpis();
   _v82RefreshPendingBadge();
   _v82UpdateSelectionUI();
+  if (typeof updateBatchAiQueueCount === 'function') updateBatchAiQueueCount();
 };
 
 const _v82_origLoadTeacherData = loadTeacherData;
@@ -9476,8 +9485,21 @@ loadTeacherData = async function(forceScope = null) {
 if (typeof saveTeacherEssayReview === 'function') {
   const _v82_origSaveTeacherEssayReview = saveTeacherEssayReview;
   saveTeacherEssayReview = async function(openNext = false) {
-    const res = await _v82_origSaveTeacherEssayReview(openNext);
+    // Nếu bấm "Lưu & Chấm em kế tiếp", tự mở đúng em kế tiếp chưa bị Bỏ qua / ẩn trắng
+    const res = await _v82_origSaveTeacherEssayReview(false);
     _v82RefreshPendingBadge();
+    if (openNext) {
+      const clsF = document.getElementById('tEssayClassFilter')?.value || 'ALL';
+      const nextSub = (teacherCache.submissions || []).find(x =>
+        _v82IsRealPendingEssay(x) &&
+        (clsF === 'ALL' || (x.studentClass || '').toUpperCase() === clsF)
+      );
+      if (nextSub) {
+        openTeacherEssayModal(nextSub.cKey, nextSub.subId);
+      } else {
+        toast('🎉 Cô đã chấm xong toàn bộ bài Tự luận cần rà soát!');
+      }
+    }
     return res;
   };
 }
